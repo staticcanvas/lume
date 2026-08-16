@@ -31,7 +31,7 @@
 <details>
 <summary><b>📚 Table of Contents</b></summary>
 
-  - [Features](#features)
+- [Features](#features)
 - [**Installation**](#installation)
   - [Additinonal Installation Options:](#additinonal-installation-options)
     - [📦 GitLab Packages](#-gitlab-packages)
@@ -43,22 +43,22 @@
     - [Parameters](#parameters)
 - [**Logging Control**](#logging-control)
 - [**Examples**](#examples)
-  - [*Setup*](#setup)
-  - [*CRUD Operations*](#crud-operations)
-    - [*🟢 Reading (Deep Access & Querying)*](#-reading-deep-access-querying)
-    - [*🔵 Updating (Modify Existing)*](#-updating-modify-existing)
-    - [*🟣 Creating (Building New Properties)*](#-creating-building-new-properties)
-    - [*🟡 Pushing (Array Appending)*](#-pushing-array-appending)
-    - [*🔴 Pulling & Deleting*](#-pulling-deleting)
+  - [_Setup_](#setup)
+  - [_CRUD Operations_](#crud-operations)
+    - [_🟢 Reading (Deep Access & Querying)_](#-reading-deep-access-querying)
+    - [_🔵 Updating (Modify Existing)_](#-updating-modify-existing)
+    - [_🟣 Creating (Building New Properties)_](#-creating-building-new-properties)
+    - [_🟡 Pushing (Array Appending)_](#-pushing-array-appending)
+    - [_🔴 Pulling & Deleting_](#-pulling-deleting)
 - [**Path Syntax Guide**](#path-syntax-guide)
 - [**Data Accelerators**](#data-accelerators)
 - [**Supported Data Types Comparison**](#supported-data-types-comparison)
 - [**Pipeline Support**](#pipeline-support)
   - [**Disable Logging for Production**](#disable-logging-for-production)
 - [**Troubleshooting**](#troubleshooting)
-  - [*Property Already Exists Error*](#property-already-exists-error)
-  - [*Property Not Found Error*](#property-not-found-error)
-  - [*Push/Pull Only Works on Arrays*](#pushpull-only-works-on-arrays)
+  - [_Property Already Exists Error_](#property-already-exists-error)
+  - [_Property Not Found Error_](#property-not-found-error)
+  - [_Push/Pull Only Works on Arrays_](#pushpull-only-works-on-arrays)
 - [**Contributing**](#contributing)
 - [📑 License](#-license)
 
@@ -66,48 +66,47 @@
 
 ## Features
 
-* **Deep Path Traversal**: seamless dot-notation access (`Obj.Prop.Nested`) across mixed object types.
-* **Smart Array Indexing**:
-* **Direct Index**: Access specific items by position (e.g., `Users[0]`).
-* **Muli-Path Index**: Access specific items by multi-path position (e.g., `Users[0].Network[Type=WAN].IP`)
-* **Multi-Property Matching**: Target array items by multiple property values (e.g., `Users[ID=105&Status=Active]`)
-* **Unified CRUD Operations**:
-* **Create**: Safely adds properties or dictionary keys only if they don't exist.
-* **Read**: Retrieves values from deep within nested structures.
-* **Update**: Modifies values regardless of whether the parent is a `Hashtable`, `PSObject`, or `List`.
-* **Delete**: Removes properties, keys, or array items uniformly.
-* **Array Manipulation**:
-* **Push**: Appends values to arrays or generic lists.
-* **Pull**: Removes specific values from arrays (filtering).
-* **Type Conversion**: Converts data to the desired output format: `Convert-AxData -Type 'OrderedDictionary'`
-* **Type Accelerators**: `New-AxPsco @{}`, `New-AxPso @{}`, `New-AxHt @{}`, `New-AxDict @{}`, `New-AxList @{}`
-* **Object Grapher**: Visualizes objects and their properties in a tree-like structure**
-* **Auto-Type Detection**: Automatically detects if the target container is a Dictionary, Object, or List and applies the correct .NET method (`.Add()`, `.Remove()`, assignment, etc.).
-* **Debug Logging**: detailed, color-coded execution traces (Info, Warning, Error) via `$global:__logging`.
+- **Deep Path Traversal**: seamless dot-notation access (`Obj.Prop.Nested`) across mixed object types.
+- **Smart Array Indexing**:
+- **Direct Index**: Access specific items by position (e.g., `Users[0]`).
+- **Muli-Path Index**: Access specific items by multi-path position (e.g., `Users[0].Network[Type=WAN].IP`)
+- **Multi-Property Matching**: Target array items by multiple property values (e.g., `Users[ID=105&Status=Active]`)
+- **Unified CRUD Operations**:
+- **Create**: Safely adds properties or dictionary keys only if they don't exist.
+- **Read**: Retrieves values from deep within nested structures.
+- **Update**: Modifies values regardless of whether the parent is a `Hashtable`, `PSObject`, or `List`.
+- **Delete**: Removes properties, keys, or array items uniformly.
+- **Array Manipulation**:
+- **Push**: Appends values to arrays or generic lists.
+- **Pull**: Removes specific values from arrays (filtering).
+- **Type Conversion**: Converts data to the desired output format: `Convert-AxData -Type 'OrderedDictionary'`
+- **Type Accelerators**: `New-AxPsco @{}`, `New-AxPso @{}`, `New-AxHt @{}`, `New-AxDict @{}`, `New-AxList @{}`
+- **Object Grapher**: Visualizes objects and their properties in a tree-like structure**
+- **Auto-Type Detection**: Automatically detects if the target container is a Dictionary, Object, or List and applies the correct .NET method (`.Add()`, `.Remove()`, assignment, etc.).
+- **Debug Logging**: detailed, color-coded execution traces (Info, Warning, Error) via `$global:__logging`.
 
 ---
-
 
 ## **Installation**
 
 Phellams modules are available from [**PowerShell Gallery**](https://www.powershellgallery.com/packages/auspex) and [**Chocolatey**](https://chocolatey.org/packages/auspex). you can access the raw assets via [**Gitlab Generic Assets**](https://gitlab.com/phellams/auspex/-/packages?orderBy=name&sort=desc&search[]=auspex) or nuget repository via [**Gitlab Packages**](https://gitlab.com/phellams/auspex/-/packages/?orderBy=name&sort=desc&search[]=auspex&type=NuGet).
 
-|▓▓▓▓▒▒▒▒░░░|▓▓▓▓▒▒▒▒░░░|▓▓▓▓▒▒▒▒░░░|
-|-|-|-|
-|📦 PSGallery | <a href="https://www.powershellgallery.com/packages/auspex"> <img src="https://img.shields.io/powershellgallery/v/auspex?label=version&style=flat-square&logoColor=blue&labelColor=23CD5C5C&color=%231E3D59" alt="powershellgallery"></a> | <img src="https://img.shields.io/powershellgallery/dt/auspex?style=flat-square&logoColor=blue&label=downloads&labelColor=23CD5C5C&color=%231E3D59" alt="powershellgallery-downloads"> |
-|📦 Chocolatey | <a href="https://community.chocolatey.org/packages/auspex/"><img src="https://img.shields.io/chocolatey/v/auspex?label=version&include_prereleases&style=flat-square&logoColor=blue&labelColor=23CD5C5C&color=%231E3D59" alt="chocolatey"/></a> | <img src="https://img.shields.io/chocolatey/dt/auspex?style=flat-square&logoColor=blue&label=downloads&include_prereleases&labelColor=23CD5C5C&color=%231E3D59" alt="chocolatey-downloads"> |
+| ▓▓▓▓▒▒▒▒░░░   | ▓▓▓▓▒▒▒▒░░░                                                                                                                                                                                                                                     | ▓▓▓▓▒▒▒▒░░░                                                                                                                                                                                 |
+| ------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 📦 PSGallery  | <a href="https://www.powershellgallery.com/packages/auspex"> <img src="https://img.shields.io/powershellgallery/v/auspex?label=version&style=flat-square&logoColor=blue&labelColor=23CD5C5C&color=%231E3D59" alt="powershellgallery"></a>       | <img src="https://img.shields.io/powershellgallery/dt/auspex?style=flat-square&logoColor=blue&label=downloads&labelColor=23CD5C5C&color=%231E3D59" alt="powershellgallery-downloads">       |
+| 📦 Chocolatey | <a href="https://community.chocolatey.org/packages/auspex/"><img src="https://img.shields.io/chocolatey/v/auspex?label=version&include_prereleases&style=flat-square&logoColor=blue&labelColor=23CD5C5C&color=%231E3D59" alt="chocolatey"/></a> | <img src="https://img.shields.io/chocolatey/dt/auspex?style=flat-square&logoColor=blue&label=downloads&include_prereleases&labelColor=23CD5C5C&color=%231E3D59" alt="chocolatey-downloads"> |
 
 ### Additinonal Installation Options:
 
-|▓▓▓▓▒▒▒▒░░░|▓▓▓▓▒▒▒▒░░░|▓▓▓▓▒▒▒▒░░░|
-|-|-|-|
-|💼 Releases/Tags | <a href="https://gitlab.com/phellams/auspex/-/releases"> <img src="https://img.shields.io/gitlab/v/release/phellams%2Fauspex?include_prereleases&style=flat-square&logoColor=%2300B2A9&labelColor=%23CD5C5C&color=%231E3D59" alt="gitlab-release"></a> | <a href="https://gitlab.com/phellams/auspex/-/tags"> <img src="https://img.shields.io/gitlab/v/tag/phellams%2Fauspex?include_prereleases&style=flat-square&logoColor=%&labelColor=%23CD5C5C&color=%231E3D59" alt="gitlab tags"></a> |
+| ▓▓▓▓▒▒▒▒░░░      | ▓▓▓▓▒▒▒▒░░░                                                                                                                                                                                                                                            | ▓▓▓▓▒▒▒▒░░░                                                                                                                                                                                                                         |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 💼 Releases/Tags | <a href="https://gitlab.com/phellams/auspex/-/releases"> <img src="https://img.shields.io/gitlab/v/release/phellams%2Fauspex?include_prereleases&style=flat-square&logoColor=%2300B2A9&labelColor=%23CD5C5C&color=%231E3D59" alt="gitlab-release"></a> | <a href="https://gitlab.com/phellams/auspex/-/tags"> <img src="https://img.shields.io/gitlab/v/tag/phellams%2Fauspex?include_prereleases&style=flat-square&logoColor=%&labelColor=%23CD5C5C&color=%231E3D59" alt="gitlab tags"></a> |
 
 #### 📦 GitLab Packages
 
 Using `nuget`: See the [**packages**](https://gitlab.com/phellams/auspex/-/packages?orderBy=name&sort=asc&search[]=auspex&type=NuGet) page for installation instructions.
 
-> For instructions on adding `nuget` **sources** packages from *GitLab* see [**Releases**](https://github.com/sgkens/auspex/releases) artifacts or via the [**Packages**](https://gitlab.com/phellams/auspex/-/packages?orderBy=name&sort=asc&search[]=auspex&type=NuGet) page.
+> For instructions on adding `nuget` **sources** packages from _GitLab_ see [**Releases**](https://github.com/sgkens/auspex/releases) artifacts or via the [**Packages**](https://gitlab.com/phellams/auspex/-/packages?orderBy=name&sort=asc&search[]=auspex&type=NuGet) page.
 
 #### 🧺 Generic Asset
 
@@ -181,16 +180,16 @@ Invoke-Auspex [-o|ObjectPointer (Object)]
 
 **Parameters**
 
-| Name       | Type                                  | Description                                                          | Required |
-| :--------- | :------------------------------------ | :------------------------------------------------------------------- | :------- |
-| **ObjectPointer**   | *PSObject*, *PSCustomObject*, *Hashtable*, *Dictionary*, *SortedList* | The target data structure to modify. | Yes |
-| **Action** | *String* | The operation to perform: `create`, `read`, `update`, `delete`, `push`, `pull` | Yes |
-| **Name**   | *String* | The property or key name to target. | Yes |
-| **Value**  | *Any* | The value to set (for create/update/push) or remove (for pull). Not required for read/delete. | No |
-| **log**  | *switch* | Enable logging | No |
-| **EmbeddedName**  | *string* | pre-apend a custom name to the log message | No |
+| Name              | Type                                                                  | Description                                                                                   | Required |
+| :---------------- | :-------------------------------------------------------------------- | :-------------------------------------------------------------------------------------------- | :------- |
+| **ObjectPointer** | _PSObject_, _PSCustomObject_, _Hashtable_, _Dictionary_, _SortedList_ | The target data structure to modify.                                                          | Yes      |
+| **Action**        | _String_                                                              | The operation to perform: `create`, `read`, `update`, `delete`, `push`, `pull`                | Yes      |
+| **Name**          | _String_                                                              | The property or key name to target.                                                           | Yes      |
+| **Value**         | _Any_                                                                 | The value to set (for create/update/push) or remove (for pull). Not required for read/delete. | No       |
+| **log**           | _switch_                                                              | Enable logging                                                                                | No       |
+| **EmbeddedName**  | _string_                                                              | pre-apend a custom name to the log message                                                    | No       |
 
-> ✴️ ***Note*** !
+> ✴️ _**Note**_ !
 > ═══════
 > These parameters are positionally numbered so you can pass theme in without the **ParameterName** in order.
 > eg:
@@ -200,15 +199,15 @@ Invoke-Auspex [-o|ObjectPointer (Object)]
 > or:
 > `Invoke-Auspex $data create 'Status' 'Active'`
 
-> ✴️ ***Note*** !
+> ✴️ _**Note**_ !
 > ═══════
 > You can also work with the objects in reverse instead of using the `-KeyName` parameter with dot or array notation or both, you can simply source the object yourself and pass it in as the `-ObjectPointer` parameter. eg: `Invoke-Auspex $data.Network create 'Status' 'Active'`
 
 #### **Examples**
 
-##### *CRUD Operations*
+##### _CRUD Operations_
 
-*🟢 Reading (Deep Access & Querying)*
+_🟢 Reading (Deep Access & Querying)_
 
 ```powershell
 # 1. Simple Nested Read
@@ -225,7 +224,7 @@ auspex -Obj $Config -Action "read" -Name "Network.Interfaces[Name='eth1'].IP"
 
 ```
 
-*🔵 Updating (Modify Existing)*
+_🔵 Updating (Modify Existing)_
 
 Modify values deep inside the structure using the same path logic.
 
@@ -242,7 +241,7 @@ $Config.Network.Interfaces[1]
 
 ```
 
-*🟣 Creating (Building New Properties)*
+_🟣 Creating (Building New Properties)_
 
 This uses the logic to add keys to Hashtables or NoteProperties to PSObjects.
 
@@ -259,9 +258,9 @@ $Config.Network.Gateway
 
 ```
 
-##### *Extend CRUD-PP Operations*
+##### _Extend CRUD-PP Operations_
 
-*🟡 Pushing (Array Appending)*
+_🟡 Pushing (Array Appending)_
 
 This adds items to arrays or generic lists.
 
@@ -280,7 +279,8 @@ $Config.Tags
 Write-Host "Interface Count: $($Config.Network.Interfaces.Count)"
 
 ```
-*🔴 Pulling & Deleting*
+
+_🔴 Pulling & Deleting_
 
 Removing items from arrays (Pull) or removing properties/keys entirely (Delete).
 
@@ -307,13 +307,13 @@ $Config.System
 
 ##### Graph Operations
 
-*🟣 Output Graph top level object*
+_🟣 Output Graph top level object_
 
 ```powershell
 auspex -Obj $Config -Grapher
 ```
 
-*🟣 Output Graph from nested object*
+_🟣 Output Graph from nested object_
 
 ```powershell
 auspex -Obj $Config -Name "Network.Interfaces" -Grapher
@@ -323,23 +323,23 @@ auspex -Obj $Config -Name "Network.Interfaces" -Grapher
 
 This function supports converting from any dictionary or object type to any of the six specific output formats you requested and automatically detects and normalizes data from:
 
- - `[Hashtable]`
- - `[OrderedDictionary]` - Ordered hashtable are **SortedDictionaries**
- - `[PSCustomObject]`
- - `[PSObject]`
- - `[System.Collections.Generic.Dictionary]`
- - `[System.Collections.SortedList]`
+- `[Hashtable]`
+- `[OrderedDictionary]` - Ordered hashtable are **SortedDictionaries**
+- `[PSCustomObject]`
+- `[PSObject]`
+- `[System.Collections.Generic.Dictionary]`
+- `[System.Collections.SortedList]`
 
 **Supported Data Types**
 
-| Types | Output .NET Type | Best Used For |
-| --- | --- | --- |
-| **hashtable** | `[System.Collections.Hashtable]` | Legacy compatibility, unsorted high-speed lookups. |
-| **Hashtable-Ordered** | `System.Collections.Specialized.OrderedDictionary` | Preserving key order (JSON generation, readable configs). |
-| **PSObject** | `PSCustomObject` | Standard PowerShell pipeline usage, display formatting. |
-| **PSCustomObject** | `PSCustomObject` | (Alias for `PSObject`). |
-| **SortedList** | `System.Collections.SortedList` | Automatically sorting keys alphabetically (A-Z). |
-| **Dictionary** | `System.Collections.Generic.Dictionary[string,object]` | Strictly typed keys, high performance in C# interop. |
+| Types                 | Output .NET Type                                       | Best Used For                                             |
+| --------------------- | ------------------------------------------------------ | --------------------------------------------------------- |
+| **hashtable**         | `[System.Collections.Hashtable]`                       | Legacy compatibility, unsorted high-speed lookups.        |
+| **Hashtable-Ordered** | `System.Collections.Specialized.OrderedDictionary`     | Preserving key order (JSON generation, readable configs). |
+| **PSObject**          | `PSCustomObject`                                       | Standard PowerShell pipeline usage, display formatting.   |
+| **PSCustomObject**    | `PSCustomObject`                                       | (Alias for `PSObject`).                                   |
+| **SortedList**        | `System.Collections.SortedList`                        | Automatically sorting keys alphabetically (A-Z).          |
+| **Dictionary**        | `System.Collections.Generic.Dictionary[string,object]` | Strictly typed keys, high performance in C# interop.      |
 
 #### Usage Examples
 
@@ -372,8 +372,6 @@ $dict = $obj | Convert-AxData -Type 'Dictionary'
 
 #### Parameters
 
-
-
 ### Resolve-AuspexPath
 
 ### New-AxPsco
@@ -386,11 +384,9 @@ $dict = $obj | Convert-AxData -Type 'Dictionary'
 
 ### New-AxList
 
-
 <div align="right" ><a href="#top" ><small>⁛ Back to top</small></a></div>
 
 ---
-
 
 ## **Logging Control**
 
@@ -415,9 +411,9 @@ auspex -Obj $data -Action create -Name 'Status' -Value 'Active' -log
 ## **Examples**
 
 > Note!:
-`auspex` or `ax` or `Invoke-Auspex` you can ommit the `-ObjectPointer`, `-Name`, `-Action` and `-Value` parameters, these parameters are positionally numbered so you can pass theme in without the `-ParameterName` in order.
+> `auspex` or `ax` or `Invoke-Auspex` you can ommit the `-ObjectPointer`, `-Name`, `-Action` and `-Value` parameters, these parameters are positionally numbered so you can pass theme in without the `-ParameterName` in order.
 
-### *Setup*
+### _Setup_
 
 Run this block first to initialize the environment and the test data.
 
@@ -448,7 +444,6 @@ $Config.Tags.Add("Web")
 
 ```
 
-
 <div  align="right" ><a href="#features" ><small>⁛ Back to top</small></a></div>
 
 ---
@@ -457,12 +452,12 @@ $Config.Tags.Add("Web")
 
 `Auspex` uses a special string syntax to locate items deep inside your objects.
 
-| Syntax | Description | Example |
-| --- | --- | --- |
-| **Dot Notation** | Access a property or key by name. | `System.Network.IP` |
-| **Index Notation** | Access an array or list item by its integer index. | `Servers[0]` |
-| **Query Match** | Find an item in an array where a property equals a specific value. | `Users[Name='Admin']` |
-| **Combined** | Chain any of the above to reach deep values. | `Datacenter.Racks[0].Servers[ID='Web01'].State` |
+| Syntax             | Description                                                        | Example                                         |
+| ------------------ | ------------------------------------------------------------------ | ----------------------------------------------- |
+| **Dot Notation**   | Access a property or key by name.                                  | `System.Network.IP`                             |
+| **Index Notation** | Access an array or list item by its integer index.                 | `Servers[0]`                                    |
+| **Query Match**    | Find an item in an array where a property equals a specific value. | `Users[Name='Admin']`                           |
+| **Combined**       | Chain any of the above to reach deep values.                       | `Datacenter.Racks[0].Servers[ID='Web01'].State` |
 
 **Example of Query Match:**
 If you have a list of users and want to update the role for "Alice":
@@ -472,6 +467,7 @@ If you have a list of users and want to update the role for "Alice":
 ax -Obj $Data -Name "Users[Name='Alice'].Role" -Action Update -Value "Manager"
 
 ```
+
 <div  align="right" ><a href="#features" ><small>⁛ Back to top</small></a></div>
 
 ---
@@ -534,13 +530,13 @@ $psdsl = axsl @{ prop1 = 'prop1value'; level = 1 }
 
 ## **Supported Data Types Comparison**
 
-| Data Type | Create | Read | Update | Delete | Push/Pull Arrays | Nested Objects |
-|:----------|:------:|:----:|:------:|:------:|:----------------:|:----: |
-| **Hashtable** | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| **PSObject** | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| **PSCustomObject** | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| **Dictionary** | ✅ | ✅ | ✅ | ✅ | ✅ |✅ |
-| **SortedList** | ✅ | ✅ | ✅ | ✅ | ✅ |✅ |
+| Data Type          | Create | Read | Update | Delete | Push/Pull Arrays | Nested Objects |
+| :----------------- | :----: | :--: | :----: | :----: | :--------------: | :------------: |
+| **Hashtable**      |   ✅   |  ✅  |   ✅   |   ✅   |        ✅        |       ✅       |
+| **PSObject**       |   ✅   |  ✅  |   ✅   |   ✅   |        ✅        |       ✅       |
+| **PSCustomObject** |   ✅   |  ✅  |   ✅   |   ✅   |        ✅        |       ✅       |
+| **Dictionary**     |   ✅   |  ✅  |   ✅   |   ✅   |        ✅        |       ✅       |
+| **SortedList**     |   ✅   |  ✅  |   ✅   |   ✅   |        ✅        |       ✅       |
 
 **Array Support**: `[string[]]`, `[object[]]`, `[int[]]`, `[hashtable[]]`, `[psobject[]]`, `[pscustomobject[]]`
 
@@ -568,7 +564,7 @@ $global:__logging = $false
 
 ## **Troubleshooting**
 
-### *Property Already Exists Error*
+### _Property Already Exists Error_
 
 If you see a warning about a property already existing when using `create`:
 
@@ -577,7 +573,7 @@ If you see a warning about a property already existing when using `create`:
 auspex -Obj $obj -Action update -Name 'ExistingProp' -Value 'NewValue'
 ```
 
-### *Property Not Found Error*
+### _Property Not Found Error_
 
 If you see a warning about a property not found when using `update`, `read`, or `delete`:
 
@@ -586,7 +582,7 @@ If you see a warning about a property not found when using `update`, `read`, or 
 auspex -Obj $obj -Action create -Name 'NewProp' -Value 'Value'
 ```
 
-### *Push/Pull Only Works on Arrays*
+### _Push/Pull Only Works on Arrays_
 
 The `push` and `pull` actions require the property to be an array:
 
@@ -603,6 +599,7 @@ auspex -Obj $obj -Action push -Name 'Items' -Value 'Item1'
 ---
 
 <!-- ROADMAP -->
+
 # Roadmap
 
 - [x] Add Support for Dictionary, SortedList
@@ -612,8 +609,6 @@ auspex -Obj $obj -Action push -Name 'Items' -Value 'Item1'
 - [x] Optimize performance for large datasets
 - [ ] Add `-WhatIf` and `-Confirm` support
 
-
-
 ## **Contributing**
 
 Contributions are welcome! Please fork the repository and submit a **Merge Request** (MR) targeting the `develop` branch.
@@ -622,23 +617,27 @@ Contributions are welcome! Please fork the repository and submit a **Merge Reque
    Click the "Fork" button in the top right corner of the repository page.
 
 2. **Clone your Fork**
+
    ```bash
    git clone [https://gitlab.com/YOUR_USERNAME/pwsl.git](https://gitlab.com/YOUR_USERNAME/pwsl.git)
    cd pwslmerge_requests/new)
    ```
 
 3. Create a Feature Branch Ensure you base your work on the develop branch:
+
    ```bash
    git switch develop
    git switch -c feature/AmazingFeature
    ```
 
 4. Commit your Changes
+
    ```bash
    git commit -m 'feat: Add some AmazingFeature'
    ```
 
 5. Push to the Branch
+
    ```bash
    git push origin feature/AmazingFeature
    ```
@@ -646,6 +645,7 @@ Contributions are welcome! Please fork the repository and submit a **Merge Reque
 6. Open a Merge Request
 
    <a href="https://gitlab.com/phellams/pwsl/-/merge_requests/new"><img src="https://img.shields.io/badge/Open_Merge_Request-GitLab-orange?style=flat-square&logo=gitlab"></a>
+
    > https://gitlab.com/phellams/pwsl/-/merge_requests/new
 
 <div  align="right" ><a href="#features" ><small>⁛ Back to top</small></a></div>

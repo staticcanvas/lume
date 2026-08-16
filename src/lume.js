@@ -127,7 +127,8 @@ export class Lume {
     div.className = 'lume-tooltip';
     div.setAttribute('role', 'tooltip');
     div.setAttribute('aria-hidden', 'true');
-    div.innerHTML = '<div class="lume-header"></div><div class="lume-content"></div><div class="lume-arrow"></div>';
+    div.innerHTML =
+      '<div class="lume-header"></div><div class="lume-content"></div><div class="lume-arrow"></div>';
 
     const container = this.options.container || document.body;
     container.appendChild(div);

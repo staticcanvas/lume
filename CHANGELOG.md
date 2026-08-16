@@ -5,9 +5,10 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [1.0.0] - 2026-08-17
+## [0.2.0] - 2026-08-17
 
 ### Added
+
 - Core `Lume` tooltip engine class with zero dependencies.
 - Hardware-accelerated positioning utilizing `translate3d(x, y, 0)`.
 - Smart boundary collision detection for automatic direction flipping (`top`, `bottom`, `left`, `right`).

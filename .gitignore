@@ -33,3 +33,6 @@ pending-tasks copy.md
 
 # context source
 context-source/
+
+# branding output
+branding/dist

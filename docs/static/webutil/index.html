@@ -1,335 +1,374 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Lume - Web Utility & Interactive Demonstration</title>
-  <link rel="stylesheet" href="/src/lume.css">
-  <link rel="stylesheet" href="../../../src/lume.css">
-  <style>
-    :root {
-      --bg-canvas: #0f1117;
-      --bg-surface: #181b24;
-      --bg-surface-elevated: #222634;
-      --border-subtle: #2d3348;
-      --border-strong: #404863;
-      --text-primary: #f0f3f8;
-      --text-secondary: #9ba3b8;
-      --text-muted: #626b84;
-      --accent: #f5af19;
-      --accent-gradient: linear-gradient(135deg, #f5af19 0%, #f12711 100%);
-      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-    }
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Lume - Web Utility & Interactive Demonstration</title>
+    <link rel="stylesheet" href="/src/lume.css" />
+    <link rel="stylesheet" href="../../../src/lume.css" />
+    <style>
+      :root {
+        --bg-canvas: #0f1117;
+        --bg-surface: #181b24;
+        --bg-surface-elevated: #222634;
+        --border-subtle: #2d3348;
+        --border-strong: #404863;
+        --text-primary: #f0f3f8;
+        --text-secondary: #9ba3b8;
+        --text-muted: #626b84;
+        --accent: #f5af19;
+        --accent-gradient: linear-gradient(135deg, #f5af19 0%, #f12711 100%);
+        --font-sans:
+          -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      }
 
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
 
-    body {
-      background-color: var(--bg-canvas);
-      color: var(--text-primary);
-      font-family: var(--font-sans);
-      line-height: 1.6;
-      padding: 40px 20px 200px;
-    }
+      body {
+        background-color: var(--bg-canvas);
+        color: var(--text-primary);
+        font-family: var(--font-sans);
+        line-height: 1.6;
+        padding: 40px 20px 200px;
+      }
 
-    .container {
-      max-width: 900px;
-      margin: 0 auto;
-      display: flex;
-      flex-direction: column;
-      gap: 32px;
-    }
+      .container {
+        max-width: 900px;
+        margin: 0 auto;
+        display: flex;
+        flex-direction: column;
+        gap: 32px;
+      }
 
-    header.app-header {
-      display: flex;
-      align-items: center;
-      gap: 20px;
-      padding-bottom: 24px;
-      border-bottom: 1px solid var(--border-subtle);
-    }
+      header.app-header {
+        display: flex;
+        align-items: center;
+        gap: 20px;
+        padding-bottom: 24px;
+        border-bottom: 1px solid var(--border-subtle);
+      }
 
-    .brand-logo {
-      width: 56px;
-      height: 56px;
-      flex-shrink: 0;
-    }
+      .brand-logo {
+        width: 56px;
+        height: 56px;
+        flex-shrink: 0;
+      }
 
-    .header-info h1 {
-      font-size: 28px;
-      font-weight: 700;
-      letter-spacing: -0.02em;
-    }
+      .header-info h1 {
+        font-size: 28px;
+        font-weight: 700;
+        letter-spacing: -0.02em;
+      }
 
-    .header-info p {
-      color: var(--text-secondary);
-      font-size: 14px;
-    }
+      .header-info p {
+        color: var(--text-secondary);
+        font-size: 14px;
+      }
 
-    .card {
-      background: var(--bg-surface);
-      border: 1px solid var(--border-subtle);
-      border-radius: 12px;
-      padding: 24px;
-      display: flex;
-      flex-direction: column;
-      gap: 16px;
-    }
+      .card {
+        background: var(--bg-surface);
+        border: 1px solid var(--border-subtle);
+        border-radius: 12px;
+        padding: 24px;
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+      }
 
-    .card h2 {
-      font-size: 18px;
-      font-weight: 600;
-      color: var(--text-primary);
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
+      .card h2 {
+        font-size: 18px;
+        font-weight: 600;
+        color: var(--text-primary);
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
 
-    .card-description {
-      color: var(--text-secondary);
-      font-size: 14px;
-    }
+      .card-description {
+        color: var(--text-secondary);
+        font-size: 14px;
+      }
 
-    .interactive-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-      gap: 16px;
-      margin-top: 8px;
-    }
+      .interactive-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+        gap: 16px;
+        margin-top: 8px;
+      }
 
-    .btn {
-      appearance: none;
-      background: var(--bg-surface-elevated);
-      color: var(--text-primary);
-      border: 1px solid var(--border-strong);
-      border-radius: 8px;
-      padding: 12px 18px;
-      font-size: 14px;
-      font-weight: 500;
-      cursor: pointer;
-      text-align: center;
-      transition: background 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
-      user-select: none;
-    }
+      .btn {
+        appearance: none;
+        background: var(--bg-surface-elevated);
+        color: var(--text-primary);
+        border: 1px solid var(--border-strong);
+        border-radius: 8px;
+        padding: 12px 18px;
+        font-size: 14px;
+        font-weight: 500;
+        cursor: pointer;
+        text-align: center;
+        transition:
+          background 0.15s ease,
+          border-color 0.15s ease,
+          transform 0.1s ease;
+        user-select: none;
+      }
 
-    .btn:hover {
-      background: #2b3042;
-      border-color: #586386;
-    }
+      .btn:hover {
+        background: #2b3042;
+        border-color: #586386;
+      }
 
-    .btn:active {
-      transform: scale(0.98);
-    }
+      .btn:active {
+        transform: scale(0.98);
+      }
 
-    .btn-accent {
-      background: var(--accent-gradient);
-      color: #ffffff;
-      border: none;
-      font-weight: 600;
-    }
+      .btn-accent {
+        background: var(--accent-gradient);
+        color: #ffffff;
+        border: none;
+        font-weight: 600;
+      }
 
-    .btn-accent:hover {
-      opacity: 0.92;
-    }
+      .btn-accent:hover {
+        opacity: 0.92;
+      }
 
-    .dynamic-shelf {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 12px;
-      min-height: 48px;
-      padding: 12px;
-      background: var(--bg-canvas);
-      border: 1px dashed var(--border-subtle);
-      border-radius: 8px;
-      align-items: center;
-    }
+      .dynamic-shelf {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        min-height: 48px;
+        padding: 12px;
+        background: var(--bg-canvas);
+        border: 1px dashed var(--border-subtle);
+        border-radius: 8px;
+        align-items: center;
+      }
 
-    .dynamic-tag {
-      background: var(--bg-surface-elevated);
-      border: 1px solid var(--border-strong);
-      padding: 6px 12px;
-      border-radius: 6px;
-      font-size: 13px;
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      cursor: help;
-    }
+      .dynamic-tag {
+        background: var(--bg-surface-elevated);
+        border: 1px solid var(--border-strong);
+        padding: 6px 12px;
+        border-radius: 6px;
+        font-size: 13px;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        cursor: help;
+      }
 
-    .dynamic-tag .remove-btn {
-      background: none;
-      border: none;
-      color: var(--text-muted);
-      cursor: pointer;
-      font-size: 14px;
-      padding: 0 2px;
-    }
+      .dynamic-tag .remove-btn {
+        background: none;
+        border: none;
+        color: var(--text-muted);
+        cursor: pointer;
+        font-size: 14px;
+        padding: 0 2px;
+      }
 
-    .dynamic-tag .remove-btn:hover {
-      color: #ff5c5c;
-    }
+      .dynamic-tag .remove-btn:hover {
+        color: #ff5c5c;
+      }
 
-    .prose-sample {
-      background: var(--bg-canvas);
-      padding: 16px 20px;
-      border-radius: 8px;
-      border-left: 3px solid var(--accent);
-      color: var(--text-secondary);
-      font-size: 15px;
-      line-height: 1.8;
-    }
+      .prose-sample {
+        background: var(--bg-canvas);
+        padding: 16px 20px;
+        border-radius: 8px;
+        border-left: 3px solid var(--accent);
+        color: var(--text-secondary);
+        font-size: 15px;
+        line-height: 1.8;
+      }
 
-    .prose-sample .lume-inline {
-      color: var(--text-primary);
-      font-weight: 500;
-      border-bottom: 1px dashed var(--accent);
-      cursor: help;
-    }
+      .prose-sample .lume-inline {
+        color: var(--text-primary);
+        font-weight: 500;
+        border-bottom: 1px dashed var(--accent);
+        cursor: help;
+      }
 
-    .status-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      font-size: 12px;
-      font-family: var(--font-mono);
-      background: var(--bg-surface-elevated);
-      padding: 4px 10px;
-      border-radius: 999px;
-      border: 1px solid var(--border-subtle);
-      color: #4ade80;
-    }
+      .status-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 12px;
+        font-family: var(--font-mono);
+        background: var(--bg-surface-elevated);
+        padding: 4px 10px;
+        border-radius: 999px;
+        border: 1px solid var(--border-subtle);
+        color: #4ade80;
+      }
 
-    .status-dot {
-      width: 6px;
-      height: 6px;
-      border-radius: 50%;
-      background: #4ade80;
-    }
-  </style>
-</head>
-<body>
-  <div class="container">
-    <header class="app-header">
-      <img src="./assets/branding/lume-logo.svg" alt="Lume Logo" class="brand-logo" onerror="this.src='../../../branding/lume-logo.svg'">
-      <div class="header-info">
-        <h1>Lume Web Utility</h1>
-        <p>Zero-dependency tooltip engine with smart collision and DOM mutation tracking.</p>
-      </div>
-      <div style="margin-left: auto;">
-        <span class="status-badge"><span class="status-dot"></span> v1.0.0 Ready</span>
-      </div>
-    </header>
+      .status-dot {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: #4ade80;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <header class="app-header">
+        <img
+          src="./assets/branding/lume-logo.svg"
+          alt="Lume Logo"
+          class="brand-logo"
+          onerror="this.src = '../../../branding/lume-logo.svg'"
+        />
+        <div class="header-info">
+          <h1>Lume Web Utility</h1>
+          <p>Zero-dependency tooltip engine with smart collision and DOM mutation tracking.</p>
+        </div>
+        <div style="margin-left: auto">
+          <span class="status-badge"><span class="status-dot"></span> v1.0.0 Ready</span>
+        </div>
+      </header>
 
-    <!-- Directional Vectors Section -->
-    <section class="card">
-      <h2>■ Directional Vectors & Collision Detection</h2>
-      <p class="card-description">Hover over the triggers to test top, bottom, left, and right vector positioning. Scroll the page to test automatic direction inversion on viewport collision.</p>
-      <div class="interactive-grid">
-        <button 
-          class="btn" 
-          data-lume="Vector calculated above target element." 
-          data-lume-title="Top Direction" 
-          data-lume-direction="top">
-          Top Placement
-        </button>
-        <button 
-          class="btn" 
-          data-lume="Vector calculated below target element." 
-          data-lume-title="Bottom Direction" 
-          data-lume-direction="bottom">
-          Bottom Placement
-        </button>
-        <button 
-          class="btn" 
-          data-lume="Vector positioned to the left boundary." 
-          data-lume-title="Left Direction" 
-          data-lume-direction="left">
-          Left Placement
-        </button>
-        <button 
-          class="btn" 
-          data-lume="Vector positioned to the right boundary." 
-          data-lume-title="Right Direction" 
-          data-lume-direction="right">
-          Right Placement
-        </button>
-      </div>
-    </section>
+      <!-- Directional Vectors Section -->
+      <section class="card">
+        <h2>■ Directional Vectors & Collision Detection</h2>
+        <p class="card-description">
+          Hover over the triggers to test top, bottom, left, and right vector positioning. Scroll
+          the page to test automatic direction inversion on viewport collision.
+        </p>
+        <div class="interactive-grid">
+          <button
+            class="btn"
+            data-lume="Vector calculated above target element."
+            data-lume-title="Top Direction"
+            data-lume-direction="top"
+          >
+            Top Placement
+          </button>
+          <button
+            class="btn"
+            data-lume="Vector calculated below target element."
+            data-lume-title="Bottom Direction"
+            data-lume-direction="bottom"
+          >
+            Bottom Placement
+          </button>
+          <button
+            class="btn"
+            data-lume="Vector positioned to the left boundary."
+            data-lume-title="Left Direction"
+            data-lume-direction="left"
+          >
+            Left Placement
+          </button>
+          <button
+            class="btn"
+            data-lume="Vector positioned to the right boundary."
+            data-lume-title="Right Direction"
+            data-lume-direction="right"
+          >
+            Right Placement
+          </button>
+        </div>
+      </section>
 
-    <!-- Inline Typography Section -->
-    <section class="card">
-      <h2>■ Inline Prose Integration</h2>
-      <p class="card-description">Lume integrates into paragraphs using standard data attributes without breaking fluid text layouts.</p>
-      <div class="prose-sample">
-        StaticCanvas applications utilize the
-        <span class="lume-inline" data-lume="High-speed client positioning routine with zero external dependencies." data-lume-direction="top" data-lume-title="Engine Core">
-          Lume Tooltip Engine
-        </span>
-        for interactive hints. The architecture leverages
-        <span class="lume-inline" data-lume="Browser MutationObserver watching document node lifecycles." data-lume-direction="top" data-lume-title="Janitor Lifecycle">
-          DOM Mutation Monitoring
-        </span>
-        to ensure memory safety and zero orphan tooltip instances.
-      </div>
-    </section>
+      <!-- Inline Typography Section -->
+      <section class="card">
+        <h2>■ Inline Prose Integration</h2>
+        <p class="card-description">
+          Lume integrates into paragraphs using standard data attributes without breaking fluid text
+          layouts.
+        </p>
+        <div class="prose-sample">
+          StaticCanvas applications utilize the
+          <span
+            class="lume-inline"
+            data-lume="High-speed client positioning routine with zero external dependencies."
+            data-lume-direction="top"
+            data-lume-title="Engine Core"
+          >
+            Lume Tooltip Engine
+          </span>
+          for interactive hints. The architecture leverages
+          <span
+            class="lume-inline"
+            data-lume="Browser MutationObserver watching document node lifecycles."
+            data-lume-direction="top"
+            data-lume-title="Janitor Lifecycle"
+          >
+            DOM Mutation Monitoring
+          </span>
+          to ensure memory safety and zero orphan tooltip instances.
+        </div>
+      </section>
 
-    <!-- MutationObserver Dynamic Section -->
-    <section class="card">
-      <h2>■ Dynamic DOM Mutation & Janitor Lifecycle</h2>
-      <p class="card-description">Dynamically inject new elements into the DOM to verify auto-initialization without manual binding, or delete them while active to test orphan prevention.</p>
-      <div style="display: flex; gap: 12px;">
-        <button id="addNodeBtn" class="btn btn-accent">+ Inject Dynamic Node</button>
-        <button id="clearNodesBtn" class="btn">Clear Injected Nodes</button>
-      </div>
-      <div id="dynamicShelf" class="dynamic-shelf">
-        <span class="dynamic-tag" data-lume="I was pre-rendered on initial load." data-lume-title="Static Tag">
-          Initial Item
-        </span>
-      </div>
-    </section>
-  </div>
+      <!-- MutationObserver Dynamic Section -->
+      <section class="card">
+        <h2>■ Dynamic DOM Mutation & Janitor Lifecycle</h2>
+        <p class="card-description">
+          Dynamically inject new elements into the DOM to verify auto-initialization without manual
+          binding, or delete them while active to test orphan prevention.
+        </p>
+        <div style="display: flex; gap: 12px">
+          <button id="addNodeBtn" class="btn btn-accent">+ Inject Dynamic Node</button>
+          <button id="clearNodesBtn" class="btn">Clear Injected Nodes</button>
+        </div>
+        <div id="dynamicShelf" class="dynamic-shelf">
+          <span
+            class="dynamic-tag"
+            data-lume="I was pre-rendered on initial load."
+            data-lume-title="Static Tag"
+          >
+            Initial Item
+          </span>
+        </div>
+      </section>
+    </div>
 
-  <!-- Load Lume as ESM -->
-  <script type="module">
-    import { Lume } from './libs/lume.mjs';
+    <!-- Load Lume as ESM -->
+    <script type="module">
+      import { Lume } from './libs/lume.mjs';
 
-    // Instantiate Lume
-    const lume = new Lume({
-      smart: true,
-      offset: 12
-    });
-
-    window.lumeInstance = lume;
-
-    // Dynamic Element Injection Demo
-    let counter = 1;
-    const shelf = document.getElementById('dynamicShelf');
-    const addBtn = document.getElementById('addNodeBtn');
-    const clearBtn = document.getElementById('clearNodesBtn');
-
-    addBtn.addEventListener('click', () => {
-      const tag = document.createElement('span');
-      tag.className = 'dynamic-tag';
-      tag.setAttribute('data-lume', `Dynamically registered node #${counter} without manual binding.`);
-      tag.setAttribute('data-lume-title', `Dynamic Element #${counter}`);
-      tag.setAttribute('data-lume-direction', counter % 2 === 0 ? 'top' : 'bottom');
-      tag.innerHTML = `Dynamic #${counter} <button class="remove-btn" title="Remove element">&times;</button>`;
-      
-      tag.querySelector('.remove-btn').addEventListener('click', (e) => {
-        e.stopPropagation();
-        tag.remove();
+      // Instantiate Lume
+      const lume = new Lume({
+        smart: true,
+        offset: 12,
       });
 
-      shelf.appendChild(tag);
-      counter++;
-    });
+      window.lumeInstance = lume;
 
-    clearBtn.addEventListener('click', () => {
-      shelf.innerHTML = '';
-    });
-  </script>
-</body>
+      // Dynamic Element Injection Demo
+      let counter = 1;
+      const shelf = document.getElementById('dynamicShelf');
+      const addBtn = document.getElementById('addNodeBtn');
+      const clearBtn = document.getElementById('clearNodesBtn');
+
+      addBtn.addEventListener('click', () => {
+        const tag = document.createElement('span');
+        tag.className = 'dynamic-tag';
+        tag.setAttribute(
+          'data-lume',
+          `Dynamically registered node #${counter} without manual binding.`
+        );
+        tag.setAttribute('data-lume-title', `Dynamic Element #${counter}`);
+        tag.setAttribute('data-lume-direction', counter % 2 === 0 ? 'top' : 'bottom');
+        tag.innerHTML = `Dynamic #${counter} <button class="remove-btn" title="Remove element">&times;</button>`;
+
+        tag.querySelector('.remove-btn').addEventListener('click', (e) => {
+          e.stopPropagation();
+          tag.remove();
+        });
+
+        shelf.appendChild(tag);
+        counter++;
+      });
+
+      clearBtn.addEventListener('click', () => {
+        shelf.innerHTML = '';
+      });
+    </script>
+  </body>
 </html>

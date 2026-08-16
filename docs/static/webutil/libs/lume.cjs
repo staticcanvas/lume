@@ -1,4 +1,4 @@
-/*! lume v1.0.0 | https://gitlab.com/staticcanvas/lume | MIT */
+/*! lume v0.2.0 | https://gitlab.com/staticcanvas/lume | MIT */
 !function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"function"==typeof define&&define.amd?define(["exports"],e):e((t="undefined"!=typeof globalThis?globalThis:t||self).Lume={})}(this,function(t){"use strict";var e=Object.defineProperty,i=Object.getOwnPropertySymbols,o=Object.prototype.hasOwnProperty,s=Object.prototype.propertyIsEnumerable,n=(t,i,o)=>i in t?e(t,i,{enumerable:!0,configurable:!0,writable:!0,value:o}):t[i]=o;
 /**
    * @fileoverview Lume Tooltip Engine - Lightweight, zero-dependency contextual tooltip engine.
