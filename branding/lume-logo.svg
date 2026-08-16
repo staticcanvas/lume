@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="120" height="120">
+  <defs>
+    <linearGradient id="lume-grad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f5af19" />
+      <stop offset="100%" stop-color="#f12711" />
+    </linearGradient>
+    <filter id="shadow" x="-10%" y="-10%" width="120%" height="120%">
+      <feDropShadow dx="0" dy="4" stdDeviation="4" flood-color="#000000" flood-opacity="0.15"/>
+    </filter>
+  </defs>
+    
+  <g filter="url(#shadow)">
+    <rect x="15" y="15" width="70" height="55" rx="12" fill="url(#lume-grad)" />
+    <path d="M 40 69 L 50 85 L 60 69 Z" fill="url(#lume-grad)" />
+  </g>
+
+  <circle cx="50" cy="42" r="14" fill="#ffffff" opacity="0.95" />
+  <circle cx="50" cy="42" r="6" fill="#f5af19" />
+</svg>

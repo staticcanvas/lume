@@ -1,0 +1,68 @@
+{
+  "name": "@staticcanvas/lume",
+  "version": "1.0.0",
+  "description": "High-performance, zero-dependency contextual tooltip engine with smart collision detection and DOM mutation awareness.",
+  "type": "module",
+  "main": "./dist/lume.cjs",
+  "module": "./dist/lume.mjs",
+  "browser": "./dist/lume.js",
+  "types": "./src/lume.d.ts",
+  "exports": {
+    ".": {
+      "import": "./dist/lume.mjs",
+      "require": "./dist/lume.cjs",
+      "default": "./dist/lume.js"
+    },
+    "./css": "./src/lume.css",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "src",
+    "branding",
+    "README.md",
+    "LICENSE",
+    "jsr.jsonc"
+  ],
+  "scripts": {
+    "dev": "vite",
+    "serve:demo": "vite --open docs/static/webutil/index.html",
+    "build": "vite build",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
+    "format": "prettier --write .",
+    "test": "vitest run"
+  },
+  "keywords": [
+    "tooltip",
+    "tooltips",
+    "popover",
+    "ui-component",
+    "vanilla-js",
+    "mutation-observer",
+    "staticcanvas",
+    "esm"
+  ],
+  "author": "Garvey K. Snow",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://gitlab.com/staticcanvas/lume.git"
+  },
+  "homepage": "https://gitlab.com/staticcanvas/lume",
+  "bugs": {
+    "url": "https://gitlab.com/staticcanvas/lume/-/issues"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.20.0",
+    "@rollup/plugin-terser": "^0.4.4",
+    "eslint": "^9.20.0",
+    "eslint-config-prettier": "^10.0.1",
+    "globals": "^15.14.0",
+    "jsdom": "^26.0.0",
+    "prettier": "^3.5.0",
+    "rollup-plugin-copy": "^3.5.0",
+    "vite": "^6.1.0",
+    "vitest": "^3.0.5"
+  }
+}
