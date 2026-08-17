@@ -90,6 +90,14 @@ export default defineConfig({
       ],
     },
   },
+  test: {
+    coverage: {
+      provider: 'v8',
+      reporter: ['text', 'lcov'],
+      include: ['src/**/*.js'],
+      exclude: ['**/node_modules/**', 'tests/**'],
+    },
+  },
   plugins: [
     copy({
       targets: [

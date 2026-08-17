@@ -41,6 +41,7 @@ workflow:
 stages:
   - lint
   - test
+  - coverage
   - build
   - deploy
   - release
@@ -64,6 +65,19 @@ test:
     - echo "🔵 Running tests..."
     - npm ci
     - npm test
+  allow_failure: false
+
+# ------------------------------------------------------
+# Coverage stage
+# ------------------------------------------------------
+coverage:
+  stage: coverage
+  script:
+    - echo "🟣 Collecting test coverage..."
+    - npm ci
+    - npm run test:coverage
+    - command -v codecov
+    - codecov --verbose upload-process --disable-search --fail-on-error -t "$CODECOV_API_KEY" -n "lume-${CI_COMMIT_SHORT_SHA}" -F unit -f coverage/lcov.info
   allow_failure: false
 
 # ------------------------------------------------------

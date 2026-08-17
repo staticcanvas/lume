@@ -1,7 +1,8 @@
 :root {
-  --content-size: 1.05rem;
-  --code-size: 0.9rem;
-  --nav-size: 0.95rem;
+  --shell: 1400px;
+  --content-size: 1.1rem;
+  --code-size: 0.94rem;
+  --nav-size: 1rem;
 }
 
 body {
@@ -10,6 +11,10 @@ body {
 
 .doc-body {
   font-size: 1em;
+}
+
+.shell {
+  width: min(calc(100% - 32px), var(--shell));
 }
 
 .doc-layout {
@@ -113,8 +118,8 @@ body {
 
 @media (max-width: 1100px) {
   :root {
-    --content-size: 1.025rem;
-    --code-size: 0.88rem;
+    --content-size: 1.06rem;
+    --code-size: 0.91rem;
   }
 
   .doc-layout {
@@ -132,9 +137,9 @@ body {
 
 @media (max-width: 900px) {
   :root {
-    --content-size: 1rem;
-    --code-size: 0.86rem;
-    --nav-size: 1rem;
+    --content-size: 1.03rem;
+    --code-size: 0.88rem;
+    --nav-size: 1.02rem;
   }
 
   .sidebar-children .sidebar-link {
@@ -158,5 +163,15 @@ body {
   .highlight pre,
   .highlight pre code {
     line-height: 1.65;
+  }
+}
+
+@media (min-width: 1440px) {
+  :root {
+    --shell: 1240px;
+  }
+
+  .shell {
+    width: min(calc(100% - 64px), var(--shell));
   }
 }
