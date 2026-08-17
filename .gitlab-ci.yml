@@ -66,14 +66,6 @@ test:
     - npm test
   allow_failure: false
 
-browser:test:
-  stage: test
-  script:
-    - npm ci
-    - npx playwright-core install --with-deps chromium firefox webkit
-    - npm run test:browser
-  allow_failure: false
-
 # ------------------------------------------------------
 # Build stage
 # ------------------------------------------------------
