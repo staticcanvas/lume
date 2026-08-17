@@ -1,0 +1,434 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Lume - Dev Playground</title>
+    <link rel="stylesheet" href="./src/lume.css" />
+    <style>
+      :root {
+        --bg-canvas: #0f1117;
+        --bg-surface: #181b24;
+        --bg-surface-elevated: #222634;
+        --border-subtle: #2d3348;
+        --border-strong: #404863;
+        --text-primary: #f0f3f8;
+        --text-secondary: #9ba3b8;
+        --text-muted: #626b84;
+        --accent-gradient: linear-gradient(135deg, #f5af19 0%, #f12711 100%);
+        --font-sans:
+          -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      }
+
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      body {
+        background-color: var(--bg-canvas);
+        color: var(--text-primary);
+        font-family: var(--font-sans);
+        line-height: 1.6;
+        padding: 40px 20px 250px;
+      }
+
+      .container {
+        max-width: 900px;
+        margin: 0 auto;
+        display: flex;
+        flex-direction: column;
+        gap: 32px;
+      }
+
+      header.app-header {
+        display: flex;
+        align-items: center;
+        gap: 20px;
+        padding-bottom: 24px;
+        border-bottom: 1px solid var(--border-subtle);
+      }
+
+      .brand-logo {
+        width: 56px;
+        height: 56px;
+        flex-shrink: 0;
+      }
+
+      .header-info h1 {
+        font-size: 28px;
+        font-weight: 700;
+        letter-spacing: -0.02em;
+      }
+
+      .header-info p {
+        color: var(--text-secondary);
+        font-size: 14px;
+      }
+
+      .card {
+        background: var(--bg-surface);
+        border: 1px solid var(--border-subtle);
+        border-radius: 12px;
+        padding: 24px;
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+      }
+
+      .card h2 {
+        font-size: 18px;
+        font-weight: 600;
+        color: var(--text-primary);
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .card-description {
+        color: var(--text-secondary);
+        font-size: 14px;
+      }
+
+      .interactive-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+        gap: 16px;
+        margin-top: 8px;
+      }
+
+      .btn {
+        appearance: none;
+        background: var(--bg-surface-elevated);
+        color: var(--text-primary);
+        border: 1px solid var(--border-strong);
+        border-radius: 8px;
+        padding: 12px 18px;
+        font-size: 14px;
+        font-weight: 500;
+        cursor: pointer;
+        text-align: center;
+        transition:
+          background 0.15s ease,
+          border-color 0.15s ease,
+          transform 0.1s ease;
+        user-select: none;
+      }
+
+      .btn:hover {
+        background: #2b3042;
+        border-color: #586386;
+      }
+
+      .btn:active {
+        transform: scale(0.98);
+      }
+
+      .btn-accent {
+        background: var(--accent-gradient);
+        color: #ffffff;
+        border: none;
+        font-weight: 600;
+      }
+
+      .btn-accent:hover {
+        opacity: 0.92;
+      }
+
+      .dynamic-shelf {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        min-height: 48px;
+        padding: 12px;
+        background: var(--bg-canvas);
+        border: 1px dashed var(--border-subtle);
+        border-radius: 8px;
+        align-items: center;
+      }
+
+      .dynamic-tag {
+        background: var(--bg-surface-elevated);
+        border: 1px solid var(--border-strong);
+        padding: 6px 12px;
+        border-radius: 6px;
+        font-size: 13px;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        cursor: help;
+      }
+
+      .dynamic-tag .remove-btn {
+        background: none;
+        border: none;
+        color: var(--text-muted);
+        cursor: pointer;
+        font-size: 14px;
+        padding: 0 2px;
+      }
+
+      .dynamic-tag .remove-btn:hover {
+        color: #ff5c5c;
+      }
+
+      .prose-sample {
+        background: var(--bg-canvas);
+        padding: 16px 20px;
+        border-radius: 8px;
+        border-left: 3px solid #f5af19;
+        color: var(--text-secondary);
+        font-size: 15px;
+        line-height: 1.8;
+      }
+
+      .status-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 12px;
+        font-family: var(--font-mono);
+        background: var(--bg-surface-elevated);
+        padding: 4px 10px;
+        border-radius: 999px;
+        border: 1px solid var(--border-subtle);
+        color: #4ade80;
+      }
+
+      .status-dot {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: #4ade80;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <header class="app-header">
+        <img src="./branding/lume-logo.svg" alt="Lume Logo" class="brand-logo" />
+        <div class="header-info">
+          <h1>Lume Development Playground</h1>
+          <p>Zero-dependency tooltip engine with smart collision and DOM mutation tracking.</p>
+        </div>
+        <div style="margin-left: auto">
+          <span class="status-badge"><span class="status-dot"></span> Local Dev</span>
+        </div>
+      </header>
+
+      <section class="card">
+        <h2>■ Directional Placement & Smart Collision</h2>
+        <p class="card-description">
+          Test tooltip positioning and auto-flip behavior across all four vectors.
+        </p>
+        <div class="interactive-grid">
+          <button
+            class="btn"
+            data-lume="Vector calculated above target element."
+            data-lume-title="Top Vector"
+            data-lume-direction="top"
+          >
+            Top Vector
+          </button>
+          <button
+            class="btn"
+            data-lume="Vector calculated below target element."
+            data-lume-title="Bottom Vector"
+            data-lume-direction="bottom"
+          >
+            Bottom Vector
+          </button>
+          <button
+            class="btn"
+            data-lume="Vector positioned to the left boundary."
+            data-lume-title="Left Vector"
+            data-lume-direction="left"
+          >
+            Left Vector
+          </button>
+          <button
+            class="btn"
+            data-lume="Vector positioned to the right boundary."
+            data-lume-title="Right Vector"
+            data-lume-direction="right"
+          >
+            Right Vector
+          </button>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>■ Inline Text Trigger Demonstration</h2>
+        <div class="prose-sample">
+          StaticCanvas web modules embed
+          <span
+            class="lume-inline"
+            data-lume="High-performance client positioning with hardware transforms."
+            data-lume-direction="top"
+            data-lume-title="Core Engine"
+          >
+            Lume Tooltips
+          </span>
+          into natural prose with minimal DOM overhead.
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>■ Rich HTML & Custom Offset</h2>
+        <p class="card-description">
+          Demonstrate raw HTML content injection and per-element pixel spacing offsets.
+        </p>
+        <div class="interactive-grid">
+          <button
+            class="btn"
+            data-lume-title="System Health"
+            data-lume-content="Status: <span style='color: #4ade80; font-weight: 600;'>99.98% Uptime</span><br><small style='color: #9ba3b8;'>Latency: 14ms (p99)</small>"
+            data-lume-direction="bottom"
+          >
+            HTML Content
+          </button>
+          <button
+            class="btn"
+            data-lume="This tooltip has an offset of 28px away from the trigger button."
+            data-lume-title="Extended Spacing"
+            data-lume-offset="28"
+            data-lume-direction="top"
+          >
+            Custom Offset (28px)
+          </button>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>■ Custom Theming Variants</h2>
+        <p class="card-description">
+          Demonstrate per-element styling using <code>data-lume-class</code>.
+        </p>
+        <style>
+          .lume-tooltip.demo-danger {
+            --lume-bg: #dc2626;
+            --lume-text: #ffffff;
+            --lume-accent: rgba(255, 255, 255, 0.25);
+          }
+          .lume-tooltip.demo-success {
+            --lume-bg: #059669;
+            --lume-text: #ffffff;
+            --lume-accent: rgba(255, 255, 255, 0.25);
+          }
+          .lume-tooltip.demo-violet {
+            --lume-bg: #4f46e5;
+            --lume-text: #ffffff;
+            --lume-accent: rgba(255, 255, 255, 0.25);
+          }
+        </style>
+        <div class="interactive-grid">
+          <button
+            class="btn"
+            data-lume="Irreversible operation on production servers!"
+            data-lume-title="Critical Danger"
+            data-lume-class="demo-danger"
+            data-lume-direction="top"
+          >
+            Danger Theme
+          </button>
+          <button
+            class="btn"
+            data-lume="All 48 test suites passed with 100% coverage."
+            data-lume-title="Build Successful"
+            data-lume-class="demo-success"
+            data-lume-direction="top"
+          >
+            Success Theme
+          </button>
+          <button
+            class="btn"
+            data-lume="Custom brand palette override via CSS variables."
+            data-lume-title="Indigo Variant"
+            data-lume-class="demo-violet"
+            data-lume-direction="top"
+          >
+            Indigo Theme
+          </button>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>■ Programmatic API Controls</h2>
+        <p class="card-description">Invoke instance methods directly from JavaScript.</p>
+        <div style="display: flex; gap: 12px; align-items: center; flex-wrap: wrap">
+          <button
+            id="targetElement"
+            class="btn btn-accent"
+            data-lume="Programmatically triggered tooltip content"
+            data-lume-title="API Target"
+          >
+            Programmatic Target
+          </button>
+          <button id="progShowBtn" class="btn">lume.show(target)</button>
+          <button id="progHideBtn" class="btn">lume.hide()</button>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>■ Dynamic Nodes (MutationObserver Auto-Init & Orphan Cleanup)</h2>
+        <div style="display: flex; gap: 12px">
+          <button id="addNodeBtn" class="btn btn-accent">+ Inject Node</button>
+          <button id="clearNodesBtn" class="btn">Clear Nodes</button>
+        </div>
+        <div id="dynamicShelf" class="dynamic-shelf">
+          <span
+            class="dynamic-tag"
+            data-lume="I was present in the initial DOM tree."
+            data-lume-title="Initial Node"
+          >
+            Initial Node
+          </span>
+        </div>
+      </section>
+    </div>
+
+    <script type="module">
+      import { Lume } from './src/lume.js';
+
+      const lume = new Lume({ smart: true, offset: 12 });
+      window.lumeInstance = lume;
+
+      // Programmatic controls demo
+      const targetEl = document.getElementById('targetElement');
+      document.getElementById('progShowBtn').addEventListener('click', () => {
+        lume.show(targetEl);
+      });
+      document.getElementById('progHideBtn').addEventListener('click', () => {
+        lume.hide();
+      });
+
+      let counter = 1;
+      const shelf = document.getElementById('dynamicShelf');
+      const addBtn = document.getElementById('addNodeBtn');
+      const clearBtn = document.getElementById('clearNodesBtn');
+
+      addBtn.addEventListener('click', () => {
+        const tag = document.createElement('span');
+        tag.className = 'dynamic-tag';
+        tag.setAttribute('data-lume', `Dynamically bound node #${counter}`);
+        tag.setAttribute('data-lume-title', `Dynamic Node #${counter}`);
+        tag.setAttribute('data-lume-direction', counter % 2 === 0 ? 'top' : 'bottom');
+        tag.innerHTML = `Dynamic #${counter} <button class="remove-btn" title="Remove">&times;</button>`;
+
+        tag.querySelector('.remove-btn').addEventListener('click', (e) => {
+          e.stopPropagation();
+          tag.remove();
+        });
+
+        shelf.appendChild(tag);
+        counter++;
+      });
+
+      clearBtn.addEventListener('click', () => {
+        shelf.innerHTML = '';
+      });
+    </script>
+  </body>
+</html>

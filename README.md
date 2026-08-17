@@ -1,93 +1,397 @@
-# lume
+![Lume — Contextual Tooltip Engine](branding/lume-banner.svg)
 
+<div align="center">
+  <img src="./dist/lume-logo.svg" alt="Lume Logo" width="128" height="128">
+</div>
 
+[![gitlab-license](https://img.shields.io/gitlab/license/staticcanvas/lume?style=flat-square&logo=gitlab&labelColor=%231c1c1c&color=%230087af&logoColor=%23ffffff)](https://gitlab.com/staticcanvas/lume) [![gitlab-pipeline](https://img.shields.io/gitlab/pipeline-status/staticcanvas/lume?style=flat-square&logo=gitlab&labelColor=%231c1c1c&color=%230087af&logoColor=%23ffffff)](https://gitlab.com/staticcanvas/lume) [![gitlab-issues](https://img.shields.io/gitlab/issues/open/staticcanvas/lume?style=flat-square&logo=gitlab&labelColor=%231c1c1c&color=%230087af&logoColor=%23ffffff)](https://gitlab.com/staticcanvas/lume) [![npm-version](https://img.shields.io/npm/v/@staticcanvas/lume?style=flat-square&logo=npm&labelColor=%231c1c1c&color=%230087af&logoColor=%23ffffff)](https://www.npmjs.com/package/@staticcanvas/lume) [![jsr-version](https://img.shields.io/jsr/v/%40staticcanvas/lume?style=flat-square&logo=jsr&labelColor=%231c1c1c&color=%230087af&logoColor=%23ffffff)](https://jsr.io/%40staticcanvas/lume) [![codecov](https://img.shields.io/codecov/c/gl/staticcanvas/lume?branch=develop&style=flat-square&logo=codecov&labelColor=%231c1c1c&color=%230087af&logoColor=%23ffffff)](https://codecov.io/gl/staticcanvas/lume) [![jsdelivr-hitsperweek](https://img.shields.io/jsdelivr/npm/hw/@staticcanvas/lume?style=flat-square&logo=jsdelivr&labelColor=%231c1c1c&color=%230087af&logoColor=%23ffffff)](https://cdn.jsdelivr.net/package/npm/@staticcanvas/lume) [![npm-sizeMin](https://img.shields.io/bundlephobia/min/@staticcanvas/lume?style=flat-square&logo=npm&labelColor=%231c1c1c&color=%230087af&logoColor=%23ffffff)](https://www.npmjs.com/package/@staticcanvas/lume) [![npm-sizeZipped](https://img.shields.io/bundlephobia/minzip/@staticcanvas/lume?style=flat-square&logo=npm&labelColor=%231c1c1c&color=%230087af&logoColor=%23ffffff)](https://www.npmjs.com/package/@staticcanvas/lume)
 
-## Getting started
+> **Lume** is a lightweight, zero-dependency JavaScript tooltip engine providing mutation-aware DOM lifecycle management, collision detection, and hardware-accelerated positioning.
 
-To make it easy for you to get started with GitLab, here's a list of recommended next steps.
+---
 
-Already a pro? Just edit this README.md and make it your own. Want to make it easy? [Use the template at the bottom](#editing-this-readme)!
+## Features
 
-## Add your files
+- **Ultra-Lightweight & Zero-Dependency**: Pure vanilla JavaScript with no runtime overhead.
+- **Single-Node DOM Recycling**: Reuses a single `.lume-tooltip` node across all triggers to eliminate DOM bloat and thrashing.
+- **Hardware-Accelerated Positioning**: Coordinates calculated using `translate3d(x, y, 0)` and `will-change`.
+- **Smart Collision Detection**: Automatically flips direction (top/bottom/left/right) when viewport boundaries are reached.
+- **Mutation-Aware Lifecycle**: Automatically binds dynamically inserted elements and cleans up ghost tooltips when elements are deleted.
+- **Easily Themed & Animated**: Customizable with standard CSS Custom Properties and active state transitions.
+- **Accessible**: Built-in keyboard navigation support (`focus`/`blur`) and ARIA roles (`role="tooltip"`, `aria-hidden`).
 
-- [ ] [Create](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#create-a-file) or [upload](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#upload-a-file) files
-- [ ] [Add files using the command line](https://docs.gitlab.com/topics/git/add_files/#add-files-to-a-git-repository) or push an existing Git repository with the following command:
+---
 
+## Architecture
+
+Lume operates as a singleton or instance-based manager that binds declarative HTML5 data attributes to viewport-aware positioning routines. DOM additions and removals are intercepted using a `MutationObserver` to prevent memory leaks and orphan tooltip instances.
+
+```mermaid
+flowchart TD
+    A[Trigger Event: mouseenter / focus] --> B[Resolve Data Attributes]
+    B --> C[Check Reusable Tooltip Element]
+    C --> D[Calculate Target & Viewport Coordinates]
+    D --> E{Collision Detected?}
+    E -- Yes --> F[Invert Direction Vector]
+    E -- No --> G[Maintain Preferred Direction]
+    F --> H[Apply translate3d Coordinates]
+    G --> H
+    H --> I[Attach Passive Scroll & Resize Listeners]
+    I --> J[Set aria-hidden false & lume-active class]
 ```
-cd existing_repo
-git remote add origin https://gitlab.com/staticcanvas/lume.git
-git branch -M main
-git push -uf origin main
-```
 
-## Integrate with your tools
-
-- [ ] [Set up project integrations](https://gitlab.com/staticcanvas/lume/-/settings/integrations)
-
-## Collaborate with your team
-
-- [ ] [Invite team members and collaborators](https://docs.gitlab.com/ee/user/project/members/)
-- [ ] [Create a new merge request](https://docs.gitlab.com/ee/user/project/merge_requests/creating_merge_requests.html)
-- [ ] [Automatically close issues from merge requests](https://docs.gitlab.com/ee/user/project/issues/managing_issues.html#closing-issues-automatically)
-- [ ] [Enable merge request approvals](https://docs.gitlab.com/ee/user/project/merge_requests/approvals/)
-- [ ] [Set auto-merge](https://docs.gitlab.com/user/project/merge_requests/auto_merge/)
-
-## Test and Deploy
-
-Use the built-in continuous integration in GitLab.
-
-- [ ] [Get started with GitLab CI/CD](https://docs.gitlab.com/ee/ci/quick_start/)
-- [ ] [Analyze your code for known vulnerabilities with Static Application Security Testing (SAST)](https://docs.gitlab.com/ee/user/application_security/sast/)
-- [ ] [Deploy to Kubernetes, Amazon EC2, or Amazon ECS using Auto Deploy](https://docs.gitlab.com/ee/topics/autodevops/requirements.html)
-- [ ] [Use pull-based deployments for improved Kubernetes management](https://docs.gitlab.com/ee/user/clusters/agent/)
-- [ ] [Set up protected environments](https://docs.gitlab.com/ee/ci/environments/protected_environments.html)
-
-***
-
-# Editing this README
-
-When you're ready to make this README your own, just edit this file and use the handy template below (or feel free to structure it however you want - this is just a starting point!). Thanks to [makeareadme.com](https://www.makeareadme.com/) for this template.
-
-## Suggestions for a good README
-
-Every project is different, so consider which of these sections apply to yours. The sections used in the template are suggestions for most open source projects. Also keep in mind that while a README can be too long and detailed, too long is better than too short. If you think your README is too long, consider utilizing another form of documentation rather than cutting out information.
-
-## Name
-Choose a self-explaining name for your project.
-
-## Description
-Let people know what your project can do specifically. Provide context and add a link to any reference visitors might be unfamiliar with. A list of Features or a Background subsection can also be added here. If there are alternatives to your project, this is a good place to list differentiating factors.
-
-## Badges
-On some READMEs, you may see small images that convey metadata, such as whether or not all the tests are passing for the project. You can use Shields to add some to your README. Many services also have instructions for adding a badge.
-
-## Visuals
-Depending on what you are making, it can be a good idea to include screenshots or even a video (you'll frequently see GIFs rather than actual videos). Tools like ttygif can help, but check out Asciinema for a more sophisticated method.
+---
 
 ## Installation
-Within a particular ecosystem, there may be a common way of installing things, such as using Yarn, NuGet, or Homebrew. However, consider the possibility that whoever is reading your README is a novice and would like more guidance. Listing specific steps helps remove ambiguity and gets people to using your project as quickly as possible. If it only runs in a specific context like a particular programming language version or operating system or has dependencies that have to be installed manually, also add a Requirements subsection.
 
-## Usage
-Use examples liberally, and show the expected output if you can. It's helpful to have inline the smallest example of usage that you can demonstrate, while providing links to more sophisticated examples if they are too long to reasonably include in the README.
+### Package Manager
 
-## Support
-Tell people where they can go to for help. It can be any combination of an issue tracker, a chat room, an email address, etc.
+```bash
+# npm
+npm install @staticcanvas/lume
 
-## Roadmap
-If you have ideas for releases in the future, it is a good idea to list them in the README.
+# pnpm
+pnpm add @staticcanvas/lume
 
-## Contributing
-State if you are open to contributions and what your requirements are for accepting them.
+# bun
+bun add @staticcanvas/lume
+```
 
-For people who want to make changes to your project, it's helpful to have some documentation on how to get started. Perhaps there is a script that they should run or some environment variables that they need to set. Make these steps explicit. These instructions could also be useful to your future self.
+### JSR Registry
 
-You can also document commands to lint the code or run tests. These steps help to ensure high code quality and reduce the likelihood that the changes inadvertently break something. Having instructions for running tests is especially helpful if it requires external setup, such as starting a Selenium server for testing in a browser.
+```bash
+# deno
+deno add jsr:@staticcanvas/lume
+```
 
-## Authors and acknowledgment
-Show your appreciation to those who have contributed to the project.
+### Direct Browser Import (ESM / CDN)
+
+```html
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@staticcanvas/lume@0.3.0/src/lume.css" />
+<script type="module">
+  import { Lume } from 'https://cdn.jsdelivr.net/npm/@staticcanvas/lume@0.3.0/dist/lume.mjs';
+  new Lume();
+</script>
+```
+
+---
+
+## Quick Start
+
+### 1. Include Stylesheet & JavaScript
+
+```javascript
+// main.js
+import '@staticcanvas/lume/css';
+import { Lume } from '@staticcanvas/lume';
+
+// Automatically discovers and binds all [data-lume] elements
+const lume = new Lume();
+```
+
+Or via HTML:
+
+```html
+<link rel="stylesheet" href="./node_modules/@staticcanvas/lume/src/lume.css" />
+<script type="module">
+  import { Lume } from './node_modules/@staticcanvas/lume/dist/lume.mjs';
+  new Lume();
+</script>
+```
+
+---
+
+## Practical Examples
+
+### 1. Declarative Markup
+
+#### Basic Tooltip
+
+```html
+<button data-lume="Save project changes">Save</button>
+```
+
+#### Tooltip with Header Title & Direction
+
+```html
+<button
+  data-lume="Export dataset as CSV, JSON, or XML format."
+  data-lume-title="Export Options"
+  data-lume-direction="bottom"
+>
+  Export
+</button>
+```
+
+#### Custom Offset Distance
+
+```html
+<!-- Position tooltip 24px away from target instead of default 12px -->
+<button data-lume="Notifications and alerts" data-lume-direction="right" data-lume-offset="24">
+  Alerts
+</button>
+```
+
+#### Rich HTML Content (`data-lume-content`)
+
+HTML rendering is opt-in. Construct the instance with `allowHTML: true` only when the string is trusted or has been sanitized by the application.
+
+```html
+<button
+  data-lume-title="User Status"
+  data-lume-content="Status: <strong style='color:#10b981'>Online</strong><br><small>Last active 2m ago</small>"
+  data-lume-direction="top"
+>
+  Profile
+</button>
+```
+
+#### Inline Help Trigger (`lume-inline`)
+
+```html
+<p>
+  The service uses an in-memory
+  <span
+    class="lume-inline"
+    data-lume="In-memory key-value data structure store used as a distributed cache."
+    data-lume-title="Redis Engine"
+    data-lume-direction="top"
+  >
+    Redis Cache
+  </span>
+  to handle high throughput.
+</p>
+```
+
+#### Custom Element Variant (`data-lume-class`)
+
+```html
+<button
+  data-lume="This action cannot be reversed!"
+  data-lume-title="Danger"
+  data-lume-direction="top"
+  data-lume-class="lume-danger"
+>
+  Delete Database
+</button>
+```
+
+---
+
+### 2. Programmatic Control
+
+You can manually trigger, reposition, hide, or destroy tooltips programmatically.
+
+```javascript
+import { Lume } from '@staticcanvas/lume';
+
+// Initialize with custom options
+const lume = new Lume({
+  offset: 16,
+  smart: true,
+  className: 'my-global-theme',
+});
+
+const saveBtn = document.querySelector('#save-btn');
+
+// Manually display tooltip on a specific element
+lume.show(saveBtn);
+
+// Recalculate position (e.g. after animation, layout shift, or dynamic content resize)
+lume.reposition();
+
+// Hide the active tooltip
+lume.hide();
+
+// Tear down all listeners, observers, and remove DOM node
+lume.destroy();
+```
+
+---
+
+### 3. Dynamic DOM & SPA Lifecycle
+
+Lume uses `MutationObserver` to automatically observe dynamically created elements and cleans up ghost popovers when triggers are removed.
+
+#### Dynamic Vanilla JS Insertion
+
+```javascript
+const lume = new Lume();
+
+// Elements added dynamically are bound automatically without calling init() again
+const newBtn = document.createElement('button');
+newBtn.setAttribute('data-lume', 'Dynamically created action');
+newBtn.textContent = 'Dynamic Button';
+document.body.appendChild(newBtn);
+```
+
+#### React Integration
+
+```jsx
+import { useEffect } from 'react';
+import { Lume } from '@staticcanvas/lume';
+import '@staticcanvas/lume/css';
+
+export function App() {
+  useEffect(() => {
+    const lume = new Lume();
+    return () => {
+      lume.destroy(); // Clean up listeners and observers on unmount
+    };
+  }, []);
+
+  return (
+    <button data-lume="Interactive button" data-lume-title="React App">
+      Click Me
+    </button>
+  );
+}
+```
+
+#### Vue 3 Integration
+
+```vue
+<script setup>
+import { onMounted, onUnmounted } from 'vue';
+import { Lume } from '@staticcanvas/lume';
+import '@staticcanvas/lume/css';
+
+let lumeInstance = null;
+
+onMounted(() => {
+  lumeInstance = new Lume();
+});
+
+onUnmounted(() => {
+  lumeInstance?.destroy();
+});
+</script>
+
+<template>
+  <button data-lume="Vue 3 tooltip" data-lume-direction="right">Hover Me</button>
+</template>
+```
+
+---
+
+### 4. Theming Recipes
+
+#### Global Custom Theme
+
+Override CSS custom properties on `:root` or `.lume-tooltip`:
+
+```css
+:root {
+  --lume-bg: #0f172a;
+  --lume-text: #f8fafc;
+  --lume-accent: rgba(255, 255, 255, 0.12);
+  --lume-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.5);
+  --lume-radius: 12px;
+  --lume-font-size: 12px;
+  --lume-max-width: 320px;
+}
+```
+
+#### Per-Element Themes (e.g. Danger & Success Variants)
+
+```css
+/* Danger variant */
+.lume-tooltip.lume-danger {
+  --lume-bg: #dc2626;
+  --lume-text: #ffffff;
+  --lume-accent: rgba(255, 255, 255, 0.25);
+}
+
+/* Success variant */
+.lume-tooltip.lume-success {
+  --lume-bg: #059669;
+  --lume-text: #ffffff;
+  --lume-accent: rgba(255, 255, 255, 0.25);
+}
+```
+
+---
+
+### 5. Custom Animation Recipes
+
+#### Smooth Scale & Fade In
+
+```css
+.lume-tooltip {
+  transform: scale(0.92);
+  transition:
+    opacity 200ms cubic-bezier(0.16, 1, 0.3, 1),
+    transform 200ms cubic-bezier(0.16, 1, 0.3, 1),
+    visibility 200ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.lume-tooltip.lume-active {
+  transform: scale(1);
+}
+```
+
+#### Custom Transition Duration
+
+```css
+:root {
+  --lume-transition: 280ms cubic-bezier(0.34, 1.56, 0.64, 1); /* playful bounce */
+}
+```
+
+---
+
+## API Reference
+
+### Constructor Options
+
+| Key         | Type          | Default         | Description                                                              |
+| :---------- | :------------ | :-------------- | :----------------------------------------------------------------------- |
+| `selector`  | `string`      | `"[data-lume]"` | CSS selector used to discover and bind trigger elements.                 |
+| `offset`    | `number`      | `12`            | Pixel offset distance between the target element and tooltip body.       |
+| `smart`     | `boolean`     | `true`          | Enables boundary collision detection and auto-direction flipping.        |
+| `className` | `string`      | `""`            | Additional CSS class string appended to the tooltip container.           |
+| `container` | `HTMLElement` | `document.body` | Parent container to which the tooltip element is appended.               |
+| `autoInit`  | `boolean`     | `true`          | Executes initial DOM query and registers MutationObserver automatically. |
+
+### Data Attributes
+
+| Attribute             | Type     | Default | Description                                                                |
+| :-------------------- | :------- | :------ | :------------------------------------------------------------------------- |
+| `data-lume`           | `string` | `""`    | Primary plain-text tooltip content.                                        |
+| `data-lume-content`   | `string` | `""`    | Explicit content override; rendered as text unless `allowHTML` is enabled. |
+| `data-lume-title`     | `string` | `""`    | Optional header title text rendered inside `.lume-header`.                 |
+| `data-lume-direction` | `string` | `"top"` | Preferred placement vector: `"top"`, `"bottom"`, `"left"`, or `"right"`.   |
+| `data-lume-offset`    | `number` | `12`    | Per-element pixel offset distance override.                                |
+| `data-lume-class`     | `string` | `""`    | Per-element custom CSS class override.                                     |
+
+### Instance Methods
+
+| Method         | Parameters        | Return Type | Description                                                               |
+| :------------- | :---------------- | :---------- | :------------------------------------------------------------------------ |
+| `init()`       | None              | `void`      | Scans the container and binds matching selector elements.                 |
+| `show(el)`     | `el: HTMLElement` | `void`      | Activates and positions tooltip for the given target element.             |
+| `hide()`       | None              | `void`      | Hides active tooltip and unbinds scroll/resize listeners.                 |
+| `reposition()` | None              | `void`      | Recalculates bounding rect coordinates and applies hardware transforms.   |
+| `destroy()`    | None              | `void`      | Disconnects observers, unbinds all events, and removes tooltip DOM nodes. |
+
+### CSS Variables
+
+| Variable             | Default                                                                    | Description                                             |
+| :------------------- | :------------------------------------------------------------------------- | :------------------------------------------------------ |
+| `--lume-bg`          | `#1a1a1b`                                                                  | Background color of tooltip body and directional arrow. |
+| `--lume-text`        | `#ffffff`                                                                  | Foreground text color.                                  |
+| `--lume-accent`      | `rgba(255, 255, 255, 0.15)`                                                | Border color separating header from content body.       |
+| `--lume-shadow`      | `0 10px 15px -3px rgba(0, 0, 0, 0.25), 0 4px 6px -2px rgba(0, 0, 0, 0.12)` | Drop shadow applied to tooltip container.               |
+| `--lume-radius`      | `8px`                                                                      | Border radius of tooltip container.                     |
+| `--lume-transition`  | `180ms cubic-bezier(0.4, 0, 0.2, 1)`                                       | Timing function for opacity and visibility transitions. |
+| `--lume-arrow-size`  | `6px`                                                                      | Half-width dimension of directional indicator arrow.    |
+| `--lume-font-family` | `-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif`        | Font family applied to tooltip container.               |
+| `--lume-font-size`   | `13px`                                                                     | Base typography size.                                   |
+| `--lume-line-height` | `1.5`                                                                      | Base line height.                                       |
+| `--lume-max-width`   | `280px`                                                                    | Maximum container width before word wrapping.           |
+
+---
 
 ## License
-For open source projects, say how it is licensed.
 
-## Project status
-If you have run out of energy or time for your project, put a note at the top of the README saying that development has slowed down or stopped completely. Someone may choose to fork your project or volunteer to step in as a maintainer or owner, allowing your project to keep going. You can also make an explicit request for maintainers.
+MIT © 2025 Garvey K. Snow / Staticcanvas

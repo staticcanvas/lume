@@ -1,0 +1,22 @@
+# Lume
+
+Lume is a zero-dependency JavaScript tooltip engine for browser applications.
+
+Use the documentation to install Lume, configure HTML attributes or the instance API, choose a theme, set positioning and motion options, and integrate dynamic content safely.
+
+## Documentation
+
+- [Get started](https://staticcanvas.gitlab.io/lume/getting-started/): install and create a first tooltip.
+- [API reference](https://staticcanvas.gitlab.io/lume/api/): exports, options, methods, attributes, and CSS variables.
+- [Guides](https://staticcanvas.gitlab.io/lume/guides/): attributes, positioning, lifecycle, motion, and accessibility.
+- [Themes](https://staticcanvas.gitlab.io/lume/themes/): CSS theme examples and customization.
+- [Playground](https://staticcanvas.gitlab.io/lume/playground/): test one configured tooltip instance.
+- [FAQ](https://staticcanvas.gitlab.io/lume/faq/): installation and integration answers.
+- [Browser support](https://staticcanvas.gitlab.io/lume/browser-support/): runtime and stylesheet requirements.
+
+## Project
+
+- [GitLab repository](https://gitlab.com/staticcanvas/lume)
+- [GitHub mirror](https://github.com/staticcanvas/lume)
+- [npm package](https://www.npmjs.com/package/@staticcanvas/lume)
+- [JSR package](https://jsr.io/@staticcanvas/lume)

@@ -1,0 +1,535 @@
+/**
+ * @fileoverview Lume Tooltip Engine - Lightweight, zero-dependency contextual tooltip engine.
+ * @module @staticcanvas/lume
+ * @license MIT
+ */
+
+let tooltipIdCounter = 0;
+
+export class Lume {
+  /**
+   * Initializes a new Lume tooltip instance.
+   * @param {Object} [options={}] - Configuration options for Lume.
+   * @param {string} [options.selector='[data-lume]'] - Target attribute or selector for auto-initialization.
+   * @param {number} [options.offset=12] - Distance in pixels between target element and tooltip.
+   * @param {boolean} [options.smart=true] - Enables auto-flip collision detection against viewport boundaries.
+   * @param {string} [options.className=''] - Custom CSS class appended to tooltip element.
+   * @param {'fade'|'lift'|'scale'|'slide'|'pop'|'blur'|'bounce'|'swing'|'flip'|'none'} [options.motion='fade'] - Visual motion preset.
+   * @param {number} [options.showDelay=0] - Delay in milliseconds before showing a tooltip.
+   * @param {number} [options.hideDelay=0] - Delay in milliseconds before hiding a tooltip.
+   * @param {boolean} [options.allowHTML=false] - Render data-lume-content as trusted HTML when true.
+   * @param {HTMLElement} [options.container] - DOM element to append tooltip to (defaults to document.body).
+   * @param {HTMLElement} [options.boundary] - Element whose visible bounds constrain the tooltip.
+   * @param {number} [options.padding=10] - Minimum distance from the positioning boundary.
+   * @param {boolean} [options.autoInit=true] - Automatically bind matching elements and observe DOM mutations.
+   * @param {boolean} [options.observeMutations=true] - Automatically bind matching elements added after initialization.
+   */
+  constructor(options = {}) {
+    this.options = {
+      selector: '[data-lume]',
+      offset: 12,
+      smart: true,
+      className: '',
+      motion: 'fade',
+      showDelay: 0,
+      hideDelay: 0,
+      allowHTML: false,
+      container: null,
+      boundary: null,
+      padding: 10,
+      autoInit: true,
+      observeMutations: true,
+      ...options,
+    };
+
+    this._validateOptions();
+
+    /** @type {HTMLElement|null} */
+    this.tooltip = null;
+    /** @type {HTMLElement|null} */
+    this.activeEl = null;
+    /** @type {MutationObserver|null} */
+    this.observer = null;
+    /** @type {WeakSet<HTMLElement>} */
+    this.boundElements = new WeakSet();
+    this.elementHandlers = new Map();
+    this.interactionState = new WeakMap();
+    this._showTimer = null;
+    this._hideTimer = null;
+    this._repositionFrame = null;
+    this._resizeObserver = null;
+
+    this._scrollRef = () => this.requestReposition();
+    this._keyRef = (event) => {
+      if (event.key === 'Escape') this.hide();
+    };
+
+    if (this.options.autoInit && typeof document !== 'undefined') {
+      this.init();
+      if (this.options.observeMutations) this._initObserver();
+    }
+    if (typeof document !== 'undefined') {
+      document.addEventListener('keydown', this._keyRef);
+    }
+  }
+
+  /**
+   * Normalizes invalid public options and reports actionable diagnostics.
+   * @private
+   */
+  _validateOptions() {
+    const numericDefaults = { offset: 12, padding: 10, showDelay: 0, hideDelay: 0 };
+    for (const [key, fallback] of Object.entries(numericDefaults)) {
+      const value = Number(this.options[key]);
+      if (!Number.isFinite(value) || value < 0) {
+        if (typeof console !== 'undefined' && typeof console.warn === 'function') {
+          console.warn(`[Lume] Invalid ${key}; using ${fallback}.`);
+        }
+        this.options[key] = fallback;
+      } else {
+        this.options[key] = value;
+      }
+    }
+
+    if (typeof this.options.selector !== 'string' || !this.options.selector.trim()) {
+      this.options.selector = '[data-lume]';
+      if (typeof console !== 'undefined' && typeof console.warn === 'function') {
+        console.warn('[Lume] Invalid selector; using [data-lume].');
+      }
+      return;
+    }
+
+    if (typeof document !== 'undefined') {
+      try {
+        document.querySelector(this.options.selector);
+      } catch {
+        this.options.selector = '[data-lume]';
+        if (typeof console !== 'undefined' && typeof console.warn === 'function') {
+          console.warn('[Lume] Invalid selector; using [data-lume].');
+        }
+      }
+    }
+  }
+
+  /**
+   * Scans the document and attaches event listeners to matching elements.
+   * @returns {void}
+   */
+  init() {
+    if (typeof document === 'undefined') return;
+    const elements = document.querySelectorAll(this.options.selector);
+    elements.forEach((el) => {
+      if (el instanceof HTMLElement) {
+        this._bindEvents(el);
+      }
+    });
+  }
+
+  /**
+   * Binds interaction events to a target element.
+   * @param {HTMLElement} el - Element to bind.
+   * @private
+   */
+  _bindEvents(el) {
+    if (!el || this.boundElements.has(el)) return;
+
+    const state = { pointer: false, focus: false };
+    const handlers = {
+      mouseenter: () => {
+        state.pointer = true;
+        this.show(el);
+      },
+      mouseleave: () => {
+        state.pointer = false;
+        if (!state.focus) this.hide();
+      },
+      focus: () => {
+        state.focus = true;
+        this.show(el);
+      },
+      blur: () => {
+        state.focus = false;
+        if (!state.pointer) this.hide();
+      },
+    };
+
+    el.addEventListener('mouseenter', handlers.mouseenter);
+    el.addEventListener('mouseleave', handlers.mouseleave);
+    el.addEventListener('focus', handlers.focus);
+    el.addEventListener('blur', handlers.blur);
+
+    this.interactionState.set(el, state);
+    this.elementHandlers.set(el, handlers);
+    this.boundElements.add(el);
+  }
+
+  /**
+   * Initializes MutationObserver to monitor DOM additions and removals.
+   * @private
+   */
+  _initObserver() {
+    if (typeof MutationObserver === 'undefined' || typeof document === 'undefined') return;
+
+    this.observer = new MutationObserver((mutations) => {
+      for (const mutation of mutations) {
+        // Handle dynamically added nodes
+        mutation.addedNodes.forEach((node) => {
+          if (node.nodeType !== 1) return;
+          const element = /** @type {HTMLElement} */ (node);
+          if (element.matches && element.matches(this.options.selector)) {
+            this._bindEvents(element);
+          }
+          if (element.querySelectorAll) {
+            element.querySelectorAll(this.options.selector).forEach((child) => {
+              if (child instanceof HTMLElement) {
+                this._bindEvents(child);
+              }
+            });
+          }
+        });
+
+        // Handle dynamically removed nodes (prevent orphan / ghost tooltips)
+        if (this.activeEl) {
+          mutation.removedNodes.forEach((node) => {
+            if (node === this.activeEl || (node.contains && node.contains(this.activeEl))) {
+              this.hide();
+            }
+          });
+        }
+      }
+    });
+
+    const targetContainer = this.options.container || document.body;
+    if (targetContainer) {
+      this.observer.observe(targetContainer, { childList: true, subtree: true });
+    }
+  }
+
+  /**
+   * Creates or returns the single reusable tooltip DOM node.
+   * @private
+   * @returns {HTMLElement}
+   */
+  _create() {
+    if (this.tooltip) return this.tooltip;
+
+    const div = document.createElement('div');
+    div.className = 'lume-tooltip';
+    div.setAttribute('role', 'tooltip');
+    div.setAttribute('aria-hidden', 'true');
+    div.innerHTML =
+      '<div class="lume-header"></div><div class="lume-content"></div><div class="lume-arrow"></div>';
+
+    const container = this.options.container || document.body;
+    container.appendChild(div);
+    this.tooltip = div;
+    return div;
+  }
+
+  /**
+   * Resolves configuration for a specific trigger element.
+   * @param {HTMLElement} el - Trigger element.
+   * @private
+   * @returns {{ title: string, content: string, direction: string, offset: number, customClass: string, motion: string }}
+   */
+  _getElementConfig(el) {
+    const title = el.getAttribute('data-lume-title') || '';
+    const content = el.getAttribute('data-lume-content') || el.getAttribute('data-lume') || '';
+    const direction = el.getAttribute('data-lume-direction') || 'top';
+    const rawOffset = el.getAttribute('data-lume-offset');
+    const offset = rawOffset !== null ? Number.parseInt(rawOffset, 10) : this.options.offset;
+    const customClass = el.getAttribute('data-lume-class') || this.options.className;
+    const requestedMotion = el.getAttribute('data-lume-motion') || this.options.motion;
+    const motion = ['fade', 'lift', 'scale', 'slide', 'pop', 'blur', 'bounce', 'swing', 'flip', 'none'].includes(requestedMotion)
+      ? requestedMotion
+      : 'fade';
+
+    return {
+      title,
+      content,
+      direction: ['top', 'bottom', 'left', 'right'].includes(direction) ? direction : 'top',
+      offset: Number.isNaN(offset) ? this.options.offset : offset,
+      customClass,
+      motion,
+    };
+  }
+
+  /**
+   * Recalculates coordinates and updates tooltip position on screen.
+   * @returns {void}
+   */
+  requestReposition() {
+    if (!this.activeEl || !this.tooltip || this._repositionFrame !== null) return;
+    this._repositionFrame = window.requestAnimationFrame(() => {
+      this._repositionFrame = null;
+      this.reposition();
+    });
+  }
+
+  reposition() {
+    if (!this.activeEl || !this.tooltip) return;
+
+    const config = this._getElementConfig(this.activeEl);
+    const classNames = ['lume-tooltip', 'lume-active', `lume-dir-${config.direction}`, `lume-motion-${config.motion}`];
+    if (config.customClass) {
+      classNames.push(config.customClass);
+    }
+    this.tooltip.className = classNames.join(' ');
+
+    const target = this.activeEl.getBoundingClientRect();
+    const tip = this.tooltip.getBoundingClientRect();
+    let dir = config.direction;
+    const offset = config.offset;
+    const positioningContainer = this.options.container && this.options.container !== document.body
+      ? this.options.container
+      : null;
+    const containerRect = positioningContainer?.getBoundingClientRect();
+    const containerScrollX = positioningContainer?.scrollLeft || 0;
+    const containerScrollY = positioningContainer?.scrollTop || 0;
+    const scrollY = window.pageYOffset || document.documentElement.scrollTop || 0;
+    const scrollX = window.pageXOffset || document.documentElement.scrollLeft || 0;
+    const coordinateX = positioningContainer ? target.left - containerRect.left + containerScrollX : target.left + scrollX;
+    const coordinateY = positioningContainer ? target.top - containerRect.top + containerScrollY : target.top + scrollY;
+    const coordinateRight = positioningContainer
+      ? target.right - containerRect.left + containerScrollX
+      : target.right + scrollX;
+    const coordinateBottom = positioningContainer
+      ? target.bottom - containerRect.top + containerScrollY
+      : target.bottom + scrollY;
+    const boundary = this.options.boundary || positioningContainer;
+    const boundaryRect = boundary?.getBoundingClientRect();
+    const boundaryWidth = boundary ? boundary.clientWidth : window.innerWidth;
+    const boundaryHeight = boundary ? boundary.clientHeight : window.innerHeight;
+    const boundaryLeft = boundary
+      ? (positioningContainer ? boundaryRect.left - containerRect.left + containerScrollX : boundaryRect.left + scrollX)
+      : scrollX;
+    const boundaryTop = boundary
+      ? (positioningContainer ? boundaryRect.top - containerRect.top + containerScrollY : boundaryRect.top + scrollY)
+      : scrollY;
+
+    // Boundary collision flipping logic
+    if (this.options.smart) {
+      const spaceTop = coordinateY - boundaryTop;
+      const spaceBottom = boundaryTop + boundaryHeight - coordinateBottom;
+      const spaceLeft = coordinateX - boundaryLeft;
+      const spaceRight = boundaryLeft + boundaryWidth - coordinateRight;
+
+      if (dir === 'top' && spaceTop < tip.height + offset && spaceBottom > spaceTop) {
+        dir = 'bottom';
+      } else if (dir === 'bottom' && spaceBottom < tip.height + offset && spaceTop > spaceBottom) {
+        dir = 'top';
+      } else if (dir === 'left' && spaceLeft < tip.width + offset && spaceRight > spaceLeft) {
+        dir = 'right';
+      } else if (dir === 'right' && spaceRight < tip.width + offset && spaceLeft > spaceRight) {
+        dir = 'left';
+      }
+    }
+
+    const activeClassNames = ['lume-tooltip', 'lume-active', `lume-dir-${dir}`, `lume-motion-${config.motion}`];
+    if (config.customClass) {
+      activeClassNames.push(config.customClass);
+    }
+    this.tooltip.className = activeClassNames.join(' ');
+
+    let top = 0;
+    let left = 0;
+
+    switch (dir) {
+      case 'top':
+        top = coordinateY - tip.height - offset;
+        left = coordinateX + target.width / 2 - tip.width / 2;
+        break;
+      case 'bottom':
+        top = coordinateBottom + offset;
+        left = coordinateX + target.width / 2 - tip.width / 2;
+        break;
+      case 'left':
+        top = coordinateY + target.height / 2 - tip.height / 2;
+        left = coordinateX - tip.width - offset;
+        break;
+      case 'right':
+        top = coordinateY + target.height / 2 - tip.height / 2;
+        left = coordinateRight + offset;
+        break;
+    }
+
+    const padding = Math.max(0, Number(this.options.padding) || 0);
+    const minLeft = boundaryLeft + padding;
+    const maxLeft = boundaryLeft + boundaryWidth - tip.width - padding;
+    const minTop = boundaryTop + padding;
+    const maxTop = boundaryTop + boundaryHeight - tip.height - padding;
+    left = Math.max(minLeft, Math.min(left, maxLeft));
+    top = Math.max(minTop, Math.min(top, maxTop));
+
+    const targetCenterX = coordinateX + target.width / 2;
+    const targetCenterY = coordinateY + target.height / 2;
+    const arrowX = Math.max(12, Math.min(tip.width - 12, targetCenterX - left));
+    const arrowY = Math.max(12, Math.min(tip.height - 12, targetCenterY - top));
+
+    const motionX = config.motion === 'slide' ? (dir === 'left' ? '6px' : dir === 'right' ? '-6px' : '0px') : '0px';
+    const motionY = config.motion === 'lift' ? '6px' : config.motion === 'slide' ? (dir === 'top' ? '6px' : dir === 'bottom' ? '-6px' : '0px') : '0px';
+    this.tooltip.style.setProperty('--lume-x', `${Math.round(left)}px`);
+    this.tooltip.style.setProperty('--lume-y', `${Math.round(top)}px`);
+    this.tooltip.style.setProperty('--lume-from-x', motionX);
+    this.tooltip.style.setProperty('--lume-from-y', motionY);
+    this.tooltip.style.setProperty('--lume-arrow-x', `${Math.round(arrowX)}px`);
+    this.tooltip.style.setProperty('--lume-arrow-y', `${Math.round(arrowY)}px`);
+  }
+
+  /**
+   * Activates and positions tooltip for a specified target element.
+   * @param {HTMLElement} el - Element to show tooltip for.
+   * @returns {void}
+   */
+  show(el) {
+    if (!el || !(el instanceof HTMLElement)) return;
+
+    window.clearTimeout(this._hideTimer);
+    window.clearTimeout(this._showTimer);
+    const delay = Math.max(0, Number(this.options.showDelay) || 0);
+    if (delay === 0) {
+      this._showNow(el);
+      return;
+    }
+    this._showTimer = window.setTimeout(() => this._showNow(el), delay);
+  }
+
+  _showNow(el) {
+    if (!el || !(el instanceof HTMLElement)) return;
+
+    if (!this.tooltip) {
+      this._create();
+    }
+
+    const previousEl = this.activeEl;
+    this.activeEl = el;
+    const config = this._getElementConfig(el);
+
+    const header = this.tooltip.querySelector('.lume-header');
+    const content = this.tooltip.querySelector('.lume-content');
+
+    if (header) {
+      header.textContent = config.title;
+      header.style.display = config.title ? 'block' : 'none';
+    }
+
+    if (content) {
+      if (this.options.allowHTML) {
+        content.innerHTML = config.content;
+      } else {
+        content.textContent = config.content;
+      }
+    }
+
+    previousEl?.removeAttribute('aria-describedby');
+    if (!this.tooltip.id) {
+      tooltipIdCounter += 1;
+      this.tooltip.id = `lume-tooltip-${tooltipIdCounter}`;
+    }
+    el.setAttribute('aria-describedby', this.tooltip.id);
+    this.tooltip.setAttribute('aria-hidden', 'false');
+    this.reposition();
+
+    if (typeof ResizeObserver !== 'undefined') {
+      this._resizeObserver?.disconnect();
+      this._resizeObserver = new ResizeObserver(() => this.requestReposition());
+      this._resizeObserver.observe(this.tooltip);
+      this._resizeObserver.observe(el);
+    }
+
+    window.addEventListener('scroll', this._scrollRef, { passive: true });
+    window.addEventListener('resize', this._scrollRef, { passive: true });
+  }
+
+  /**
+   * Deactivates the tooltip.
+   * @returns {void}
+   */
+  hide() {
+    window.clearTimeout(this._showTimer);
+    window.clearTimeout(this._hideTimer);
+    if (!this.tooltip) return;
+    const delay = Math.max(0, Number(this.options.hideDelay) || 0);
+    if (delay === 0) {
+      this._hideNow();
+      return;
+    }
+    this._hideTimer = window.setTimeout(() => this._hideNow(), delay);
+  }
+
+  /**
+   * Updates the active trigger's data and refreshes the visible tooltip.
+   * @param {HTMLElement} el - Trigger element to update.
+   * @param {Object} values - Values to write to the trigger.
+   * @returns {void}
+   */
+  update(el, values = {}) {
+    if (!el || !(el instanceof HTMLElement) || !values || typeof values !== 'object') return;
+    const attributes = {
+      title: 'data-lume-title',
+      content: 'data-lume-content',
+      direction: 'data-lume-direction',
+      offset: 'data-lume-offset',
+      motion: 'data-lume-motion',
+    };
+    for (const [key, attribute] of Object.entries(attributes)) {
+      if (values[key] !== undefined) el.setAttribute(attribute, String(values[key]));
+    }
+    if (this.activeEl === el) this._showNow(el);
+  }
+
+  _hideNow() {
+    if (this.tooltip) {
+      this.tooltip.classList.remove('lume-active');
+      this.tooltip.setAttribute('aria-hidden', 'true');
+    }
+    this.activeEl?.removeAttribute('aria-describedby');
+    if (typeof window !== 'undefined') {
+      window.removeEventListener('scroll', this._scrollRef);
+      window.removeEventListener('resize', this._scrollRef);
+    }
+    if (this._repositionFrame !== null && typeof window !== 'undefined') {
+      window.cancelAnimationFrame(this._repositionFrame);
+      this._repositionFrame = null;
+    }
+    this._resizeObserver?.disconnect();
+    this._resizeObserver = null;
+    this.activeEl = null;
+  }
+
+  /**
+   * Disconnects observers, event listeners, and removes the tooltip DOM node.
+   * @returns {void}
+   */
+  destroy() {
+    window.clearTimeout(this._showTimer);
+    window.clearTimeout(this._hideTimer);
+    this._hideNow();
+    for (const [element, handlers] of this.elementHandlers) {
+      element.removeEventListener('mouseenter', handlers.mouseenter);
+      element.removeEventListener('mouseleave', handlers.mouseleave);
+      element.removeEventListener('focus', handlers.focus);
+      element.removeEventListener('blur', handlers.blur);
+    }
+    this.elementHandlers.clear();
+    if (typeof document !== 'undefined') {
+      document.removeEventListener('keydown', this._keyRef);
+    }
+    if (this.observer) {
+      this.observer.disconnect();
+      this.observer = null;
+    }
+    if (this.tooltip && this.tooltip.parentNode) {
+      this.tooltip.parentNode.removeChild(this.tooltip);
+      this.tooltip = null;
+    }
+    this.boundElements = new WeakSet();
+  }
+}
+
+// Global auto-export / browser global attachment
+if (typeof window !== 'undefined') {
+  window.Lume = Lume;
+}
+
+export default Lume;

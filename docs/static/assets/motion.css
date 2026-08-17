@@ -1,0 +1,105 @@
+.lume-tooltip {
+  transform: translate3d(var(--lume-x, 0px), var(--lume-y, 0px), 0)
+    translate3d(var(--lume-motion-x, 0px), var(--lume-motion-y, 0px), 0)
+    scale(var(--lume-motion-scale, 1));
+  transition: opacity var(--lume-transition), visibility var(--lume-transition),
+    transform var(--lume-motion-duration, 180ms) cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.lume-tooltip.lume-active {
+  --lume-motion-x: 0px;
+  --lume-motion-y: 0px;
+  --lume-motion-scale: 1;
+}
+
+.lume-tooltip.lume-motion-fade { --lume-motion-duration: 180ms; }
+.lume-tooltip.lume-motion-lift,
+.lume-tooltip.lume-motion-slide {
+  --lume-motion-x: var(--lume-from-x, 0px);
+  --lume-motion-y: var(--lume-from-y, 0px);
+}
+.lume-tooltip.lume-motion-scale { --lume-motion-scale: 0.96; }
+.lume-tooltip.lume-motion-pop { --lume-motion-scale: 0.94; }
+.lume-tooltip.lume-motion-blur { --lume-motion-blur: 4px; }
+.lume-tooltip.lume-motion-bounce,
+.lume-tooltip.lume-motion-swing,
+.lume-tooltip.lume-motion-flip { transform-origin: var(--lume-origin, center center); }
+.lume-tooltip.lume-motion-none {
+  --lume-motion-duration: 0ms;
+  transition: opacity 0ms, visibility 0ms;
+}
+
+@keyframes lume-tooltip-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes lume-tooltip-motion-in {
+  from {
+    opacity: 0;
+    transform: translate3d(calc(var(--lume-x, 0px) + var(--lume-from-x, 0px)), calc(var(--lume-y, 0px) + var(--lume-from-y, 0px)), 0) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(var(--lume-x, 0px), var(--lume-y, 0px), 0) scale(1);
+  }
+}
+
+@keyframes lume-tooltip-pop-in {
+  0% { opacity: 0; transform: translate3d(var(--lume-x, 0px), var(--lume-y, 0px), 0) scale(0.94); }
+  70% { opacity: 1; transform: translate3d(var(--lume-x, 0px), var(--lume-y, 0px), 0) scale(1.02); }
+  100% { opacity: 1; transform: translate3d(var(--lume-x, 0px), var(--lume-y, 0px), 0) scale(1); }
+}
+
+@keyframes lume-tooltip-blur-in {
+  from { opacity: 0; filter: blur(var(--lume-motion-blur, 4px)); }
+  to { opacity: 1; filter: blur(0); }
+}
+
+@keyframes lume-tooltip-bounce-in {
+  0% { opacity: 0; transform: translate3d(var(--lume-x, 0px), calc(var(--lume-y, 0px) + 8px), 0); }
+  55% { opacity: 1; transform: translate3d(var(--lume-x, 0px), calc(var(--lume-y, 0px) - 2px), 0); }
+  100% { opacity: 1; transform: translate3d(var(--lume-x, 0px), var(--lume-y, 0px), 0); }
+}
+
+@keyframes lume-tooltip-swing-in {
+  from { opacity: 0; transform: translate3d(var(--lume-x, 0px), var(--lume-y, 0px), 0) rotate(-4deg); }
+  to { opacity: 1; transform: translate3d(var(--lume-x, 0px), var(--lume-y, 0px), 0) rotate(0); }
+}
+
+@keyframes lume-tooltip-flip-in {
+  from { opacity: 0; transform: translate3d(var(--lume-x, 0px), var(--lume-y, 0px), 0) perspective(420px) rotateX(-70deg); }
+  to { opacity: 1; transform: translate3d(var(--lume-x, 0px), var(--lume-y, 0px), 0) perspective(420px) rotateX(0); }
+}
+
+.lume-tooltip.lume-active.lume-motion-fade { animation: lume-tooltip-fade-in var(--lume-motion-duration, 180ms) both; }
+.lume-tooltip.lume-active.lume-motion-lift,
+.lume-tooltip.lume-active.lume-motion-scale,
+.lume-tooltip.lume-active.lume-motion-slide { animation: lume-tooltip-motion-in var(--lume-motion-duration, 180ms) both; }
+.lume-tooltip.lume-active.lume-motion-pop { animation: lume-tooltip-pop-in var(--lume-motion-duration, 180ms) both; }
+.lume-tooltip.lume-active.lume-motion-blur { animation: lume-tooltip-blur-in var(--lume-motion-duration, 180ms) both; }
+.lume-tooltip.lume-active.lume-motion-bounce { animation: lume-tooltip-bounce-in 420ms cubic-bezier(0.22, 1.2, 0.36, 1) both; }
+.lume-tooltip.lume-active.lume-motion-swing { animation: lume-tooltip-swing-in 260ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.lume-tooltip.lume-active.lume-motion-flip {
+  animation: lume-tooltip-flip-in 300ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  backface-visibility: hidden;
+}
+.lume-tooltip.lume-active.lume-motion-none { animation: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .lume-tooltip,
+  .lume-tooltip.lume-motion-none {
+    --lume-motion-duration: 0ms;
+    transition: opacity 90ms linear, visibility 90ms linear;
+  }
+
+  .lume-tooltip.lume-active.lume-motion-fade,
+  .lume-tooltip.lume-active.lume-motion-lift,
+  .lume-tooltip.lume-active.lume-motion-scale,
+  .lume-tooltip.lume-active.lume-motion-slide,
+  .lume-tooltip.lume-active.lume-motion-pop,
+  .lume-tooltip.lume-active.lume-motion-blur,
+  .lume-tooltip.lume-active.lume-motion-bounce,
+  .lume-tooltip.lume-active.lume-motion-swing,
+  .lume-tooltip.lume-active.lume-motion-flip { animation: none; }
+}
