@@ -1,4 +1,6 @@
-# @staticcanvas/lume
+<img src="branding/lume-logo.svg" width="64" height="64" />
+
+# **@staticcanvas/lume**
 
 [![npm-version](https://img.shields.io/npm/v/@staticcanvas/lume?style=flat-square&color=%230087af)](https://www.npmjs.com/package/@staticcanvas/lume)
 [![npm-sizeMin](https://img.shields.io/bundlephobia/min/@staticcanvas/lume?style=flat-square&color=%230087af)](https://bundlephobia.com/package/@staticcanvas/lume)
@@ -9,7 +11,9 @@
 
 ---
 
-## Highlights
+100
+
+## **Highlights**
 
 - ⚡ **Zero Dependencies** — Pure vanilla ESM/CJS build with sub-2KB gzipped footprint.
 - ♻️ **Single-Node DOM Recycling** — Reuses a single `.lume-tooltip` element to eliminate DOM bloat and thrashing.
@@ -20,7 +24,7 @@
 
 ---
 
-## Installation
+## **Installation**
 
 ```bash
 npm install @staticcanvas/lume
@@ -35,7 +39,7 @@ bun add @staticcanvas/lume
 
 ---
 
-## Quick Start
+## **Quick Start**
 
 ### 1. Import JavaScript and CSS
 

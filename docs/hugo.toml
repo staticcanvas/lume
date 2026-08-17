@@ -6,7 +6,7 @@ enableGitInfo = true
 disableKinds = ['taxonomy', 'term']
 
 [params]
-  version = '0.2.0'
+  version = '0.3.0'
   description = 'Tooltip engine documentation, configuration reference, and theme reference.'
   repository = 'https://gitlab.com/staticcanvas/lume'
   github = 'https://github.com/staticcanvas/lume'

@@ -1,4 +1,4 @@
-/*! lume v0.2.0 | https://gitlab.com/staticcanvas/lume | MIT */
+/*! lume v0.3.0 | https://gitlab.com/staticcanvas/lume | MIT */
 var t=Object.defineProperty,e=Object.getOwnPropertySymbols,i=Object.prototype.hasOwnProperty,o=Object.prototype.propertyIsEnumerable,s=(e,i,o)=>i in e?t(e,i,{enumerable:!0,configurable:!0,writable:!0,value:o}):e[i]=o;
 /**
  * @fileoverview Lume Tooltip Engine - Lightweight, zero-dependency contextual tooltip engine.
