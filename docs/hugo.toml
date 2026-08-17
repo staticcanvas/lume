@@ -1,0 +1,94 @@
+baseURL = 'https://staticcanvas.gitlab.io/lume/'
+languageCode = 'en-au'
+title = 'Lume documentation'
+enableRobotsTXT = true
+enableGitInfo = true
+disableKinds = ['taxonomy', 'term']
+
+[params]
+  version = '0.3.0'
+  description = 'Tooltip engine documentation, configuration reference, and theme reference.'
+  repository = 'https://gitlab.com/staticcanvas/lume'
+  github = 'https://github.com/staticcanvas/lume'
+
+[markup]
+  [markup.goldmark.renderer]
+    unsafe = true
+  [markup.highlight]
+    noClasses = true
+    style = 'github-dark'
+
+[outputs]
+  home = ['HTML', 'JSON']
+
+[[module.mounts]]
+  source = 'static'
+  target = 'static'
+[[module.mounts]]
+  source = '../branding'
+  target = 'static/assets/branding'
+
+[menu]
+  [[menu.main]]
+    name = 'Overview'
+    pageRef = '/'
+    weight = 10
+  [[menu.main]]
+    name = 'Get started'
+    pageRef = '/getting-started/'
+    weight = 20
+  [[menu.main]]
+    name = 'Guides'
+    identifier = 'guides'
+    pageRef = '/guides/'
+    weight = 30
+  [[menu.main]]
+    name = 'HTML attributes'
+    parent = 'guides'
+    pageRef = '/guides/attributes/'
+    weight = 31
+  [[menu.main]]
+    name = 'Positioning'
+    parent = 'guides'
+    pageRef = '/guides/positioning/'
+    weight = 32
+  [[menu.main]]
+    name = 'Integration lifecycle'
+    parent = 'guides'
+    pageRef = '/guides/integration/'
+    weight = 33
+  [[menu.main]]
+    name = 'Dynamic data'
+    parent = 'guides'
+    pageRef = '/guides/integration/'
+    weight = 34
+  [[menu.main]]
+    name = 'Motion and accessibility'
+    parent = 'guides'
+    pageRef = '/guides/motion/'
+    weight = 35
+  [[menu.main]]
+    name = 'Accessibility'
+    parent = 'guides'
+    pageRef = '/guides/accessibility/'
+    weight = 36
+  [[menu.main]]
+    name = 'API reference'
+    pageRef = '/api/'
+    weight = 40
+  [[menu.main]]
+    name = 'Themes'
+    pageRef = '/themes/'
+    weight = 50
+  [[menu.main]]
+    name = 'Playground'
+    pageRef = '/playground/'
+    weight = 60
+  [[menu.main]]
+    name = 'FAQ'
+    pageRef = '/faq/'
+    weight = 70
+  [[menu.main]]
+    name = 'Browser support'
+    pageRef = '/browser-support/'
+    weight = 80
