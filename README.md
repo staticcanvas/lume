@@ -4,7 +4,7 @@
   <img src="./dist/lume-logo.svg" alt="Lume Logo" width="128" height="128">
 </div>
 
-[![gitlab-license](https://img.shields.io/gitlab/license/staticcanvas/lume?style=flat-square&logo=gitlab&labelColor=%231c1c1c&color=%230087af&logoColor=%23ffffff)](https://gitlab.com/staticcanvas/lume) [![gitlab-pipeline](https://img.shields.io/gitlab/pipeline-status/staticcanvas/lume?style=flat-square&logo=gitlab&labelColor=%231c1c1c&color=%230087af&logoColor=%23ffffff)](https://gitlab.com/staticcanvas/lume) [![gitlab-issues](https://img.shields.io/gitlab/issues/open/staticcanvas/lume?style=flat-square&logo=gitlab&labelColor=%231c1c1c&color=%230087af&logoColor=%23ffffff)](https://gitlab.com/staticcanvas/lume) [![jsr-version](https://img.shields.io/jsr/v/%40staticcanvas/lume?style=flat-square&logo=jsr&labelColor=%231c1c1c&color=%230087af&logoColor=%23ffffff)](https://jsr.io/%40staticcanvas/lume) [![jsdelivr-hitsperweek](https://img.shields.io/jsdelivr/npm/hw/@staticcanvas/lume?style=flat-square&logo=jsdelivr&labelColor=%231c1c1c&color=%230087af&logoColor=%23ffffff)](https://cdn.jsdelivr.net/package/npm/@staticcanvas/lume) [![npm-sizeMin](https://img.shields.io/bundlephobia/min/@staticcanvas/lume?style=flat-square&logo=npm&labelColor=%231c1c1c&color=%230087af&logoColor=%23ffffff)](https://www.npmjs.com/package/@staticcanvas/lume) [![npm-sizeZipped](https://img.shields.io/bundlephobia/minzip/@staticcanvas/lume?style=flat-square&logo=npm&labelColor=%231c1c1c&color=%230087af&logoColor=%23ffffff)](https://www.npmjs.com/package/@staticcanvas/lume)
+[![gitlab-license](https://img.shields.io/gitlab/license/staticcanvas/lume?style=flat-square&logo=gitlab&labelColor=%231c1c1c&color=%230087af&logoColor=%23ffffff)](https://gitlab.com/staticcanvas/lume) [![gitlab-pipeline](https://img.shields.io/gitlab/pipeline-status/staticcanvas/lume?style=flat-square&logo=gitlab&labelColor=%231c1c1c&color=%230087af&logoColor=%23ffffff)](https://gitlab.com/staticcanvas/lume) [![gitlab-issues](https://img.shields.io/gitlab/issues/open/staticcanvas/lume?style=flat-square&logo=gitlab&labelColor=%231c1c1c&color=%230087af&logoColor=%23ffffff)](https://gitlab.com/staticcanvas/lume) [![npm-version](https://img.shields.io/npm/v/@staticcanvas/lume?style=flat-square&logo=npm&labelColor=%231c1c1c&color=%230087af&logoColor=%23ffffff)](https://www.npmjs.com/package/@staticcanvas/lume) [![jsr-version](https://img.shields.io/jsr/v/%40staticcanvas/lume?style=flat-square&logo=jsr&labelColor=%231c1c1c&color=%230087af&logoColor=%23ffffff)](https://jsr.io/%40staticcanvas/lume) [![codecov](https://img.shields.io/codecov/c/gl/staticcanvas/lume?branch=develop&style=flat-square&logo=codecov&labelColor=%231c1c1c&color=%230087af&logoColor=%23ffffff)](https://codecov.io/gl/staticcanvas/lume) [![jsdelivr-hitsperweek](https://img.shields.io/jsdelivr/npm/hw/@staticcanvas/lume?style=flat-square&logo=jsdelivr&labelColor=%231c1c1c&color=%230087af&logoColor=%23ffffff)](https://cdn.jsdelivr.net/package/npm/@staticcanvas/lume) [![npm-sizeMin](https://img.shields.io/bundlephobia/min/@staticcanvas/lume?style=flat-square&logo=npm&labelColor=%231c1c1c&color=%230087af&logoColor=%23ffffff)](https://www.npmjs.com/package/@staticcanvas/lume) [![npm-sizeZipped](https://img.shields.io/bundlephobia/minzip/@staticcanvas/lume?style=flat-square&logo=npm&labelColor=%231c1c1c&color=%230087af&logoColor=%23ffffff)](https://www.npmjs.com/package/@staticcanvas/lume)
 
 > **Lume** is a lightweight, zero-dependency JavaScript tooltip engine providing mutation-aware DOM lifecycle management, collision detection, and hardware-accelerated positioning.
 
@@ -12,13 +12,13 @@
 
 ## Features
 
-- ⚡ **Ultra-Lightweight & Zero-Dependency**: Pure vanilla JavaScript with no runtime overhead.
-- ♻️ **Single-Node DOM Recycling**: Reuses a single `.lume-tooltip` node across all triggers to eliminate DOM bloat and thrashing.
-- 🚀 **Hardware-Accelerated Positioning**: Coordinates calculated using `translate3d(x, y, 0)` and `will-change`.
-- 🔄 **Smart Collision Detection**: Automatically flips direction (top/bottom/left/right) when viewport boundaries are reached.
-- 🛡️ **Mutation-Aware Lifecycle**: Automatically binds dynamically inserted elements and cleans up ghost tooltips when elements are deleted.
-- 🎨 **Easily Themed & Animated**: Customizable with standard CSS Custom Properties and active state transitions.
-- ♿ **Accessible**: Built-in keyboard navigation support (`focus`/`blur`) and ARIA roles (`role="tooltip"`, `aria-hidden`).
+- **Ultra-Lightweight & Zero-Dependency**: Pure vanilla JavaScript with no runtime overhead.
+- **Single-Node DOM Recycling**: Reuses a single `.lume-tooltip` node across all triggers to eliminate DOM bloat and thrashing.
+- **Hardware-Accelerated Positioning**: Coordinates calculated using `translate3d(x, y, 0)` and `will-change`.
+- **Smart Collision Detection**: Automatically flips direction (top/bottom/left/right) when viewport boundaries are reached.
+- **Mutation-Aware Lifecycle**: Automatically binds dynamically inserted elements and cleans up ghost tooltips when elements are deleted.
+- **Easily Themed & Animated**: Customizable with standard CSS Custom Properties and active state transitions.
+- **Accessible**: Built-in keyboard navigation support (`focus`/`blur`) and ARIA roles (`role="tooltip"`, `aria-hidden`).
 
 ---
 
@@ -67,9 +67,9 @@ deno add jsr:@staticcanvas/lume
 ### Direct Browser Import (ESM / CDN)
 
 ```html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@staticcanvas/lume@0.2.0/src/lume.css" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@staticcanvas/lume@0.3.0/src/lume.css" />
 <script type="module">
-  import { Lume } from 'https://cdn.jsdelivr.net/npm/@staticcanvas/lume@0.2.0/dist/lume.mjs';
+  import { Lume } from 'https://cdn.jsdelivr.net/npm/@staticcanvas/lume@0.3.0/dist/lume.mjs';
   new Lume();
 </script>
 ```
@@ -355,14 +355,14 @@ Override CSS custom properties on `:root` or `.lume-tooltip`:
 
 ### Data Attributes
 
-| Attribute             | Type     | Default | Description                                                              |
-| :-------------------- | :------- | :------ | :----------------------------------------------------------------------- |
-| `data-lume`           | `string` | `""`    | Primary plain-text tooltip content.                                     |
+| Attribute             | Type     | Default | Description                                                                |
+| :-------------------- | :------- | :------ | :------------------------------------------------------------------------- |
+| `data-lume`           | `string` | `""`    | Primary plain-text tooltip content.                                        |
 | `data-lume-content`   | `string` | `""`    | Explicit content override; rendered as text unless `allowHTML` is enabled. |
-| `data-lume-title`     | `string` | `""`    | Optional header title text rendered inside `.lume-header`.               |
-| `data-lume-direction` | `string` | `"top"` | Preferred placement vector: `"top"`, `"bottom"`, `"left"`, or `"right"`. |
-| `data-lume-offset`    | `number` | `12`    | Per-element pixel offset distance override.                              |
-| `data-lume-class`     | `string` | `""`    | Per-element custom CSS class override.                                   |
+| `data-lume-title`     | `string` | `""`    | Optional header title text rendered inside `.lume-header`.                 |
+| `data-lume-direction` | `string` | `"top"` | Preferred placement vector: `"top"`, `"bottom"`, `"left"`, or `"right"`.   |
+| `data-lume-offset`    | `number` | `12`    | Per-element pixel offset distance override.                                |
+| `data-lume-class`     | `string` | `""`    | Per-element custom CSS class override.                                     |
 
 ### Instance Methods
 
@@ -394,4 +394,4 @@ Override CSS custom properties on `:root` or `.lume-tooltip`:
 
 ## License
 
-MIT © 2025 Garvey K. Snow
+MIT © 2025 Garvey K. Snow / Staticcanvas

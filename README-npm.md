@@ -3,6 +3,8 @@
 # **@staticcanvas/lume**
 
 [![npm-version](https://img.shields.io/npm/v/@staticcanvas/lume?style=flat-square&color=%230087af)](https://www.npmjs.com/package/@staticcanvas/lume)
+[![jsr-version](https://img.shields.io/jsr/v/%40staticcanvas/lume?style=flat-square&logo=jsr&color=%230087af)](https://jsr.io/%40staticcanvas/lume)
+[![codecov](https://img.shields.io/codecov/c/gl/staticcanvas/lume?branch=develop&style=flat-square&logo=codecov&color=%230087af)](https://codecov.io/gl/staticcanvas/lume)
 [![npm-sizeMin](https://img.shields.io/bundlephobia/min/@staticcanvas/lume?style=flat-square&color=%230087af)](https://bundlephobia.com/package/@staticcanvas/lume)
 [![npm-sizeZipped](https://img.shields.io/bundlephobia/minzip/@staticcanvas/lume?style=flat-square&color=%230087af)](https://bundlephobia.com/package/@staticcanvas/lume)
 [![license](https://img.shields.io/npm/l/@staticcanvas/lume?style=flat-square&color=%230087af)](https://gitlab.com/staticcanvas/lume)

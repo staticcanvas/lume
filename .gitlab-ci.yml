@@ -1,5 +1,5 @@
 # Validation runs for merge requests, main/develop, and strict SemVer tags.
-# Registry publishing and GitLab releases run only for strict SemVer tags.
+# Registry, Pages, and GitLab releases run only for strict SemVer tags.
 
 image: sgkens/phellams-automator:${AUTOMATOR_VERSION}
 
@@ -41,10 +41,10 @@ workflow:
 stages:
   - lint
   - test
-  - coverage
   - build
   - deploy
   - release
+  - coverage
 # ------------------------------------------------------
 # Lint stage
 # ------------------------------------------------------
@@ -72,6 +72,7 @@ test:
 # ------------------------------------------------------
 coverage:
   stage: coverage
+  extends: .release_on_semver_tag
   script:
     - echo "🟣 Collecting test coverage..."
     - npm ci
@@ -85,6 +86,7 @@ coverage:
 # ------------------------------------------------------
 build:
   stage: build
+  needs: [test]
   before_script:
     - echo "🔵 Preparing build..."
     - apt-get update && apt-get install -y jq
@@ -114,6 +116,25 @@ build:
     reports:
       dotenv: build.env
   allow_failure: false
+
+# ------------------------------------------------------
+# GitLab Pages documentation deployment
+# Runs manually for strict SemVer tags.
+# ------------------------------------------------------
+pages:
+  extends: .manual_release_on_semver_tag
+  stage: deploy
+  script:
+    - echo "📚 Building Hugo documentation..."
+    - npm ci
+    - npm run docs:build
+    - mv docs/public public
+  artifacts:
+    paths:
+      - public
+    expire_in: 1 week
+  pages: true
+  allow_failure: true
 
 # ------------------------------------------------------
 # Deploy to Generic Package Registry
@@ -262,7 +283,6 @@ publish:jsr:auto:
 generate:generic:release:metadata:
   extends: .release_on_semver_tag
   stage: release
-  image: sgkens/phellams-automator:2.5.1
   needs:
     - job: deploy:generic
       artifacts: false
