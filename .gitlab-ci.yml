@@ -446,9 +446,9 @@ release:gitlab:
       #!/bin/bash
       echo "🟢 Preparing Release Data..."
 
-      # 0. Read the existing release notes file (Ensure this file exists from the build job!)
-      # We default to "No notes" if the file is missing to prevent crash
-      RELEASE_NOTES=$(cat dist/${CI_PROJECT_NAME}/release-notes.md 2>/dev/null || echo "No release notes found.")
+      # 0. Read repository backfill and generated release notes.
+      BACKFILL_RELEASE_NOTES=$(cat release-notes.md 2>/dev/null || echo "No backfill release notes found.")
+      GENERATED_RELEASE_NOTES=$(cat dist/${CI_PROJECT_NAME}/release-notes.md 2>/dev/null || echo "No generated release notes found.")
 
       # 1. Initialize an empty string for our asset flags
       ASSET_FLAGS=""
@@ -468,7 +468,13 @@ release:gitlab:
       DESCRIPTION=$(cat <<EOF
       # <img src="https://raw.githubusercontent.com/staticcanvas/general-resources/main/logos/logcad/dist/png/logcad-128x128.png" width="64" > ${PROJECT_NAME} ${PROJECT_VERSION} Release
 
-      ${RELEASE_NOTES}
+      ## Release Notes
+
+      ${BACKFILL_RELEASE_NOTES}
+
+      ### Commit-generated notes
+
+      ${GENERATED_RELEASE_NOTES}
 
       ## **Package Links**
 
