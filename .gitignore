@@ -2,6 +2,7 @@
 /dist
 .npmrc
 public/libs/
+docs/public/
 
 # Build locks & cache
 .hugo_build.lock
@@ -36,3 +37,7 @@ context-source/
 
 # branding output
 branding/dist
+
+
+# merge request templates
+mr.md

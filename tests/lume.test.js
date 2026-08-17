@@ -29,6 +29,9 @@ describe('Lume Tooltip Engine', () => {
     expect(lumeInstance.options.selector).toBe('[data-lume]');
     expect(lumeInstance.options.offset).toBe(12);
     expect(lumeInstance.options.smart).toBe(true);
+    expect(lumeInstance.options.motion).toBe('fade');
+    expect(lumeInstance.options.showDelay).toBe(0);
+    expect(lumeInstance.options.hideDelay).toBe(0);
   });
 
   it('should instantiate with custom options', () => {
@@ -92,6 +95,62 @@ describe('Lume Tooltip Engine', () => {
     expect(tooltip.getAttribute('aria-hidden')).toBe('true');
   });
 
+  it('should respect show and hide delays', async () => {
+    const btn = document.createElement('button');
+    btn.setAttribute('data-lume', 'Delayed tooltip');
+    document.body.appendChild(btn);
+
+    lumeInstance = new Lume({ showDelay: 15, hideDelay: 15 });
+    lumeInstance.show(btn);
+    expect(lumeInstance.activeEl).toBeNull();
+
+    await new Promise((resolve) => setTimeout(resolve, 25));
+    expect(lumeInstance.activeEl).toBe(btn);
+
+    lumeInstance.hide();
+    expect(lumeInstance.activeEl).toBe(btn);
+    await new Promise((resolve) => setTimeout(resolve, 25));
+    expect(lumeInstance.activeEl).toBeNull();
+  });
+
+  it('should preserve a focused tooltip when the pointer leaves', () => {
+    const btn = document.createElement('button');
+    btn.setAttribute('data-lume', 'Focus tooltip');
+    document.body.appendChild(btn);
+
+    lumeInstance = new Lume();
+    btn.dispatchEvent(new FocusEvent('focus'));
+    btn.dispatchEvent(new MouseEvent('mouseleave'));
+    expect(lumeInstance.activeEl).toBe(btn);
+
+    btn.dispatchEvent(new FocusEvent('blur'));
+    expect(lumeInstance.activeEl).toBeNull();
+  });
+
+  it('should coalesce scroll reposition requests into one animation frame', () => {
+    const btn = document.createElement('button');
+    btn.setAttribute('data-lume', 'Scroll tooltip');
+    document.body.appendChild(btn);
+
+    const frameCallbacks = [];
+    const requestFrame = vi.spyOn(window, 'requestAnimationFrame').mockImplementation((callback) => {
+      frameCallbacks.push(callback);
+      return frameCallbacks.length;
+    });
+    lumeInstance = new Lume();
+    lumeInstance.show(btn);
+    const reposition = vi.spyOn(lumeInstance, 'reposition');
+
+    window.dispatchEvent(new Event('scroll'));
+    window.dispatchEvent(new Event('scroll'));
+    expect(requestFrame).toHaveBeenCalledTimes(1);
+    expect(reposition).not.toHaveBeenCalled();
+
+    frameCallbacks[0]();
+    expect(reposition).toHaveBeenCalledTimes(1);
+    requestFrame.mockRestore();
+  });
+
   it('should support direction attributes', () => {
     const btn = document.createElement('button');
     btn.setAttribute('data-lume', 'Right tooltip');
@@ -113,6 +172,71 @@ describe('Lume Tooltip Engine', () => {
 
     const tooltip = document.querySelector('.lume-tooltip');
     expect(tooltip.classList.contains('lume-dir-right')).toBe(true);
+  });
+
+  it('should apply a per-element motion preset and aria relationship', () => {
+    const btn = document.createElement('button');
+    btn.setAttribute('data-lume', 'Motion tooltip');
+    btn.setAttribute('data-lume-motion', 'slide');
+    document.body.appendChild(btn);
+
+    lumeInstance = new Lume();
+    lumeInstance.show(btn);
+
+    const tooltip = document.querySelector('.lume-tooltip');
+    expect(tooltip.classList.contains('lume-motion-slide')).toBe(true);
+    expect(btn.getAttribute('aria-describedby')).toBe(tooltip.id);
+
+    lumeInstance.hide();
+    expect(btn.hasAttribute('aria-describedby')).toBe(false);
+  });
+
+  it('should apply extended motion presets', () => {
+    const btn = document.createElement('button');
+    btn.setAttribute('data-lume', 'Pop motion tooltip');
+    btn.setAttribute('data-lume-motion', 'pop');
+    document.body.appendChild(btn);
+
+    lumeInstance = new Lume();
+    lumeInstance.show(btn);
+
+    expect(document.querySelector('.lume-tooltip').classList.contains('lume-motion-pop')).toBe(true);
+  });
+
+  it('should support the no-motion accessibility preset', () => {
+    const btn = document.createElement('button');
+    btn.setAttribute('data-lume', 'No motion tooltip');
+    btn.setAttribute('data-lume-motion', 'none');
+    document.body.appendChild(btn);
+
+    lumeInstance = new Lume();
+    lumeInstance.show(btn);
+
+    expect(document.querySelector('.lume-tooltip').classList.contains('lume-motion-none')).toBe(true);
+  });
+
+  it('should support escaped content when allowHTML is false', () => {
+    const btn = document.createElement('button');
+    btn.setAttribute('data-lume-content', '<strong>Not HTML</strong>');
+    document.body.appendChild(btn);
+
+    lumeInstance = new Lume({ allowHTML: false });
+    lumeInstance.show(btn);
+
+    expect(document.querySelector('.lume-content').textContent).toBe('<strong>Not HTML</strong>');
+  });
+
+  it('should hide the active tooltip when Escape is pressed', () => {
+    const btn = document.createElement('button');
+    btn.setAttribute('data-lume', 'Dismissable tooltip');
+    document.body.appendChild(btn);
+
+    lumeInstance = new Lume();
+    lumeInstance.show(btn);
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+
+    expect(lumeInstance.activeEl).toBeNull();
+    expect(document.querySelector('.lume-tooltip').getAttribute('aria-hidden')).toBe('true');
   });
 
   it('should flip top to bottom when space above is restricted', () => {
@@ -151,6 +275,29 @@ describe('Lume Tooltip Engine', () => {
     expect(lumeInstance.boundElements.has(dynamicBtn)).toBe(true);
   });
 
+  it('should allow mutation observation to be disabled', async () => {
+    lumeInstance = new Lume({ observeMutations: false });
+
+    const dynamicBtn = document.createElement('button');
+    dynamicBtn.setAttribute('data-lume', 'Unobserved Button');
+    document.body.appendChild(dynamicBtn);
+    await new Promise((resolve) => setTimeout(resolve, 20));
+
+    expect(lumeInstance.observer).toBeNull();
+    expect(lumeInstance.boundElements.has(dynamicBtn)).toBe(false);
+  });
+
+  it('should normalize invalid numeric options and selectors', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    lumeInstance = new Lume({ offset: -1, padding: Number.NaN, selector: '[invalid' });
+
+    expect(lumeInstance.options.offset).toBe(12);
+    expect(lumeInstance.options.padding).toBe(10);
+    expect(lumeInstance.options.selector).toBe('[data-lume]');
+    expect(warn).toHaveBeenCalled();
+    warn.mockRestore();
+  });
+
   it('should automatically hide active tooltip when trigger element is removed from DOM', async () => {
     const btn = document.createElement('button');
     btn.setAttribute('data-lume', 'Ephemeral Button');
@@ -183,5 +330,120 @@ describe('Lume Tooltip Engine', () => {
     lumeInstance.destroy();
     expect(document.querySelector('.lume-tooltip')).toBeNull();
     expect(lumeInstance.observer).toBeNull();
+  });
+
+  it('should update an active tooltip without hiding it', () => {
+    const btn = document.createElement('button');
+    btn.setAttribute('data-lume', 'Initial content');
+    document.body.appendChild(btn);
+
+    lumeInstance = new Lume();
+    lumeInstance.show(btn);
+    lumeInstance.update(btn, { title: 'Updated title', content: 'Updated content', direction: 'bottom' });
+
+    const tooltip = document.querySelector('.lume-tooltip');
+    expect(lumeInstance.activeEl).toBe(btn);
+    expect(tooltip.classList.contains('lume-active')).toBe(true);
+    expect(tooltip.classList.contains('lume-dir-bottom')).toBe(true);
+    expect(tooltip.querySelector('.lume-header').textContent).toBe('Updated title');
+    expect(tooltip.querySelector('.lume-content').textContent).toBe('Updated content');
+  });
+
+  it('should keep a tooltip inside a configured boundary', () => {
+    const boundary = document.createElement('div');
+    Object.defineProperty(boundary, 'clientWidth', { value: 300 });
+    Object.defineProperty(boundary, 'clientHeight', { value: 200 });
+    vi.spyOn(boundary, 'getBoundingClientRect').mockReturnValue({
+      top: 0,
+      bottom: 200,
+      left: 0,
+      right: 300,
+      width: 300,
+      height: 200,
+    });
+
+    const btn = document.createElement('button');
+    btn.setAttribute('data-lume', 'Boundary content');
+    document.body.append(boundary, btn);
+    vi.spyOn(btn, 'getBoundingClientRect').mockReturnValue({
+      top: 80,
+      bottom: 120,
+      left: 260,
+      right: 300,
+      width: 40,
+      height: 40,
+    });
+
+    lumeInstance = new Lume({ boundary, smart: false, padding: 10 });
+    lumeInstance._create();
+    vi.spyOn(lumeInstance.tooltip, 'getBoundingClientRect').mockReturnValue({
+      top: 0,
+      bottom: 40,
+      left: 0,
+      right: 100,
+      width: 100,
+      height: 40,
+    });
+    lumeInstance.show(btn);
+
+    expect(lumeInstance.tooltip.style.getPropertyValue('--lume-x')).toBe('190px');
+  });
+
+  it('should position relative to a custom scrolling container', () => {
+    const container = document.createElement('div');
+    Object.defineProperty(container, 'clientWidth', { value: 400 });
+    Object.defineProperty(container, 'clientHeight', { value: 300 });
+    Object.defineProperty(container, 'scrollLeft', { value: 0 });
+    Object.defineProperty(container, 'scrollTop', { value: 0 });
+    vi.spyOn(container, 'getBoundingClientRect').mockReturnValue({
+      top: 100,
+      bottom: 400,
+      left: 50,
+      right: 450,
+      width: 400,
+      height: 300,
+    });
+    document.body.appendChild(container);
+
+    const btn = document.createElement('button');
+    btn.setAttribute('data-lume', 'Container content');
+    container.appendChild(btn);
+    vi.spyOn(btn, 'getBoundingClientRect').mockReturnValue({
+      top: 150,
+      bottom: 190,
+      left: 100,
+      right: 200,
+      width: 100,
+      height: 40,
+    });
+
+    lumeInstance = new Lume({ container, smart: false });
+    lumeInstance._create();
+    vi.spyOn(lumeInstance.tooltip, 'getBoundingClientRect').mockReturnValue({
+      top: 0,
+      bottom: 20,
+      left: 0,
+      right: 80,
+      width: 80,
+      height: 20,
+    });
+    btn.setAttribute('data-lume-direction', 'right');
+    lumeInstance.show(btn);
+
+    expect(lumeInstance.tooltip.style.getPropertyValue('--lume-x')).toBe('162px');
+    expect(lumeInstance.tooltip.style.getPropertyValue('--lume-y')).toBe('60px');
+  });
+
+  it('should remove trigger handlers during destroy', () => {
+    const btn = document.createElement('button');
+    btn.setAttribute('data-lume', 'Destroyed instance');
+    document.body.appendChild(btn);
+
+    lumeInstance = new Lume();
+    lumeInstance.destroy();
+    btn.dispatchEvent(new MouseEvent('mouseenter'));
+
+    expect(lumeInstance.tooltip).toBeNull();
+    expect(lumeInstance.activeEl).toBeNull();
   });
 });

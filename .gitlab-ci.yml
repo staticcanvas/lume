@@ -98,6 +98,7 @@ build:
     - echo "PROJECT_NAME=$PROJECT_NAME" >> build.env
     - npm ci
     - npm run build
+    - npm run check:size
     - echo "✅ Build complete!"
     - ls -lah dist/
   artifacts:

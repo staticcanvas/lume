@@ -1,0 +1,1 @@
+{{- $.Scratch.Add "index" slice -}}{{- range where site.RegularPages "Section" "ne" "" -}}{{- $.Scratch.Add "index" (dict "title" .Title "description" .Description "url" .RelPermalink "content" (.Plain | plainify)) -}}{{- end -}}{{- jsonify (dict "items" ($.Scratch.Get "index")) -}}

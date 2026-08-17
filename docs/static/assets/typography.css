@@ -1,0 +1,162 @@
+:root {
+  --content-size: 1.05rem;
+  --code-size: 0.9rem;
+  --nav-size: 0.95rem;
+}
+
+body {
+  font-size: var(--content-size);
+}
+
+.doc-body {
+  font-size: 1em;
+}
+
+.doc-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 180px;
+  grid-template-areas: "content toc";
+  gap: 48px;
+}
+
+.doc-page {
+  grid-area: content;
+  max-width: none;
+}
+
+.doc-toc {
+  grid-area: toc;
+  position: sticky;
+  top: 104px;
+  align-self: start;
+  max-height: calc(100vh - 128px);
+  overflow: auto;
+  padding: 80px 0 20px;
+}
+
+.doc-toc-title {
+  margin: 0 0 12px;
+  color: var(--text);
+  font: 600 0.72rem var(--mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.doc-toc nav,
+.doc-toc #TableOfContents {
+  border-left: 1px solid var(--line);
+}
+
+.doc-toc ul {
+  margin: 0;
+  padding: 0 0 0 14px;
+  list-style: none;
+}
+
+.doc-toc ul ul {
+  padding-left: 12px;
+}
+
+.doc-toc li {
+  margin: 8px 0;
+  line-height: 1.35;
+}
+
+.doc-toc a {
+  color: var(--muted);
+  font-size: 0.78rem;
+  text-decoration: none;
+}
+
+.doc-toc a:hover,
+.doc-toc a:focus-visible {
+  color: var(--accent);
+}
+
+.edit-link {
+  display: inline-block;
+  margin-top: 22px;
+  color: var(--blue);
+  font-size: 0.82rem;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.doc-body p,
+.doc-body li {
+  line-height: 1.75;
+}
+
+.doc-body pre,
+.doc-body pre code,
+.highlight pre,
+.highlight pre code {
+  font-size: var(--code-size);
+  line-height: 1.75;
+}
+
+.sidebar-link {
+  font-size: var(--nav-size);
+  line-height: 1.5;
+}
+
+.sidebar-children .sidebar-link {
+  font-size: 0.88rem;
+}
+
+.search-box input,
+.header-link,
+.button,
+.text-link {
+  font-size: 0.9rem;
+}
+
+@media (max-width: 1100px) {
+  :root {
+    --content-size: 1.025rem;
+    --code-size: 0.88rem;
+  }
+
+  .doc-layout {
+    grid-template-columns: 1fr;
+    grid-template-areas: "content" "toc";
+    gap: 0;
+  }
+
+  .doc-toc {
+    position: static;
+    max-height: none;
+    padding: 0 0 40px;
+  }
+}
+
+@media (max-width: 900px) {
+  :root {
+    --content-size: 1rem;
+    --code-size: 0.86rem;
+    --nav-size: 1rem;
+  }
+
+  .sidebar-children .sidebar-link {
+    font-size: 0.92rem;
+  }
+}
+
+@media (max-width: 600px) {
+  :root {
+    --content-size: 1rem;
+    --code-size: 0.82rem;
+  }
+
+  .doc-body p,
+  .doc-body li {
+    line-height: 1.7;
+  }
+
+  .doc-body pre,
+  .doc-body pre code,
+  .highlight pre,
+  .highlight pre code {
+    line-height: 1.65;
+  }
+}

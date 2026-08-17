@@ -1,0 +1,38 @@
+{{ $cacheBust := now.Unix }}
+<!doctype html>
+<html lang="{{ site.Language.Lang | default "en" }}" data-theme="dark">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="{{ .Description | default site.Params.description }}">
+    <meta name="theme-color" content="#0a0c10">
+    <title>{{ if .IsHome }}Lume — tooltip engine{{ else }}{{ .Title }} · Lume{{ end }}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=JetBrains+Mono:wght@400;500;600;700&family=Outfit:wght@500;600;700&family=Patrick+Hand&display=swap">
+    <link rel="icon" href="{{ "assets/branding/lume-logo.svg" | relURL }}?v={{ $cacheBust }}" type="image/svg+xml">
+    <link rel="stylesheet" href="{{ "assets/lume.css" | relURL }}?v={{ $cacheBust }}">
+    <link rel="stylesheet" href="{{ "assets/docs.css" | relURL }}?v={{ $cacheBust }}">
+    <link rel="stylesheet" href="{{ "assets/chrome.css" | relURL }}?v={{ $cacheBust }}">
+    <link rel="stylesheet" href="{{ "assets/motion.css" | relURL }}?v={{ $cacheBust }}">
+    <link rel="stylesheet" href="{{ "assets/splash.css" | relURL }}?v={{ $cacheBust }}">
+    <link rel="stylesheet" href="{{ "assets/gallery.css" | relURL }}?v={{ $cacheBust }}">
+    <link rel="stylesheet" href="{{ "assets/typography.css" | relURL }}?v={{ $cacheBust }}">
+    {{ block "head" . }}{{ end }}
+  </head>
+  <body data-search-index="{{ "index.json" | relURL }}?v={{ $cacheBust }}" data-runtime-src="{{ "webutil/libs/lume-extended.mjs" | relURL }}?v={{ $cacheBust }}">
+    <a class="skip-link" href="#main-content">Skip to content</a>
+    <header class="site-header"><div class="shell header-inner">
+      <a class="brand" href="{{ "" | relURL }}" aria-label="Lume home"><img src="{{ "assets/branding/lume-logo.svg" | relURL }}" alt="" width="30" height="30"><span>Lume</span><small>v{{ site.Params.version }}</small></a>
+      <label class="search-box" for="site-search"><span aria-hidden="true">⌕</span><input id="site-search" type="search" placeholder="Search documentation" autocomplete="off"><kbd>/</kbd><div id="search-results" class="search-results" role="listbox" hidden></div></label>
+      <nav class="header-actions" aria-label="Utility navigation"><a class="header-link" href="{{ site.Params.repository }}" target="_blank" rel="noreferrer">GitLab <span aria-hidden="true">↗</span></a><a class="header-link" href="{{ site.Params.github }}" target="_blank" rel="noreferrer">GitHub <span aria-hidden="true">↗</span></a><button class="icon-button" type="button" data-theme-toggle aria-label="Toggle color theme">◐</button><button class="icon-button mobile-menu-button" type="button" data-menu-toggle aria-expanded="false" aria-controls="site-sidebar" aria-label="Open navigation">☰</button></nav>
+    </div></header>
+    <div class="shell site-layout">
+      <aside class="sidebar" id="site-sidebar" data-sidebar><nav aria-label="Documentation navigation">{{ range site.Menus.main }}<a class="sidebar-link" href="{{ .URL | relURL }}"{{ if eq $.RelPermalink .URL }} aria-current="page"{{ end }}>{{ .Name }}</a>{{ if .HasChildren }}<div class="sidebar-children">{{ range .Children }}<a class="sidebar-link" href="{{ .URL | relURL }}"{{ if eq $.RelPermalink .URL }} aria-current="page"{{ end }}>{{ .Name }}</a>{{ end }}</div>{{ end }}{{ end }}</nav><div class="sidebar-rule"></div><p class="sidebar-label">Resources</p><a class="sidebar-link" href="{{ "changelog/" | relURL }}">Changelog</a><a class="sidebar-link" href="{{ "sitemap.xml" | relURL }}">Sitemap</a></aside>
+      <main id="main-content" class="main-content">{{ block "main" . }}{{ end }}</main>
+    </div>
+    <footer class="site-footer"><div class="shell footer-grid"><div class="footer-brand"><a class="brand" href="{{ "" | relURL }}"><img src="{{ "assets/branding/lume-logo.svg" | relURL }}" alt="" width="34" height="34"><span>Lume</span></a><p>JavaScript tooltip engine with declarative attributes, viewport positioning, and CSS custom properties.</p></div><div><p class="footer-label">Project</p><a href="{{ site.Params.repository }}" target="_blank" rel="noreferrer">GitLab ↗</a><a href="{{ site.Params.github }}" target="_blank" rel="noreferrer">GitHub ↗</a><a href="{{ "changelog/" | relURL }}">Changelog</a></div><div><p class="footer-label">Legal</p><a href="{{ site.Params.repository }}/-/blob/develop/LICENSE" target="_blank" rel="noreferrer">MIT License ↗</a><span>© StaticCanvas</span><span>Version {{ site.Params.version }}</span></div></div></footer>
+    <script type="module" src="{{ "assets/docs.js" | relURL }}?v={{ $cacheBust }}"></script>
+    {{ block "scripts" . }}{{ end }}
+  </body>
+</html>

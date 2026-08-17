@@ -27,11 +27,15 @@
   "scripts": {
     "dev": "vite",
     "serve:demo": "vite --open docs/static/webutil/index.html",
+    "docs:build": "npm run build && hugo --source docs",
+    "docs:serve": "npm run build && hugo server --source docs --buildDrafts --disableFastRender --ignoreCache --noHTTPCache --gc",
     "build": "vite build",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
     "format": "prettier --write .",
-    "test": "vitest run"
+    "test": "vitest run",
+    "check:size": "node scripts/check-bundle-size.mjs",
+    "check:quality": "npm run build && npm run check:size && npm test"
   },
   "keywords": [
     "tooltip",

@@ -134,6 +134,8 @@ Or via HTML:
 
 #### Rich HTML Content (`data-lume-content`)
 
+HTML rendering is opt-in. Construct the instance with `allowHTML: true` only when the string is trusted or has been sanitized by the application.
+
 ```html
 <button
   data-lume-title="User Status"
@@ -355,8 +357,8 @@ Override CSS custom properties on `:root` or `.lume-tooltip`:
 
 | Attribute             | Type     | Default | Description                                                              |
 | :-------------------- | :------- | :------ | :----------------------------------------------------------------------- |
-| `data-lume`           | `string` | `""`    | Primary tooltip content (supports plain text or HTML strings).           |
-| `data-lume-content`   | `string` | `""`    | Explicit HTML content override for complex markup.                       |
+| `data-lume`           | `string` | `""`    | Primary plain-text tooltip content.                                     |
+| `data-lume-content`   | `string` | `""`    | Explicit content override; rendered as text unless `allowHTML` is enabled. |
 | `data-lume-title`     | `string` | `""`    | Optional header title text rendered inside `.lume-header`.               |
 | `data-lume-direction` | `string` | `"top"` | Preferred placement vector: `"top"`, `"bottom"`, `"left"`, or `"right"`. |
 | `data-lume-offset`    | `number` | `12`    | Per-element pixel offset distance override.                              |
