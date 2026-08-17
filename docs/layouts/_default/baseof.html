@@ -4,8 +4,15 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="description" content="{{ .Description | default site.Params.description }}">
-    <meta name="theme-color" content="#0a0c10">
+    {{ $pageTitle := cond .IsHome "Lume — JavaScript tooltip engine" (printf "%s · Lume" .Title) }}
+    {{ $pageDescription := .Description | default site.Params.description }}
+    {{ $is404 := eq .Kind "404" }}
+    {{ $robots := cond $is404 "noindex, nofollow" "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" }}
+    <meta name="description" content="{{ $pageDescription }}">
+    <meta name="robots" content="{{ $robots }}">
+    <meta name="referrer" content="strict-origin-when-cross-origin">
+    <meta name="theme-color" content="#0a0c10" media="(prefers-color-scheme: dark)">
+    <meta name="theme-color" content="#f7f8fa" media="(prefers-color-scheme: light)">
     <script>
       (() => {
         try {
@@ -14,11 +21,24 @@
         } catch {}
       })();
     </script>
-    <title>{{ if .IsHome }}Lume — tooltip engine{{ else }}{{ .Title }} · Lume{{ end }}</title>
+    <title>{{ $pageTitle }}</title>
+    {{ if not $is404 }}<link rel="canonical" href="{{ .Permalink }}">{{ end }}
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Lume documentation">
+    <meta property="og:locale" content="en_AU">
+    <meta property="og:title" content="{{ $pageTitle }}">
+    <meta property="og:description" content="{{ $pageDescription }}">
+    <meta property="og:url" content="{{ .Permalink }}">
+    <meta property="og:image" content="{{ "assets/branding/lume-banner.svg" | absURL }}">
+    <meta property="og:image:alt" content="Lume JavaScript tooltip engine">
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="{{ $pageTitle }}">
+    <meta name="twitter:description" content="{{ $pageDescription }}">
+    <script type="application/ld+json">{{ dict "@context" "https://schema.org" "@type" "SoftwareApplication" "name" "Lume" "description" site.Params.description "applicationCategory" "DeveloperApplication" "operatingSystem" "Any" "url" .Permalink "softwareVersion" site.Params.version "isAccessibleForFree" true "license" (printf "%s/-/blob/develop/LICENSE" site.Params.repository) "codeRepository" site.Params.repository "sameAs" (slice site.Params.repository site.Params.github) | jsonify | safeJS }}</script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=JetBrains+Mono:wght@400;500;600;700&family=Outfit:wght@500;600;700&family=Patrick+Hand&display=swap">
-    <link rel="icon" href="{{ "assets/branding/lume-logo.svg" | relURL }}?v={{ $cacheBust }}" type="image/svg+xml">
+    {{ partial "favicons-link.html" . }}
     <link rel="stylesheet" href="{{ "assets/lume.css" | relURL }}?v={{ $cacheBust }}">
     <link rel="stylesheet" href="{{ "assets/docs.css" | relURL }}?v={{ $cacheBust }}">
     <link rel="stylesheet" href="{{ "assets/chrome.css" | relURL }}?v={{ $cacheBust }}">

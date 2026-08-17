@@ -1,4 +1,4 @@
-baseURL = 'https://staticcanvas.github.io/lume/'
+baseURL = 'https://staticcanvas.gitlab.io/lume/'
 languageCode = 'en-au'
 title = 'Lume documentation'
 enableRobotsTXT = true

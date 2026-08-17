@@ -1,4 +1,4 @@
-<img src="branding/lume-logo.svg" width="64" height="64" />
+<img src="https://gitlab.com/staticcanvas/lume/-/raw/develop/branding/lume-logo.svg" width="64" height="64" alt="Lume logo" />
 
 # **@staticcanvas/lume**
 

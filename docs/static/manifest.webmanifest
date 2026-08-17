@@ -1,0 +1,18 @@
+{
+  "name": "Lume documentation",
+  "short_name": "Lume",
+  "description": "Documentation for the Lume JavaScript tooltip engine.",
+  "start_url": "/lume/",
+  "scope": "/lume/",
+  "display": "standalone",
+  "background_color": "#0a0c10",
+  "theme_color": "#0087af",
+  "icons": [
+    {
+      "src": "/lume/assets/branding/lume-logo.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
