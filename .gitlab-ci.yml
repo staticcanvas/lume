@@ -544,9 +544,6 @@ pages:
 
 generate-runtime-badge:
   stage: notify
-  needs:
-    - job: pages
-      optional: true
   rules:
     - when: always
   tags:
