@@ -42,9 +42,9 @@ stages:
   - lint
   - test
   - build
+  - coverage
   - deploy
   - release
-  - coverage
   - notify
 # ------------------------------------------------------
 # Lint stage
@@ -544,7 +544,9 @@ pages:
 
 generate-runtime-badge:
   stage: notify
-  needs: [pages]
+  needs:
+    - job: pages
+      optional: true
   rules:
     - when: always
   tags:
