@@ -13,5 +13,5 @@
 @media(max-width:380px){
   .hero-art{padding:10px}
   .matrix-row{grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
-  .matrix-trigger{min-height:44px;padding:6px 2px;font-size:7px;line-height:1.15}
+  .matrix-trigger{display:grid;height:44px;min-height:44px;padding:4px 2px;font-size:8px;line-height:1.15;overflow-wrap:normal;word-break:normal;hyphens:none;place-items:center}
 }
