@@ -15,6 +15,7 @@ export class Lume {
    * @param {boolean} [options.smart=true] - Enables auto-flip collision detection against viewport boundaries.
    * @param {string} [options.className=''] - Custom CSS class appended to tooltip element.
    * @param {'fade'|'lift'|'scale'|'slide'|'pop'|'blur'|'bounce'|'swing'|'flip'|'none'} [options.motion='fade'] - Visual motion preset.
+   * @param {number} [options.motionIntensity=1] - Scales the strength of the selected motion preset from 0 to 3.
    * @param {number} [options.showDelay=0] - Delay in milliseconds before showing a tooltip.
    * @param {number} [options.hideDelay=0] - Delay in milliseconds before hiding a tooltip.
    * @param {boolean} [options.allowHTML=false] - Render data-lume-content as trusted HTML when true.
@@ -31,6 +32,7 @@ export class Lume {
       smart: true,
       className: '',
       motion: 'fade',
+      motionIntensity: 1,
       showDelay: 0,
       hideDelay: 0,
       allowHTML: false,
@@ -78,7 +80,7 @@ export class Lume {
    * @private
    */
   _validateOptions() {
-    const numericDefaults = { offset: 12, padding: 10, showDelay: 0, hideDelay: 0 };
+    const numericDefaults = { offset: 12, padding: 10, showDelay: 0, hideDelay: 0, motionIntensity: 1 };
     for (const [key, fallback] of Object.entries(numericDefaults)) {
       const value = Number(this.options[key]);
       if (!Number.isFinite(value) || value < 0) {
@@ -90,6 +92,7 @@ export class Lume {
         this.options[key] = value;
       }
     }
+    this.options.motionIntensity = Math.max(0, Math.min(3, this.options.motionIntensity));
 
     if (typeof this.options.selector !== 'string' || !this.options.selector.trim()) {
       this.options.selector = '[data-lume]';
@@ -232,7 +235,7 @@ export class Lume {
    * Resolves configuration for a specific trigger element.
    * @param {HTMLElement} el - Trigger element.
    * @private
-   * @returns {{ title: string, content: string, direction: string, offset: number, customClass: string, motion: string }}
+   * @returns {{ title: string, content: string, direction: string, offset: number, customClass: string, motion: string, motionIntensity: number }}
    */
   _getElementConfig(el) {
     const title = el.getAttribute('data-lume-title') || '';
@@ -242,6 +245,8 @@ export class Lume {
     const offset = rawOffset !== null ? Number.parseInt(rawOffset, 10) : this.options.offset;
     const customClass = el.getAttribute('data-lume-class') || this.options.className;
     const requestedMotion = el.getAttribute('data-lume-motion') || this.options.motion;
+    const rawMotionIntensity = el.getAttribute('data-lume-intensity');
+    const motionIntensity = rawMotionIntensity !== null ? Number.parseFloat(rawMotionIntensity) : this.options.motionIntensity;
     const motion = ['fade', 'lift', 'scale', 'slide', 'pop', 'blur', 'bounce', 'swing', 'flip', 'none'].includes(requestedMotion)
       ? requestedMotion
       : 'fade';
@@ -253,6 +258,7 @@ export class Lume {
       offset: Number.isNaN(offset) ? this.options.offset : offset,
       customClass,
       motion,
+      motionIntensity: Number.isFinite(motionIntensity) ? Math.max(0, Math.min(3, motionIntensity)) : this.options.motionIntensity,
     };
   }
 
@@ -374,6 +380,7 @@ export class Lume {
     this.tooltip.style.setProperty('--lume-y', `${Math.round(top)}px`);
     this.tooltip.style.setProperty('--lume-from-x', motionX);
     this.tooltip.style.setProperty('--lume-from-y', motionY);
+    this.tooltip.style.setProperty('--lume-motion-intensity', String(config.motionIntensity));
     this.tooltip.style.setProperty('--lume-arrow-x', `${Math.round(arrowX)}px`);
     this.tooltip.style.setProperty('--lume-arrow-y', `${Math.round(arrowY)}px`);
   }
@@ -478,6 +485,7 @@ export class Lume {
       direction: 'data-lume-direction',
       offset: 'data-lume-offset',
       motion: 'data-lume-motion',
+      intensity: 'data-lume-intensity',
     };
     for (const [key, attribute] of Object.entries(attributes)) {
       if (values[key] !== undefined) el.setAttribute(attribute, String(values[key]));

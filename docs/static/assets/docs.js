@@ -86,7 +86,8 @@ document.addEventListener('click', (event) => {
 
 if (document.querySelector('[data-lume]')) {
   import(document.body.dataset.runtimeSrc).then(({ Lume }) => {
-    window.lumeInstance = new Lume({ smart: true, offset: 12 });
+    window.lumeInstance = new Lume({ smart: true, offset: 55 });
+    window.dispatchEvent(new Event('lume:ready'));
     const demo = document.querySelector('[data-demo-runtime]');
     if (!demo) return;
     let counter = 1;
@@ -113,6 +114,7 @@ if (themeLab) {
     direction: themeLab.querySelector('[data-lab-direction]'),
     motion: themeLab.querySelector('[data-lab-motion]'),
     offset: themeLab.querySelector('[data-lab-offset]'),
+    intensity: themeLab.querySelector('[data-lab-intensity]'),
     padding: themeLab.querySelector('[data-lab-padding]'),
     showDelay: themeLab.querySelector('[data-lab-show-delay]'),
     hideDelay: themeLab.querySelector('[data-lab-hide-delay]'),
@@ -134,6 +136,7 @@ if (themeLab) {
     controls.trigger.dataset.lumeDirection = controls.direction.value;
     controls.trigger.dataset.lumeMotion = controls.motion.value;
     controls.trigger.dataset.lumeOffset = controls.offset.value;
+    controls.trigger.dataset.lumeIntensity = controls.intensity.value;
     controls.trigger.dataset.lumeTitle = controls.title.value;
     controls.trigger.dataset.lume = controls.text.value;
     if (controls.html.checked) {
@@ -147,20 +150,21 @@ if (themeLab) {
       instance.options.padding = Number(controls.padding.value) || 0;
       instance.options.showDelay = Number(controls.showDelay.value) || 0;
       instance.options.hideDelay = Number(controls.hideDelay.value) || 0;
+      instance.options.motionIntensity = Number(controls.intensity.value) || 0;
       instance.options.allowHTML = controls.html.checked;
     }
-    controls.output.textContent = `.${controls.theme.value} · ${controls.direction.value} · ${controls.motion.value} · ${controls.offset.value}px`;
+    controls.output.textContent = `.${controls.theme.value} · ${controls.direction.value} · ${controls.motion.value} · ${controls.offset.value}px · intensity ${controls.intensity.value}`;
     const markup = themeLab.querySelector('[data-lab-markup]');
     if (markup) {
       const contentAttribute = controls.html.checked ? 'data-lume-content' : 'data-lume';
-      markup.textContent = `<button ${contentAttribute}="${controls.text.value}" data-lume-title="${controls.title.value}" data-lume-class="${controls.theme.value}" data-lume-direction="${controls.direction.value}" data-lume-motion="${controls.motion.value}" data-lume-offset="${controls.offset.value}">\n  Hover or focus\n</button>`;
+      markup.textContent = `<button ${contentAttribute}="${controls.text.value}" data-lume-title="${controls.title.value}" data-lume-class="${controls.theme.value}" data-lume-direction="${controls.direction.value}" data-lume-motion="${controls.motion.value}" data-lume-offset="${controls.offset.value}" data-lume-intensity="${controls.intensity.value}">\n  Hover or focus\n</button>`;
     }
     if (sourceCode) {
       const attributeName = controls.html.checked ? 'data-lume-content' : 'data-lume';
       const attributeValue = controls.text.value.replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
       const titleValue = controls.title.value.replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
-      const trigger = `<button ${attributeName}="${attributeValue}" data-lume-title="${titleValue}" data-lume-class="${controls.theme.value}" data-lume-direction="${controls.direction.value}" data-lume-motion="${controls.motion.value}" data-lume-offset="${controls.offset.value}">\n  Hover or focus\n</button>`;
-      const options = `  smart: ${controls.smart.checked},\n  padding: ${Number(controls.padding.value) || 0},\n  showDelay: ${Number(controls.showDelay.value) || 0},\n  hideDelay: ${Number(controls.hideDelay.value) || 0},\n  allowHTML: ${controls.html.checked},`;
+      const trigger = `<button ${attributeName}="${attributeValue}" data-lume-title="${titleValue}" data-lume-class="${controls.theme.value}" data-lume-direction="${controls.direction.value}" data-lume-motion="${controls.motion.value}" data-lume-offset="${controls.offset.value}" data-lume-intensity="${controls.intensity.value}">\n  Hover or focus\n</button>`;
+      const options = `  smart: ${controls.smart.checked},\n  padding: ${Number(controls.padding.value) || 0},\n  showDelay: ${Number(controls.showDelay.value) || 0},\n  hideDelay: ${Number(controls.hideDelay.value) || 0},\n  motionIntensity: ${Number(controls.intensity.value) || 0},\n  allowHTML: ${controls.html.checked},`;
       const sources = {
         browser: `<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@staticcanvas/lume@0.3.0/src/lume.css">\n${trigger}\n<script src="https://cdn.jsdelivr.net/npm/@staticcanvas/lume@0.3.0/dist/lume.js"></script>\n<script>\n  new Lume({\n${options}\n  });\n</script>`,
         esm: `<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@staticcanvas/lume@0.3.0/src/lume.css">\n${trigger}\n<script type="module">\n  import Lume from 'https://cdn.jsdelivr.net/npm/@staticcanvas/lume@0.3.0/dist/lume.mjs';\n  new Lume({\n${options}\n  });\n</script>`,
@@ -174,8 +178,9 @@ if (themeLab) {
     }
     refreshPreview();
   };
-  [controls.sourceType, controls.title, controls.text, controls.theme, controls.direction, controls.motion, controls.offset, controls.padding, controls.showDelay, controls.hideDelay, controls.smart, controls.html].forEach((control) => {
+  [controls.sourceType, controls.title, controls.text, controls.theme, controls.direction, controls.motion, controls.offset, controls.intensity, controls.padding, controls.showDelay, controls.hideDelay, controls.smart, controls.html].forEach((control) => {
     control.addEventListener(control.tagName === 'SELECT' || control.type === 'checkbox' ? 'change' : 'input', updateLab);
   });
+  window.addEventListener('lume:ready', updateLab, { once: true });
   updateLab();
 }

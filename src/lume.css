@@ -17,6 +17,7 @@
   --lume-line-height: 1.5;
   --lume-max-width: 280px;
   --lume-motion-duration: 180ms;
+  --lume-motion-intensity: 1;
 }
 
 /* Tooltip container */
@@ -66,16 +67,16 @@
 
 .lume-tooltip.lume-motion-lift,
 .lume-tooltip.lume-motion-slide {
-  --lume-motion-x: var(--lume-from-x, 0px);
-  --lume-motion-y: var(--lume-from-y, 0px);
+  --lume-motion-x: calc(var(--lume-from-x, 0px) * var(--lume-motion-intensity, 1));
+  --lume-motion-y: calc(var(--lume-from-y, 0px) * var(--lume-motion-intensity, 1));
 }
 
 .lume-tooltip.lume-motion-scale {
-  --lume-motion-scale: 0.96;
+  --lume-motion-scale: calc(1 - (0.04 * var(--lume-motion-intensity, 1)));
 }
 
 .lume-tooltip.lume-motion-pop {
-  --lume-motion-scale: 0.94;
+  --lume-motion-scale: calc(1 - (0.06 * var(--lume-motion-intensity, 1)));
 }
 
 .lume-tooltip.lume-motion-blur {
@@ -169,7 +170,7 @@
 @keyframes lume-tooltip-motion-in {
   from {
     opacity: 0;
-    transform: translate3d(calc(var(--lume-x, 0px) + var(--lume-from-x, 0px)), calc(var(--lume-y, 0px) + var(--lume-from-y, 0px)), 0) scale(0.96);
+    transform: translate3d(calc(var(--lume-x, 0px) + var(--lume-motion-x, 0px)), calc(var(--lume-y, 0px) + var(--lume-motion-y, 0px)), 0) scale(var(--lume-motion-scale, 0.96));
   }
   to {
     opacity: 1;
@@ -178,29 +179,29 @@
 }
 
 @keyframes lume-tooltip-pop-in {
-  0% { opacity: 0; transform: translate3d(var(--lume-x, 0px), var(--lume-y, 0px), 0) scale(0.94); }
-  70% { opacity: 1; transform: translate3d(var(--lume-x, 0px), var(--lume-y, 0px), 0) scale(1.02); }
+  0% { opacity: 0; transform: translate3d(var(--lume-x, 0px), var(--lume-y, 0px), 0) scale(var(--lume-motion-scale, 0.94)); }
+  70% { opacity: 1; transform: translate3d(var(--lume-x, 0px), var(--lume-y, 0px), 0) scale(calc(1 + (0.02 * var(--lume-motion-intensity, 1)))); }
   100% { opacity: 1; transform: translate3d(var(--lume-x, 0px), var(--lume-y, 0px), 0) scale(1); }
 }
 
 @keyframes lume-tooltip-blur-in {
-  from { opacity: 0; filter: blur(var(--lume-motion-blur, 4px)); }
+  from { opacity: 0; filter: blur(calc(4px * var(--lume-motion-intensity, 1))); }
   to { opacity: 1; filter: blur(0); }
 }
 
 @keyframes lume-tooltip-bounce-in {
-  0% { opacity: 0; transform: translate3d(var(--lume-x, 0px), calc(var(--lume-y, 0px) + 8px), 0); }
-  55% { opacity: 1; transform: translate3d(var(--lume-x, 0px), calc(var(--lume-y, 0px) - 2px), 0); }
+  0% { opacity: 0; transform: translate3d(var(--lume-x, 0px), calc(var(--lume-y, 0px) + (8px * var(--lume-motion-intensity, 1))), 0); }
+  55% { opacity: 1; transform: translate3d(var(--lume-x, 0px), calc(var(--lume-y, 0px) - (2px * var(--lume-motion-intensity, 1))), 0); }
   100% { opacity: 1; transform: translate3d(var(--lume-x, 0px), var(--lume-y, 0px), 0); }
 }
 
 @keyframes lume-tooltip-swing-in {
-  from { opacity: 0; transform: translate3d(var(--lume-x, 0px), var(--lume-y, 0px), 0) rotate(-4deg); }
+  from { opacity: 0; transform: translate3d(var(--lume-x, 0px), var(--lume-y, 0px), 0) rotate(calc(-4deg * var(--lume-motion-intensity, 1))); }
   to { opacity: 1; transform: translate3d(var(--lume-x, 0px), var(--lume-y, 0px), 0) rotate(0); }
 }
 
 @keyframes lume-tooltip-flip-in {
-  from { opacity: 0; transform: translate3d(var(--lume-x, 0px), var(--lume-y, 0px), 0) perspective(420px) rotateX(-70deg); }
+  from { opacity: 0; transform: translate3d(var(--lume-x, 0px), var(--lume-y, 0px), 0) perspective(420px) rotateX(calc(-70deg * var(--lume-motion-intensity, 1))); }
   to { opacity: 1; transform: translate3d(var(--lume-x, 0px), var(--lume-y, 0px), 0) perspective(420px) rotateX(0); }
 }
 

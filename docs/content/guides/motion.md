@@ -48,6 +48,8 @@ The stylesheet honors `prefers-reduced-motion: reduce` and removes transform mot
 
 `showDelay` and `hideDelay` are constructor options measured in milliseconds. A zero delay keeps the API synchronous, which is useful for programmatic calls and tests.
 
+Use `motionIntensity` globally or `data-lume-intensity` per trigger to scale motion strength from `0` (no transform strength) to `3` (three times the default strength). The default is `1`.
+
 ## Accessibility behavior
 
 When visible, Lume assigns the generated tooltip ID to the active trigger through `aria-describedby`. Pressing `Escape` hides the active tooltip and removes that relationship. Native buttons, links, and form controls remain the preferred trigger elements.

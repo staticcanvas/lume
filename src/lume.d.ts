@@ -25,6 +25,11 @@ export interface LumeOptions {
    */
   motion?: 'fade' | 'lift' | 'scale' | 'slide' | 'pop' | 'blur' | 'bounce' | 'swing' | 'flip' | 'none';
   /**
+   * Strength multiplier for the selected motion preset, clamped from 0 to 3.
+   * @default 1
+   */
+  motionIntensity?: number;
+  /**
    * Delay in milliseconds before showing a tooltip.
    * @default 0
    */
@@ -73,6 +78,7 @@ export interface LumeElementConfig {
   offset: number;
   customClass: string;
   motion: 'fade' | 'lift' | 'scale' | 'slide' | 'pop' | 'blur' | 'bounce' | 'swing' | 'flip' | 'none';
+  motionIntensity: number;
 }
 
 export class Lume {

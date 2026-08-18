@@ -17,7 +17,8 @@ Use the controls to change the generated tooltip without editing markup. The pre
     <label>Theme<select data-lab-theme><option value="lume-slate">Default · slate</option><option value="lume-danger">Danger</option><option value="lume-success">Success</option><option value="lume-warning">Warning</option><option value="lume-signal">Signal</option><option value="lume-glass">Glass</option><option value="lume-terminal">Terminal</option><option value="lume-outline">Outline</option><option value="lume-heat">Heat</option><option value="lume-neon">Neon</option><option value="lume-info">Info</option><option value="lume-primary">Primary</option><option value="lume-muted">Muted</option><option value="lume-light">Light</option><option value="lume-inverse">Inverse</option><option value="lume-indigo">Indigo</option><option value="lume-cyan">Cyan</option><option value="lume-teal">Teal</option><option value="lume-high-contrast">High contrast</option><option value="lume-brand">Brand</option></select></label>
     <label>Direction<select data-lab-direction><option>top</option><option>bottom</option><option>left</option><option>right</option></select></label>
     <label>Motion<select data-lab-motion><option>fade</option><option>lift</option><option>scale</option><option>slide</option><option>pop</option><option>blur</option><option>bounce</option><option>swing</option><option>flip</option><option>none</option></select></label>
-    <label>Offset<input data-lab-offset type="number" min="0" max="64" value="12"></label>
+    <label>Offset<input data-lab-offset type="number" min="0" max="64" value="55"></label>
+    <label>Motion intensity<input data-lab-intensity type="number" min="0" max="3" step="0.1" value="1"></label>
     <label>Boundary padding<input data-lab-padding type="number" min="0" max="64" value="10"></label>
     <label>Show delay<input data-lab-show-delay type="number" min="0" max="2000" value="0"></label>
     <label>Hide delay<input data-lab-hide-delay type="number" min="0" max="2000" value="0"></label>
@@ -27,8 +28,8 @@ Use the controls to change the generated tooltip without editing markup. The pre
   </aside>
   <section class="playground-preview" aria-label="Live tooltip preview">
     <div class="preview-header"><span>Preview</span><span class="preview-status"><i></i> Lume instance</span></div>
-    <div class="lab-stage"><button class="theme-trigger" data-lab-trigger data-lume="The selected configuration is applied to this tooltip." data-lume-title="Live combination" data-lume-class="lume-slate" data-lume-direction="top" data-lume-motion="fade" data-lume-offset="12">Hover or focus</button></div>
-    <code class="lab-output" data-lab-output>.lume-slate · top · fade · 12px</code>
+    <div class="lab-stage"><button class="theme-trigger" data-lab-trigger data-lume="The selected configuration is applied to this tooltip." data-lume-title="Live combination" data-lume-class="lume-slate" data-lume-direction="top" data-lume-motion="fade" data-lume-offset="55" data-lume-intensity="1">Hover or focus</button></div>
+    <code class="lab-output" data-lab-output>.lume-slate · top · fade · 55px · intensity 1</code>
     <pre class="preview-source" data-lab-source-wrap><code data-lab-source class="language-html"></code></pre>
     <pre class="preview-markup"><code data-lab-markup>&lt;button data-lume data-lume-class="lume-slate" data-lume-direction="top" data-lume-motion="fade"&gt;
   Hover or focus
@@ -54,6 +55,7 @@ The same Playground window can be used to inspect the runtime contract below.
 - Tooltip title and text are written through `data-lume-title` and `data-lume` or `data-lume-content`.
 - Directions are selected through `data-lume-direction` and may flip when space is restricted.
 - Motion is selected through `data-lume-motion` and honors reduced-motion preferences.
+- Motion intensity is selected through `data-lume-intensity` and scales the preset from `0` to `3`.
 - Smart collision, boundary padding, show delay, hide delay, and trusted HTML use instance options.
 - Injected nodes are bound by `MutationObserver` without a manual `show()` call.
 - The single generated `.lume-tooltip` node is reused across triggers.
@@ -69,6 +71,7 @@ The same Playground window can be used to inspect the runtime contract below.
 | Direction | `data-lume-direction` | `top`, `bottom`, `left`, `right` | Sets the preferred placement. |
 | Motion | `data-lume-motion` | `fade`, `lift`, `scale`, `slide`, `pop`, `blur`, `bounce`, `swing`, `flip`, `none` | Selects the visual entry behavior. |
 | Offset | `data-lume-offset` | `0`–`64` | Sets the target-to-tooltip distance in pixels. |
+| Motion intensity | `data-lume-intensity` / `motionIntensity` | `0`–`3` | Scales the selected motion strength. |
 | Smart collision | Instance option | Enabled or disabled | Flips the tooltip when the preferred side has insufficient space. |
 | Boundary padding | Instance option | `0`–`64` | Keeps the tooltip away from the positioning boundary. |
 | Show/hide delay | Instance options | `0`–`2000` milliseconds | Delays tooltip activation or dismissal. |

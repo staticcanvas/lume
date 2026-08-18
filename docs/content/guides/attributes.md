@@ -58,3 +58,4 @@ See the [theme reference]({{< relref "/themes" >}}) for all twenty included vari
 | `data-lume-offset` | `number` | Instance `offset` | Per-trigger distance override. |
 | `data-lume-class` | `string` | Instance `className` | Additional tooltip class. |
 | `data-lume-motion` | `fade \| lift \| scale \| slide \| pop \| blur \| bounce \| swing \| flip \| none` | Instance `motion` | Per-trigger motion preset. |
+| `data-lume-intensity` | `0`–`3` | Instance `motionIntensity` | Per-trigger motion strength multiplier. |

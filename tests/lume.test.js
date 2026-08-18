@@ -30,6 +30,7 @@ describe('Lume Tooltip Engine', () => {
     expect(lumeInstance.options.offset).toBe(12);
     expect(lumeInstance.options.smart).toBe(true);
     expect(lumeInstance.options.motion).toBe('fade');
+    expect(lumeInstance.options.motionIntensity).toBe(1);
     expect(lumeInstance.options.showDelay).toBe(0);
     expect(lumeInstance.options.hideDelay).toBe(0);
   });
@@ -213,6 +214,18 @@ describe('Lume Tooltip Engine', () => {
 
     lumeInstance.hide();
     expect(btn.hasAttribute('aria-describedby')).toBe(false);
+  });
+
+  it('should apply configurable motion intensity', () => {
+    const btn = document.createElement('button');
+    btn.setAttribute('data-lume', 'Intense motion');
+    btn.setAttribute('data-lume-intensity', '2.5');
+    document.body.appendChild(btn);
+
+    lumeInstance = new Lume();
+    lumeInstance.show(btn);
+
+    expect(lumeInstance.tooltip.style.getPropertyValue('--lume-motion-intensity')).toBe('2.5');
   });
 
   it('should apply extended motion presets', () => {
