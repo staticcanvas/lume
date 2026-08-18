@@ -1,0 +1,10 @@
+/* Keep the visual arrow aligned with the trigger after horizontal placement is resolved. */
+.lume-dir-top .lume-arrow,
+.lume-dir-bottom .lume-arrow {
+  left: var(--lume-arrow-x, 50%);
+}
+
+.lume-dir-left .lume-arrow,
+.lume-dir-right .lume-arrow {
+  top: var(--lume-arrow-y, 50%);
+}

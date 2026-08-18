@@ -257,10 +257,11 @@ describe('Lume Tooltip Engine', () => {
       top: 0, bottom: 30, left: 0, right: 40, width: 40, height: 30,
     });
 
-    for (const [align, expected] of [['left', '100px'], ['center', '130px'], ['right', '160px']]) {
+    for (const [align, expected, arrowExpected] of [['left', '100px', '28px'], ['center', '130px', '20px'], ['right', '160px', '12px']]) {
       btn.setAttribute('data-lume-align', align);
       lumeInstance.show(btn);
       expect(lumeInstance.tooltip.style.getPropertyValue('--lume-x')).toBe(expected);
+      expect(lumeInstance.tooltip.style.getPropertyValue('--lume-arrow-x')).toBe(arrowExpected);
     }
   });
 
