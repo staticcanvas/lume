@@ -2,6 +2,7 @@
 title: Playground
 description: Configure one Lume instance and inspect themes, directions, motion, and runtime behavior.
 eyebrow: Configuration playground
+fullWidth: true
 ---
 
 ## One control surface
