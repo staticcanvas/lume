@@ -1,4 +1,4 @@
-![Lume Banner](branding/lume-banner.svg)
+![Lume Banner](https://r2os.staticcanvas.me/logos/lume/lume-banner.svg)
 
 [![gitlab-license](https://img.shields.io/gitlab/license/staticcanvas/lume?style=flat-square&logo=gitlab&labelColor=%231c1c1c&color=%230087af&logoColor=%23ffffff)](https://gitlab.com/staticcanvas/lume)
 [![gitlab-pipeline](https://img.shields.io/gitlab/pipeline-status/staticcanvas/lume?style=flat-square&logo=gitlab&labelColor=%231c1c1c&color=%230087af&logoColor=%23ffffff)](https://gitlab.com/staticcanvas/lume)
@@ -71,9 +71,9 @@ deno add jsr:@staticcanvas/lume
 ### Direct Browser Import (ESM / CDN)
 
 ```html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@staticcanvas/lume@0.3.0/src/lume.css" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@staticcanvas/lume@0.9.0/src/lume.css" />
 <script type="module">
-  import { Lume } from 'https://cdn.jsdelivr.net/npm/@staticcanvas/lume@0.3.0/dist/lume.mjs';
+  import { Lume } from 'https://cdn.jsdelivr.net/npm/@staticcanvas/lume@0.9.0/dist/lume.mjs';
   new Lume();
 </script>
 ```
@@ -352,28 +352,28 @@ Override CSS custom properties on `:root` or `.lume-tooltip`:
 
 ### Constructor Options
 
-| Key         | Type          | Default         | Description                                                              |
-| :---------- | :------------ | :-------------- | :----------------------------------------------------------------------- |
-| `selector`  | `string`      | `"[data-lume]"` | CSS selector used to discover and bind trigger elements.                 |
-| `offset`    | `number`      | `14`            | Pixel offset distance between the target element and tooltip body.       |
-| `smart`     | `boolean`     | `true`          | Enables boundary collision detection and auto-direction flipping.        |
-| `className` | `string`      | `""`            | Additional CSS class string appended to the tooltip container.           |
-| `action`    | `hover \| click` | `hover`       | Trigger activation model; click supports mouse, touch, and keyboard activation. |
-| `container` | `HTMLElement` | `document.body` | Parent container to which the tooltip element is appended.               |
-| `autoInit`  | `boolean`     | `true`          | Executes initial DOM query and registers MutationObserver automatically. |
+| Key         | Type             | Default         | Description                                                                     |
+| :---------- | :--------------- | :-------------- | :------------------------------------------------------------------------------ |
+| `selector`  | `string`         | `"[data-lume]"` | CSS selector used to discover and bind trigger elements.                        |
+| `offset`    | `number`         | `14`            | Pixel offset distance between the target element and tooltip body.              |
+| `smart`     | `boolean`        | `true`          | Enables boundary collision detection and auto-direction flipping.               |
+| `className` | `string`         | `""`            | Additional CSS class string appended to the tooltip container.                  |
+| `action`    | `hover \| click` | `hover`         | Trigger activation model; click supports mouse, touch, and keyboard activation. |
+| `container` | `HTMLElement`    | `document.body` | Parent container to which the tooltip element is appended.                      |
+| `autoInit`  | `boolean`        | `true`          | Executes initial DOM query and registers MutationObserver automatically.        |
 
 ### Data Attributes
 
-| Attribute             | Type     | Default | Description                                                                |
-| :-------------------- | :------- | :------ | :------------------------------------------------------------------------- |
-| `data-lume`           | `string` | `""`    | Primary plain-text tooltip content.                                        |
-| `data-lume-content`   | `string` | `""`    | Explicit content override; rendered as text with optional Lume formatting tokens. |
-| `data-lume-title`     | `string` | `""`    | Optional header title text rendered inside `.lume-header`.                 |
-| `data-lume-icon`      | `string` | `""`    | Optional application-owned SVG URL rendered before the title.              |
-| `data-lume-direction` | `string` | `"top"` | Preferred placement vector: `"top"`, `"bottom"`, `"left"`, or `"right"`.   |
-| `data-lume-offset`    | `number` | `14`    | Per-element pixel offset distance override.                                |
-| `data-lume-class`     | `string` | `""`    | Per-element custom CSS class override.                                     |
-| `data-lume-action`    | `hover \| click` | `hover` | Per-element hover/focus or click/tap activation.                           |
+| Attribute             | Type             | Default | Description                                                                       |
+| :-------------------- | :--------------- | :------ | :-------------------------------------------------------------------------------- |
+| `data-lume`           | `string`         | `""`    | Primary plain-text tooltip content.                                               |
+| `data-lume-content`   | `string`         | `""`    | Explicit content override; rendered as text with optional Lume formatting tokens. |
+| `data-lume-title`     | `string`         | `""`    | Optional header title text rendered inside `.lume-header`.                        |
+| `data-lume-icon`      | `string`         | `""`    | Optional application-owned SVG URL rendered before the title.                     |
+| `data-lume-direction` | `string`         | `"top"` | Preferred placement vector: `"top"`, `"bottom"`, `"left"`, or `"right"`.          |
+| `data-lume-offset`    | `number`         | `14`    | Per-element pixel offset distance override.                                       |
+| `data-lume-class`     | `string`         | `""`    | Per-element custom CSS class override.                                            |
+| `data-lume-action`    | `hover \| click` | `hover` | Per-element hover/focus or click/tap activation.                                  |
 
 ### Instance Methods
 

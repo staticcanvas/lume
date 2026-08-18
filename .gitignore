@@ -3,6 +3,7 @@
 .npmrc
 public/libs/
 docs/public/
+docs/data/package.json
 
 # Build locks & cache
 .hugo_build.lock

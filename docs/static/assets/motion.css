@@ -87,7 +87,7 @@
   backface-visibility: hidden;
 }
 
-.lume-tooltip.lume-initial { animation: none !important; transition: none !important; }
+.lume-tooltip.lume-no-entry { animation: none !important; transition: none !important; }
 .lume-tooltip.lume-active.lume-motion-none { animation: none; }
 
 @media (prefers-reduced-motion: reduce) {

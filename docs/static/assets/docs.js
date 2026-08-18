@@ -1,4 +1,5 @@
 const root = document.documentElement;
+const packageVersion = document.body?.dataset.packageVersion || '0.9.0';
 const storedTheme = localStorage.getItem('lume-docs-theme');
 if (storedTheme) root.dataset.theme = storedTheme;
 
@@ -38,6 +39,35 @@ document.querySelectorAll('pre').forEach((pre) => {
   button.addEventListener('click', () => copy(pre.querySelector('code')?.textContent || '', button));
   pre.classList.add('copy-wrap');
   pre.append(button);
+});
+
+document.querySelectorAll('[data-code-tabs]').forEach((tabset) => {
+  const tabs = [...tabset.querySelectorAll('[data-code-tab]')];
+  const panels = [...tabset.querySelectorAll('[data-code-panel]')];
+  const activate = (tab) => {
+    tabs.forEach((item) => {
+      const selected = item === tab;
+      item.setAttribute('aria-selected', String(selected));
+      item.tabIndex = selected ? 0 : -1;
+    });
+    panels.forEach((panel) => {
+      panel.hidden = panel.dataset.codePanel !== tab.dataset.codeTab;
+    });
+  };
+  tabs.forEach((tab, index) => {
+    tab.addEventListener('click', () => activate(tab));
+    tab.addEventListener('keydown', (event) => {
+      if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
+      event.preventDefault();
+      const nextIndex = event.key === 'Home'
+        ? 0
+        : event.key === 'End'
+          ? tabs.length - 1
+          : (index + (event.key === 'ArrowRight' ? 1 : -1) + tabs.length) % tabs.length;
+      tabs[nextIndex].focus();
+      activate(tabs[nextIndex]);
+    });
+  });
 });
 
 document.querySelector('[data-theme-toggle]')?.addEventListener('click', () => {
@@ -193,8 +223,8 @@ if (themeLab) {
       const trigger = `<button\n  ${attributeName}="${attributeValue}"\n  data-lume-title="${titleValue}"\n  data-lume-action="${controls.action.value}"\n  data-lume-class="${controls.theme.value}"\n  data-lume-direction="${controls.direction.value}"\n  data-lume-motion="${controls.motion.value}"\n  data-lume-offset="${controls.offset.value}"\n  data-lume-intensity="${controls.intensity.value}"\n>\n  ${controls.action.value === 'click' ? 'Click or tap' : 'Hover or focus'}\n</button>`;
       const options = `  smart: ${controls.smart.checked},\n  action: '${controls.action.value}',\n  padding: ${Number(controls.padding.value) || 0},\n  showDelay: ${Number(controls.showDelay.value) || 0},\n  hideDelay: ${Number(controls.hideDelay.value) || 0},\n  motionIntensity: ${Number(controls.intensity.value) || 0},\n  allowHTML: ${controls.html.checked},`;
       const sources = {
-        browser: `<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@staticcanvas/lume@0.3.0/src/lume.css">\n${trigger}\n<script src="https://cdn.jsdelivr.net/npm/@staticcanvas/lume@0.3.0/dist/lume.js"></script>\n<script>\n  new Lume({\n${options}\n  });\n</script>`,
-        esm: `<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@staticcanvas/lume@0.3.0/src/lume.css">\n${trigger}\n<script type="module">\n  import Lume from 'https://cdn.jsdelivr.net/npm/@staticcanvas/lume@0.3.0/dist/lume.mjs';\n  new Lume({\n${options}\n  });\n</script>`,
+        browser: `<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@staticcanvas/lume@${packageVersion}/src/lume.css">\n${trigger}\n<script src="https://cdn.jsdelivr.net/npm/@staticcanvas/lume@${packageVersion}/dist/lume.js"></script>\n<script>\n  new Lume({\n${options}\n  });\n</script>`,
+        esm: `<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@staticcanvas/lume@${packageVersion}/src/lume.css">\n${trigger}\n<script type="module">\n  import Lume from 'https://cdn.jsdelivr.net/npm/@staticcanvas/lume@${packageVersion}/dist/lume.mjs';\n  new Lume({\n${options}\n  });\n</script>`,
         npm: `npm install @staticcanvas/lume\n\nimport Lume from '@staticcanvas/lume';\nimport '@staticcanvas/lume/css';\n\n${trigger}\n\nnew Lume({\n${options}\n});`,
         jsr: `import { Lume } from 'jsr:@staticcanvas/lume';\nimport 'jsr:@staticcanvas/lume/css';\n\n${trigger}\n\nnew Lume({\n${options}\n});`,
       };

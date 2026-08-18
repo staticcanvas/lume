@@ -282,8 +282,8 @@
   backface-visibility: hidden;
 }
 
-/* The first measured render must not animate from an unpainted origin. */
-.lume-tooltip.lume-initial {
+/* Every measured render must remain anchored to its trigger. */
+.lume-tooltip.lume-no-entry {
   animation: none !important;
   transition: none !important;
 }

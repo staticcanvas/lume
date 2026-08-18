@@ -6,29 +6,9 @@ eyebrow: First steps
 
 ## Install
 
-Install version `0.3.0` from the package registry or use one of the browser/CDN endpoints below.
+Install version `{{< package-version >}}` from the package registry or choose a browser/CDN endpoint below.
 
-```bash {title="Terminal"}
-npm install @staticcanvas/lume
-```
-
-```bash {title="pnpm"}
-pnpm add @staticcanvas/lume@0.3.0
-```
-
-```bash {title="Bun"}
-bun add @staticcanvas/lume@0.3.0
-```
-
-```html {title="Browser · jsDelivr"}
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@staticcanvas/lume@0.3.0/src/lume.css">
-<script src="https://cdn.jsdelivr.net/npm/@staticcanvas/lume@0.3.0/dist/lume.js"></script>
-```
-
-```js {title="JSR"}
-import { Lume } from 'jsr:@staticcanvas/lume@0.3.0';
-import 'jsr:@staticcanvas/lume@0.3.0/css';
-```
+{{< code-tabs >}}
 
 ```js {title="src/main.js"}
 import { Lume } from '@staticcanvas/lume';

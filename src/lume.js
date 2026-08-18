@@ -64,7 +64,6 @@ export class Lume {
     this._hideTimer = null;
     this._repositionFrame = null;
     this._resizeObserver = null;
-    this._hasShown = false;
 
     this._scrollRef = () => this.requestReposition();
     this._clickRef = (event) => {
@@ -514,8 +513,6 @@ export class Lume {
 
     // Prevent a reused node from animating out of its previous position.
     this.tooltip.style.display = 'none';
-    const isInitialShow = !this._hasShown;
-    this.tooltip.classList.remove('lume-initial');
 
     const previousEl = this.activeEl;
     this.activeEl = el;
@@ -564,9 +561,8 @@ export class Lume {
     this.tooltip.setAttribute('aria-hidden', 'false');
     this.tooltip.style.display = 'flex';
     this.reposition(false);
-    if (isInitialShow) this.tooltip.classList.add('lume-initial');
+    this.tooltip.classList.add('lume-no-entry');
     this.tooltip.classList.add('lume-active');
-    this._hasShown = true;
     window.setTimeout(() => {
       if (this.tooltip && this.activeEl === el) this.tooltip.classList.remove('lume-positioning');
     }, 0);

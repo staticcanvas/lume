@@ -1,7 +1,8 @@
 {{ define "main" }}
 <section class="home-hero">
+  {{ $version := site.Data.package.version }}
   <div class="hero-copy">
-    <p class="eyebrow"><span class="eyebrow-dot"></span> Tooltip engine · v{{ site.Params.version }}</p>
+    <p class="eyebrow"><span class="eyebrow-dot"></span> Tooltip engine · v{{ $version }}</p>
     <h1>JavaScript tooltip engine</h1>
     <p class="hero-lede">Lume is a zero-dependency JavaScript tooltip engine with smart viewport positioning, declarative HTML attributes, and CSS custom property theming.</p>
     <div class="hero-actions"><a class="button button-primary" href="{{ "getting-started/" | relURL }}">Get started <span>→</span></a><a class="button button-secondary" href="{{ "themes/" | relURL }}">View themes</a></div>

@@ -1,4 +1,4 @@
-## Lume 0.3.0 Release Notes
+## Lume 0.9.0 Release Notes
 
 ### _Added_
 
@@ -36,5 +36,5 @@
 
 - 32 Vitest tests pass.
 - Source coverage is 93.75% statements and 74.09% branches.
-- Minified bundle size is 13,582 bytes (4,111 bytes gzip).
+- Minified bundle size is 13,474 bytes (4,079 bytes gzip).
 - ESLint, Hugo docs build, bundle-size validation, and live `docs:serve` runtime verification pass.

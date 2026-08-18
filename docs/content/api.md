@@ -1,6 +1,6 @@
 ---
 title: API reference
-description: Runtime options, HTML attributes, methods, and CSS custom properties for Lume 0.3.0.
+description: Runtime options, HTML attributes, methods, and CSS custom properties for Lume 0.9.0.
 eyebrow: Reference
 ---
 
@@ -39,8 +39,8 @@ The `require` condition resolves to `dist/lume.cjs`. CommonJS usage must run in 
 ### Browser and CDN
 
 ```html {title="index.html"}
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@staticcanvas/lume@0.3.0/src/lume.css">
-<script src="https://cdn.jsdelivr.net/npm/@staticcanvas/lume@0.3.0/dist/lume.js"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@staticcanvas/lume@0.9.0/src/lume.css">
+<script src="https://cdn.jsdelivr.net/npm/@staticcanvas/lume@0.9.0/dist/lume.js"></script>
 <script>
   const lume = new window.Lume();
 </script>
