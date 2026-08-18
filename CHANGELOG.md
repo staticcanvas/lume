@@ -16,6 +16,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 - Expanded the playground with grouped configuration controls, fullscreen mode, metrics/debug toggles, and formatted code examples.
+- Improved documentation search with relevance ranking, multi-word queries, highlighted matches, contextual snippets, and keyboard navigation.
 - Improved responsive documentation behavior across 360px mobile, tablet, and desktop layouts.
 - Refined the narrow splash preview grid so example labels remain readable and aligned.
 
