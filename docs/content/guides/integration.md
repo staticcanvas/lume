@@ -80,4 +80,6 @@ trigger.dataset.lumeContent = data.description;
 lume.show(trigger);
 ```
 
-`data-lume-content` is rendered as text by default. Use `allowHTML: true` only for trusted application-owned markup; keep it disabled for untrusted responses.
+`data-lume-content` is rendered as text with optional Lume formatting tokens. Raw HTML is never parsed, so application and server content can remain in the same safe text pipeline.
+
+If an application owns and controls the markup, `allowHTML: true` enables trusted HTML rendering. This mode does not sanitize input and must not be used for untrusted content.

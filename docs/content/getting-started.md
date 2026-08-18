@@ -19,7 +19,7 @@ import '@staticcanvas/lume/css';
 const lume = new Lume();
 ```
 
-Lume scans `[data-lume]` elements by default. The instance also observes the document for matching nodes added after initialization.
+Lume scans `[data-lume]` and `[data-lume-content]` elements by default. The instance also observes the document for matching nodes added after initialization.
 
 ## Add a tooltip
 
@@ -58,7 +58,7 @@ lume.destroy();
 
 | Option | Type | Default | Description |
 | --- | --- | --- | --- |
-| `selector` | `string` | `[data-lume]` | CSS selector used for automatic binding. |
+| `selector` | `string` | `[data-lume], [data-lume-content]` | CSS selector used for automatic binding. |
 | `offset` | `number` | `12` | Distance in pixels from the target. |
 | `smart` | `boolean` | `true` | Flip the preferred direction when space is insufficient. |
 | `className` | `string` | `''` | Class appended to each generated tooltip. |

@@ -10,7 +10,7 @@ export class Lume {
   /**
    * Initializes a new Lume tooltip instance.
    * @param {Object} [options={}] - Configuration options for Lume.
-   * @param {string} [options.selector='[data-lume]'] - Target attribute or selector for auto-initialization.
+   * @param {string} [options.selector='[data-lume], [data-lume-content]'] - Target attribute or selector for auto-initialization.
    * @param {number} [options.offset=12] - Distance in pixels between target element and tooltip.
    * @param {boolean} [options.smart=true] - Enables auto-flip collision detection against viewport boundaries.
    * @param {string} [options.className=''] - Custom CSS class appended to tooltip element.
@@ -18,7 +18,7 @@ export class Lume {
    * @param {number} [options.motionIntensity=1] - Scales the strength of the selected motion preset from 0 to 3.
    * @param {number} [options.showDelay=0] - Delay in milliseconds before showing a tooltip.
    * @param {number} [options.hideDelay=0] - Delay in milliseconds before hiding a tooltip.
-   * @param {boolean} [options.allowHTML=false] - Render data-lume-content as trusted HTML when true.
+   * @param {boolean} [options.allowHTML=false] - Render trusted data-lume-content as HTML when explicitly enabled.
    * @param {HTMLElement} [options.container] - DOM element to append tooltip to (defaults to document.body).
    * @param {HTMLElement} [options.boundary] - Element whose visible bounds constrain the tooltip.
    * @param {number} [options.padding=10] - Minimum distance from the positioning boundary.
@@ -27,7 +27,7 @@ export class Lume {
    */
   constructor(options = {}) {
     this.options = {
-      selector: '[data-lume]',
+      selector: '[data-lume], [data-lume-content]',
       offset: 12,
       smart: true,
       className: '',
@@ -95,9 +95,9 @@ export class Lume {
     this.options.motionIntensity = Math.max(0, Math.min(3, this.options.motionIntensity));
 
     if (typeof this.options.selector !== 'string' || !this.options.selector.trim()) {
-      this.options.selector = '[data-lume]';
+      this.options.selector = '[data-lume], [data-lume-content]';
       if (typeof console !== 'undefined' && typeof console.warn === 'function') {
-        console.warn('[Lume] Invalid selector; using [data-lume].');
+        console.warn('[Lume] Invalid selector; using [data-lume], [data-lume-content].');
       }
       return;
     }
@@ -106,9 +106,9 @@ export class Lume {
       try {
         document.querySelector(this.options.selector);
       } catch {
-        this.options.selector = '[data-lume]';
+        this.options.selector = '[data-lume], [data-lume-content]';
         if (typeof console !== 'undefined' && typeof console.warn === 'function') {
-          console.warn('[Lume] Invalid selector; using [data-lume].');
+          console.warn('[Lume] Invalid selector; using [data-lume], [data-lume-content].');
         }
       }
     }
@@ -260,6 +260,59 @@ export class Lume {
       motion,
       motionIntensity: Number.isFinite(motionIntensity) ? Math.max(0, Math.min(3, motionIntensity)) : this.options.motionIntensity,
     };
+  }
+
+  /**
+   * Converts the small Lume formatting vocabulary into DOM nodes without parsing HTML.
+   * @param {string} value - Plain text with optional Lume formatting tokens.
+   * @returns {DocumentFragment}
+   * @private
+   */
+  _parseContent(value) {
+    const fragment = document.createDocumentFragment();
+    const stack = [{ name: null, node: fragment }];
+    const tokenPattern = /\{(\/)?(b|i|c|s|l|u|mark|kbd|br)\}/gi;
+    const elements = {
+      b: 'strong',
+      i: 'em',
+      c: 'code',
+      s: 'small',
+      l: 'span',
+      u: 'u',
+      mark: 'mark',
+      kbd: 'kbd',
+    };
+    let cursor = 0;
+    let match;
+
+    const appendText = (text) => {
+      if (text) stack[stack.length - 1].node.appendChild(document.createTextNode(text));
+    };
+
+    while ((match = tokenPattern.exec(value)) !== null) {
+      appendText(value.slice(cursor, match.index));
+      const closing = Boolean(match[1]);
+      const token = match[2].toLowerCase();
+
+      if (token === 'br' && !closing) {
+        stack[stack.length - 1].node.appendChild(document.createElement('br'));
+      } else if (closing) {
+        if (stack.length > 1 && stack[stack.length - 1].name === token) {
+          stack.pop();
+        } else {
+          appendText(match[0]);
+        }
+      } else {
+        const element = document.createElement(elements[token]);
+        if (token === 'l') element.className = 'lume-large';
+        stack[stack.length - 1].node.appendChild(element);
+        stack.push({ name: token, node: element });
+      }
+      cursor = tokenPattern.lastIndex;
+    }
+
+    appendText(value.slice(cursor));
+    return fragment;
   }
 
   /**
@@ -429,7 +482,7 @@ export class Lume {
       if (this.options.allowHTML) {
         content.innerHTML = config.content;
       } else {
-        content.textContent = config.content;
+        content.replaceChildren(this._parseContent(config.content));
       }
     }
 

@@ -26,7 +26,7 @@ describe('Lume Tooltip Engine', () => {
 
   it('should instantiate with default options', () => {
     lumeInstance = new Lume();
-    expect(lumeInstance.options.selector).toBe('[data-lume]');
+    expect(lumeInstance.options.selector).toBe('[data-lume], [data-lume-content]');
     expect(lumeInstance.options.offset).toBe(12);
     expect(lumeInstance.options.smart).toBe(true);
     expect(lumeInstance.options.motion).toBe('fade');
@@ -252,15 +252,38 @@ describe('Lume Tooltip Engine', () => {
     expect(document.querySelector('.lume-tooltip').classList.contains('lume-motion-none')).toBe(true);
   });
 
-  it('should support escaped content when allowHTML is false', () => {
+  it('should keep raw HTML as text while parsing supported formatting tokens', () => {
     const btn = document.createElement('button');
-    btn.setAttribute('data-lume-content', '<strong>Not HTML</strong>');
+    btn.setAttribute('data-lume-content', '{b}Bold{/b} {i}Italic{/i} {c}code{/c} {s}small{/s} {l}large{/l} {u}underline{/u} {mark}mark{/mark} {kbd}Ctrl+K{/kbd} {br}<strong>Not HTML</strong>');
     document.body.appendChild(btn);
 
-    lumeInstance = new Lume({ allowHTML: false });
+    lumeInstance = new Lume();
     lumeInstance.show(btn);
 
-    expect(document.querySelector('.lume-content').textContent).toBe('<strong>Not HTML</strong>');
+    const content = document.querySelector('.lume-content');
+    expect(content.querySelector('strong').textContent).toBe('Bold');
+    expect(content.querySelector('em').textContent).toBe('Italic');
+    expect(content.querySelector('code').textContent).toBe('code');
+    expect(content.querySelector('small').textContent).toBe('small');
+    expect(content.querySelector('.lume-large').textContent).toBe('large');
+    expect(content.querySelector('u').textContent).toBe('underline');
+    expect(content.querySelector('mark').textContent).toBe('mark');
+    expect(content.querySelector('kbd').textContent).toBe('Ctrl+K');
+    expect(content.querySelector('br')).not.toBeNull();
+    expect(content.textContent).toContain('<strong>Not HTML</strong>');
+  });
+
+  it('should render trusted HTML only when allowHTML is enabled', () => {
+    const btn = document.createElement('button');
+    btn.setAttribute('data-lume-content', '<strong>Trusted card</strong><small>Online</small>');
+    document.body.appendChild(btn);
+
+    lumeInstance = new Lume({ allowHTML: true });
+    lumeInstance.show(btn);
+
+    const content = document.querySelector('.lume-content');
+    expect(content.querySelector('strong').textContent).toBe('Trusted card');
+    expect(content.querySelector('small').textContent).toBe('Online');
   });
 
   it('should hide the active tooltip when Escape is pressed', () => {
@@ -330,7 +353,7 @@ describe('Lume Tooltip Engine', () => {
 
     expect(lumeInstance.options.offset).toBe(12);
     expect(lumeInstance.options.padding).toBe(10);
-    expect(lumeInstance.options.selector).toBe('[data-lume]');
+    expect(lumeInstance.options.selector).toBe('[data-lume], [data-lume-content]');
     expect(warn).toHaveBeenCalled();
     warn.mockRestore();
   });

@@ -29,7 +29,9 @@ eyebrow: Guide · Attributes
 </span>
 ```
 
-By default, both attributes render as text. Set `allowHTML: true` only for trusted, application-owned markup. Do not pass user input or unsanitized server responses to HTML mode.
+Both attributes render as text with optional Lume formatting tokens. Raw HTML is not parsed. Supported tokens are `{b}`, `{i}`, `{c}`, `{s}`, `{l}`, `{u}`, `{mark}`, `{kbd}`, and `{br}`.
+
+For application-owned markup, set `allowHTML: true`. This is a trusted-content mode, not an HTML sanitizer; never pass user input or unsanitized server responses to it.
 
 ## Per-instance themes
 
@@ -52,7 +54,7 @@ See the [theme reference]({{< relref "/themes" >}}) for all twenty included vari
 | Attribute | Type | Default | Description |
 | --- | --- | --- | --- |
 | `data-lume` | `string` | `''` | Primary tooltip content. |
-| `data-lume-content` | `string` | `''` | HTML content override. |
+| `data-lume-content` | `string` | `''` | Text content override with optional Lume formatting tokens. |
 | `data-lume-title` | `string` | `''` | Optional header text. |
 | `data-lume-direction` | `top \| bottom \| left \| right` | `top` | Preferred placement direction. |
 | `data-lume-offset` | `number` | Instance `offset` | Per-trigger distance override. |

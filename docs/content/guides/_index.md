@@ -6,7 +6,7 @@ eyebrow: Guides
 
 ## Guides
 
-Use the guides to move from the default attribute contract to custom positioning, HTML content, and lifecycle management.
+Use the guides to move from the default attribute contract to lightweight formatting, custom positioning, and lifecycle management.
 
 - [HTML attributes]({{< relref "attributes" >}}): Configure individual triggers without JavaScript.
 - [Positioning and collision]({{< relref "positioning" >}}): Select directions and understand smart flipping.

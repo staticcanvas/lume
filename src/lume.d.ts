@@ -1,7 +1,7 @@
 export interface LumeOptions {
   /**
    * Target attribute or CSS selector for auto-initialization.
-   * @default '[data-lume]'
+   * @default '[data-lume], [data-lume-content]'
    */
   selector?: string;
   /**
@@ -40,7 +40,7 @@ export interface LumeOptions {
    */
   hideDelay?: number;
   /**
-   * Render trusted data-lume-content as HTML.
+   * Render trusted data-lume-content as HTML when explicitly enabled.
    * @default false
    */
   allowHTML?: boolean;

@@ -70,15 +70,15 @@ JSR resolves the source export declared in `jsr.jsonc`.
 
 | Property | Type | Default | Description |
 | --- | --- | --- | --- |
-| `selector` | `string` | `'[data-lume]'` | Selector used to discover trigger elements. |
+| `selector` | `string` | `'[data-lume], [data-lume-content]'` | Selector used to discover trigger elements. |
 | `offset` | `number` | `12` | Pixel distance between target and tooltip. |
 | `smart` | `boolean` | `true` | Enable opposite-side collision flipping. |
 | `className` | `string` | `''` | Class appended to the generated tooltip. |
 | `motion` | `fade \| lift \| scale \| slide \| pop \| blur \| bounce \| swing \| flip \| none` | `fade` | Visual motion preset. |
 | `motionIntensity` | `number` | `1` | Motion strength multiplier, clamped from `0` to `3`. |
+| `allowHTML` | `boolean` | `false` | Render trusted `data-lume-content` as HTML when explicitly enabled. |
 | `showDelay` | `number` | `0` | Milliseconds before showing. |
 | `hideDelay` | `number` | `0` | Milliseconds before hiding. |
-| `allowHTML` | `boolean` | `false` | Render trusted `data-lume-content` as HTML when explicitly enabled. |
 | `container` | `HTMLElement \| null` | `null` | Parent for the tooltip node; `document.body` when null. |
 | `boundary` | `HTMLElement \| null` | `null` | Element whose visible bounds constrain tooltip placement. |
 | `padding` | `number` | `10` | Minimum distance from the positioning boundary. |

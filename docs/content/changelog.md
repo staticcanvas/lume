@@ -10,7 +10,7 @@ eyebrow: Project history
 - Adds twenty themes and ten motion presets, including reduced-motion handling and practical positioning examples.
 - Adds boundary, padding, custom-container, vertical-containment, and arrow-alignment controls for constrained layouts.
 - Adds `update()` for runtime content changes and `observeMutations` for dynamic DOM binding.
-- Changes content to plain text by default; trusted HTML requires `allowHTML: true`.
+- Adds lightweight token formatting for tooltip content without HTML parsing.
 - Improves runtime validation, deterministic IDs, lifecycle cleanup, first-render measurement, and scheduled `ResizeObserver` updates.
 - Adds V8/LCOV coverage, Codecov publishing, bundle-size checks, npm and JSR metadata, and tagged GitLab Pages deployment.
 - Improves documentation first-paint theme restoration, responsive layout, typography, API examples, accessibility guidance, and motion examples.

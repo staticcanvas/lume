@@ -109,6 +109,19 @@
   word-break: break-word;
 }
 
+.lume-content .lume-large {
+  font-size: 1.25em;
+  font-weight: 600;
+}
+
+.lume-content code,
+.lume-content kbd {
+  padding: 0.1em 0.3em;
+  border-radius: 3px;
+  background: var(--lume-accent);
+  font: 0.9em ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
 /* Arrow element */
 .lume-arrow {
   position: absolute;
