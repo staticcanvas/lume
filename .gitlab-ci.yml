@@ -163,6 +163,7 @@ deploy:generic:
 deploy:npm:manual:
   extends: .manual_release_on_semver_tag
   stage: deploy
+  tags: []
   needs:
     - job: build
       artifacts: true
@@ -199,6 +200,7 @@ deploy:npm:manual:
 deploy:npm:auto:
   extends: .release_on_semver_tag
   stage: deploy
+  tags: []
   needs:
     - job: build
       artifacts: true
@@ -238,6 +240,7 @@ deploy:npm:auto:
 publish:jsr:auto:
   extends: .release_on_semver_tag
   stage: deploy
+  tags: []
   needs:
     - job: build
       artifacts: true
