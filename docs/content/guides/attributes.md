@@ -29,7 +29,9 @@ eyebrow: Guide · Attributes
 </span>
 ```
 
-By default, both attributes render as text. Set `allowHTML: true` only for trusted, application-owned markup. Do not pass user input or unsanitized server responses to HTML mode.
+The content attributes and `data-lume-title` render as text with optional Lume formatting tokens. Raw HTML is not parsed. Supported tokens are `{b}`, `{i}`, `{c}`, `{s}`, `{l}`, `{u}`, `{mark}`, `{kbd}`, `{ol}`, `{li}`, and `{br}`. Use `{ol}{li}First{/li}{li}Second{/li}{/ol}` for a numbered list.
+
+For application-owned markup, set `allowHTML: true`. This is a trusted-content mode, not an HTML sanitizer; never pass user input or unsanitized server responses to it.
 
 ## Per-instance themes
 
@@ -52,9 +54,14 @@ See the [theme reference]({{< relref "/themes" >}}) for all twenty included vari
 | Attribute | Type | Default | Description |
 | --- | --- | --- | --- |
 | `data-lume` | `string` | `''` | Primary tooltip content. |
-| `data-lume-content` | `string` | `''` | HTML content override. |
-| `data-lume-title` | `string` | `''` | Optional header text. |
+| `data-lume-content` | `string` | `''` | Text content override with optional Lume formatting tokens. |
+| `data-lume-title` | `string` | `''` | Optional header text with Lume formatting tokens. |
+| `data-lume-icon` | `string` | `''` | Optional application-owned SVG URL shown before the title. Invalid URL schemes are ignored. |
+| `data-lume-align` | `left \| center \| right` | `center` | Horizontal alignment for top and bottom placement. |
 | `data-lume-direction` | `top \| bottom \| left \| right` | `top` | Preferred placement direction. |
 | `data-lume-offset` | `number` | Instance `offset` | Per-trigger distance override. |
 | `data-lume-class` | `string` | Instance `className` | Additional tooltip class. |
 | `data-lume-motion` | `fade \| lift \| scale \| slide \| pop \| blur \| bounce \| swing \| flip \| none` | Instance `motion` | Per-trigger motion preset. |
+| `data-lume-action` | `hover \| click` | Instance `action` | Selects hover/focus or click/tap activation. |
+| `data-lume-intensity` | `0`–`3` | Instance `motionIntensity` | Per-trigger motion strength multiplier. |
+| `data-lume-smart` | `true \| false` | Instance `smart` | Enables or disables collision flipping for one trigger. |

@@ -4,6 +4,7 @@
 
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { Lume } from '../src/lume.js';
+import { createLumeMetrics } from '../src/lume-metrics.js';
 
 describe('Lume Tooltip Engine', () => {
   let lumeInstance = null;
@@ -26,12 +27,38 @@ describe('Lume Tooltip Engine', () => {
 
   it('should instantiate with default options', () => {
     lumeInstance = new Lume();
-    expect(lumeInstance.options.selector).toBe('[data-lume]');
-    expect(lumeInstance.options.offset).toBe(12);
+    expect(lumeInstance.options.selector).toBe('[data-lume], [data-lume-content]');
+    expect(lumeInstance.options.offset).toBe(14);
     expect(lumeInstance.options.smart).toBe(true);
     expect(lumeInstance.options.motion).toBe('fade');
+    expect(lumeInstance.options.align).toBe('center');
+    expect(lumeInstance.options.action).toBe('hover');
+    expect(lumeInstance.options.motionIntensity).toBe(1);
     expect(lumeInstance.options.showDelay).toBe(0);
     expect(lumeInstance.options.hideDelay).toBe(0);
+  });
+
+  it('should expose optional performance metrics without changing the instance API', () => {
+    const btn = document.createElement('button');
+    btn.setAttribute('data-lume', 'Measured tooltip');
+    document.body.appendChild(btn);
+    lumeInstance = new Lume();
+
+    let clock = 100;
+    const metrics = createLumeMetrics(lumeInstance, { now: () => clock });
+    lumeInstance.show(btn);
+    clock = 108;
+    lumeInstance.reposition();
+
+    const snapshot = metrics.snapshot();
+    expect(snapshot.showRequests).toBe(1);
+    expect(snapshot.shown).toBe(1);
+    expect(snapshot.repositions).toBe(2);
+    expect(snapshot.triggerCount).toBe(1);
+    expect(snapshot.averageShowMs).toBe(0);
+    expect(snapshot.active).toBe(true);
+
+    metrics.dispose();
   });
 
   it('should instantiate with custom options', () => {
@@ -65,6 +92,61 @@ describe('Lume Tooltip Engine', () => {
     const content = tooltip.querySelector('.lume-content');
     expect(header.textContent).toBe('Help Title');
     expect(content.innerHTML).toBe('Help text');
+  });
+
+  it('should parse formatting tokens in the optional title', () => {
+    const btn = document.createElement('button');
+    btn.setAttribute('data-lume', 'Description');
+    btn.setAttribute('data-lume-title', '{b}Formatted{/b} {c}title{/c}');
+    document.body.appendChild(btn);
+
+    lumeInstance = new Lume();
+    lumeInstance.show(btn);
+
+    const header = document.querySelector('.lume-header');
+    expect(header.querySelector('strong')?.textContent).toBe('Formatted');
+    expect(header.querySelector('code')?.textContent).toBe('title');
+  });
+
+  it('should position each tooltip before activating its motion', () => {
+    const btn = document.createElement('button');
+    btn.setAttribute('data-lume', 'Help text');
+    document.body.appendChild(btn);
+
+    lumeInstance = new Lume();
+    const tooltip = lumeInstance._create();
+    expect(tooltip.style.display).toBe('none');
+    vi.spyOn(tooltip, 'getBoundingClientRect').mockImplementation(() => {
+      expect(tooltip.classList.contains('lume-active')).toBe(false);
+      expect(tooltip.classList.contains('lume-positioning')).toBe(true);
+      return { top: 0, bottom: 20, left: 0, right: 80, width: 80, height: 20 };
+    });
+
+    lumeInstance.show(btn);
+
+    expect(tooltip.style.display).toBe('flex');
+    expect(tooltip.classList.contains('lume-active')).toBe(true);
+
+    lumeInstance.hide();
+    lumeInstance.show(btn);
+    expect(tooltip.style.display).toBe('flex');
+    expect(tooltip.classList.contains('lume-active')).toBe(true);
+  });
+
+  it('should disable entry motion for every measured render', () => {
+    const first = document.createElement('button');
+    const second = document.createElement('button');
+    first.setAttribute('data-lume', 'First tooltip');
+    second.setAttribute('data-lume', 'Second tooltip');
+    document.body.append(first, second);
+
+    lumeInstance = new Lume();
+    lumeInstance.show(first);
+    expect(lumeInstance.tooltip.classList.contains('lume-no-entry')).toBe(true);
+
+    lumeInstance.hide();
+    lumeInstance.show(second);
+    expect(lumeInstance.tooltip.classList.contains('lume-no-entry')).toBe(true);
   });
 
   it('should hide header when no title attribute is provided', () => {
@@ -174,6 +256,29 @@ describe('Lume Tooltip Engine', () => {
     expect(tooltip.classList.contains('lume-dir-right')).toBe(true);
   });
 
+  it('should align top and bottom tooltips to the trigger edge', () => {
+    const btn = document.createElement('button');
+    btn.setAttribute('data-lume', 'Aligned tooltip');
+    btn.setAttribute('data-lume-direction', 'top');
+    document.body.appendChild(btn);
+    vi.spyOn(btn, 'getBoundingClientRect').mockReturnValue({
+      top: 200, bottom: 240, left: 100, right: 200, width: 100, height: 40,
+    });
+
+    lumeInstance = new Lume({ smart: false, padding: 0 });
+    lumeInstance._create();
+    vi.spyOn(lumeInstance.tooltip, 'getBoundingClientRect').mockReturnValue({
+      top: 0, bottom: 30, left: 0, right: 40, width: 40, height: 30,
+    });
+
+    for (const [align, expected, arrowExpected] of [['left', '100px', '28px'], ['center', '130px', '20px'], ['right', '160px', '12px']]) {
+      btn.setAttribute('data-lume-align', align);
+      lumeInstance.show(btn);
+      expect(lumeInstance.tooltip.style.getPropertyValue('--lume-x')).toBe(expected);
+      expect(lumeInstance.tooltip.style.getPropertyValue('--lume-arrow-x')).toBe(arrowExpected);
+    }
+  });
+
   it('should apply a per-element motion preset and aria relationship', () => {
     const btn = document.createElement('button');
     btn.setAttribute('data-lume', 'Motion tooltip');
@@ -189,6 +294,81 @@ describe('Lume Tooltip Engine', () => {
 
     lumeInstance.hide();
     expect(btn.hasAttribute('aria-describedby')).toBe(false);
+  });
+
+  it('should render a safe optional SVG icon before the title', () => {
+    const btn = document.createElement('button');
+    btn.setAttribute('data-lume', 'Icon tooltip');
+    btn.setAttribute('data-lume-title', 'Information');
+    btn.setAttribute('data-lume-icon', '/icons/info.svg');
+    document.body.appendChild(btn);
+
+    lumeInstance = new Lume();
+    lumeInstance.show(btn);
+
+    const header = document.querySelector('.lume-header');
+    const icon = header.querySelector('.lume-title-icon');
+    expect(icon).not.toBeNull();
+    expect(icon.getAttribute('src')).toContain('/icons/info.svg');
+    expect(icon.getAttribute('aria-hidden')).toBe('true');
+    expect(header.textContent).toBe('Information');
+  });
+
+  it('should ignore unsafe optional SVG icon URLs', () => {
+    const btn = document.createElement('button');
+    btn.setAttribute('data-lume', 'Safe text');
+    btn.setAttribute('data-lume-title', 'Title');
+    btn.setAttribute('data-lume-icon', 'javascript:alert(1)');
+    document.body.appendChild(btn);
+
+    lumeInstance = new Lume();
+    lumeInstance.show(btn);
+
+    expect(document.querySelector('.lume-title-icon')).toBeNull();
+    expect(document.querySelector('.lume-header').textContent).toBe('Title');
+  });
+
+  it('should apply configurable motion intensity', () => {
+    const btn = document.createElement('button');
+    btn.setAttribute('data-lume', 'Intense motion');
+    btn.setAttribute('data-lume-intensity', '2.5');
+    document.body.appendChild(btn);
+
+    lumeInstance = new Lume();
+    lumeInstance.show(btn);
+
+    expect(lumeInstance.tooltip.style.getPropertyValue('--lume-motion-intensity')).toBe('2.5');
+  });
+
+  it('should support click actions for mouse, touch, and keyboard activation', () => {
+    const btn = document.createElement('button');
+    btn.setAttribute('data-lume', 'Click action tooltip');
+    btn.setAttribute('data-lume-action', 'click');
+    document.body.appendChild(btn);
+
+    lumeInstance = new Lume();
+    btn.click();
+    expect(lumeInstance.activeEl).toBe(btn);
+    expect(lumeInstance.tooltip.classList.contains('lume-active')).toBe(true);
+
+    document.body.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    expect(lumeInstance.activeEl).toBeNull();
+
+    btn.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+    expect(lumeInstance.activeEl).toBe(btn);
+  });
+
+  it('should switch action modes without rebinding the trigger', () => {
+    const btn = document.createElement('button');
+    btn.setAttribute('data-lume', 'Switchable action tooltip');
+    document.body.appendChild(btn);
+
+    lumeInstance = new Lume();
+    btn.setAttribute('data-lume-action', 'click');
+    btn.dispatchEvent(new MouseEvent('mouseenter', { bubbles: true }));
+    expect(lumeInstance.activeEl).toBeNull();
+    btn.click();
+    expect(lumeInstance.activeEl).toBe(btn);
   });
 
   it('should apply extended motion presets', () => {
@@ -215,15 +395,39 @@ describe('Lume Tooltip Engine', () => {
     expect(document.querySelector('.lume-tooltip').classList.contains('lume-motion-none')).toBe(true);
   });
 
-  it('should support escaped content when allowHTML is false', () => {
+  it('should keep raw HTML as text while parsing supported formatting tokens', () => {
     const btn = document.createElement('button');
-    btn.setAttribute('data-lume-content', '<strong>Not HTML</strong>');
+    btn.setAttribute('data-lume-content', '{b}Bold{/b} {i}Italic{/i} {c}code{/c} {s}small{/s} {l}large{/l} {u}underline{/u} {mark}mark{/mark} {kbd}Ctrl+K{/kbd} {br}{ol}{li}First{/li}{li}Second{/li}{/ol}<strong>Not HTML</strong>');
     document.body.appendChild(btn);
 
-    lumeInstance = new Lume({ allowHTML: false });
+    lumeInstance = new Lume();
     lumeInstance.show(btn);
 
-    expect(document.querySelector('.lume-content').textContent).toBe('<strong>Not HTML</strong>');
+    const content = document.querySelector('.lume-content');
+    expect(content.querySelector('strong').textContent).toBe('Bold');
+    expect(content.querySelector('em').textContent).toBe('Italic');
+    expect(content.querySelector('code').textContent).toBe('code');
+    expect(content.querySelector('small').textContent).toBe('small');
+    expect(content.querySelector('.lume-large').textContent).toBe('large');
+    expect(content.querySelector('u').textContent).toBe('underline');
+    expect(content.querySelector('mark').textContent).toBe('mark');
+    expect(content.querySelector('kbd').textContent).toBe('Ctrl+K');
+    expect(content.querySelector('br')).not.toBeNull();
+    expect(content.querySelectorAll('ol > li')).toHaveLength(2);
+    expect(content.textContent).toContain('<strong>Not HTML</strong>');
+  });
+
+  it('should render trusted HTML only when allowHTML is enabled', () => {
+    const btn = document.createElement('button');
+    btn.setAttribute('data-lume-content', '<strong>Trusted card</strong><small>Online</small>');
+    document.body.appendChild(btn);
+
+    lumeInstance = new Lume({ allowHTML: true });
+    lumeInstance.show(btn);
+
+    const content = document.querySelector('.lume-content');
+    expect(content.querySelector('strong').textContent).toBe('Trusted card');
+    expect(content.querySelector('small').textContent).toBe('Online');
   });
 
   it('should hide the active tooltip when Escape is pressed', () => {
@@ -262,6 +466,23 @@ describe('Lume Tooltip Engine', () => {
     expect(tooltip.classList.contains('lume-dir-bottom')).toBe(true);
   });
 
+  it('should allow a trigger to disable smart collision flipping', () => {
+    const btn = document.createElement('button');
+    btn.setAttribute('data-lume', 'Fixed top');
+    btn.setAttribute('data-lume-direction', 'top');
+    btn.setAttribute('data-lume-smart', 'false');
+    document.body.appendChild(btn);
+
+    vi.spyOn(btn, 'getBoundingClientRect').mockReturnValue({
+      top: 10, bottom: 50, left: 100, right: 200, width: 100, height: 40,
+    });
+
+    lumeInstance = new Lume({ smart: true, offset: 12 });
+    lumeInstance.show(btn);
+
+    expect(document.querySelector('.lume-tooltip').classList.contains('lume-dir-top')).toBe(true);
+  });
+
   it('should automatically bind newly added DOM elements via MutationObserver', async () => {
     lumeInstance = new Lume();
 
@@ -291,9 +512,9 @@ describe('Lume Tooltip Engine', () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
     lumeInstance = new Lume({ offset: -1, padding: Number.NaN, selector: '[invalid' });
 
-    expect(lumeInstance.options.offset).toBe(12);
+    expect(lumeInstance.options.offset).toBe(14);
     expect(lumeInstance.options.padding).toBe(10);
-    expect(lumeInstance.options.selector).toBe('[data-lume]');
+    expect(lumeInstance.options.selector).toBe('[data-lume], [data-lume-content]');
     expect(warn).toHaveBeenCalled();
     warn.mockRestore();
   });
@@ -430,7 +651,7 @@ describe('Lume Tooltip Engine', () => {
     btn.setAttribute('data-lume-direction', 'right');
     lumeInstance.show(btn);
 
-    expect(lumeInstance.tooltip.style.getPropertyValue('--lume-x')).toBe('162px');
+    expect(lumeInstance.tooltip.style.getPropertyValue('--lume-x')).toBe('164px');
     expect(lumeInstance.tooltip.style.getPropertyValue('--lume-y')).toBe('60px');
   });
 

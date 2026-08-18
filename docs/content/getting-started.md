@@ -6,11 +6,9 @@ eyebrow: First steps
 
 ## Install
 
-Install the package from npm, then import the runtime and stylesheet in your application entrypoint.
+Install version `{{< package-version >}}` from the package registry or choose a browser/CDN endpoint below.
 
-```bash {title="Terminal"}
-npm install @staticcanvas/lume
-```
+{{< code-tabs >}}
 
 ```js {title="src/main.js"}
 import { Lume } from '@staticcanvas/lume';
@@ -19,7 +17,7 @@ import '@staticcanvas/lume/css';
 const lume = new Lume();
 ```
 
-Lume scans `[data-lume]` elements by default. The instance also observes the document for matching nodes added after initialization.
+Lume scans `[data-lume]` and `[data-lume-content]` elements by default. The instance also observes the document for matching nodes added after initialization.
 
 ## Add a tooltip
 
@@ -58,8 +56,8 @@ lume.destroy();
 
 | Option | Type | Default | Description |
 | --- | --- | --- | --- |
-| `selector` | `string` | `[data-lume]` | CSS selector used for automatic binding. |
-| `offset` | `number` | `12` | Distance in pixels from the target. |
+| `selector` | `string` | `[data-lume], [data-lume-content]` | CSS selector used for automatic binding. |
+| `offset` | `number` | `14` | Distance in pixels from the target. |
 | `smart` | `boolean` | `true` | Flip the preferred direction when space is insufficient. |
 | `className` | `string` | `''` | Class appended to each generated tooltip. |
 | `container` | `HTMLElement \| null` | `document.body` | Element receiving the tooltip node. |

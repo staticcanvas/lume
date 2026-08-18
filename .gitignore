@@ -3,6 +3,8 @@
 .npmrc
 public/libs/
 docs/public/
+docs/data/package.json
+docs/data/releases.json
 
 # Build locks & cache
 .hugo_build.lock
@@ -31,6 +33,12 @@ automation-devops
 
 # Local task-list backup
 pending-tasks copy.md
+
+# Local devt task tracker state
+devtracker-source.md
+devtracker-pending.md
+devtracker-archive.md
+tools/devt/
 
 # context source
 context-source/

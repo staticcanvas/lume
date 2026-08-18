@@ -1,0 +1,20 @@
+{{- $version := site.Data.package.version -}}
+{{- $tabs := slice
+  (dict "id" "npm" "label" "npm" "lang" "bash" "code" (printf "npm install @staticcanvas/lume@%s" $version))
+  (dict "id" "pnpm" "label" "pnpm" "lang" "bash" "code" (printf "pnpm add @staticcanvas/lume@%s" $version))
+  (dict "id" "bun" "label" "Bun" "lang" "bash" "code" (printf "bun add @staticcanvas/lume@%s" $version))
+  (dict "id" "jsdelivr" "label" "jsDelivr" "lang" "html" "code" (printf "<link rel=\"stylesheet\" href=\"https://cdn.jsdelivr.net/npm/@staticcanvas/lume@%s/src/lume.css\">\n<script src=\"https://cdn.jsdelivr.net/npm/@staticcanvas/lume@%s/dist/lume.js\"></script>" $version $version))
+  (dict "id" "jsr" "label" "JSR" "lang" "js" "code" (printf "import { Lume } from 'jsr:@staticcanvas/lume@%s';\nimport 'jsr:@staticcanvas/lume@%s/css';" $version $version))
+-}}
+<div class="code-tabs" data-code-tabs>
+  <div class="code-tab-list" role="tablist" aria-label="Installation methods">
+    {{- range $index, $tab := $tabs -}}
+    <button type="button" role="tab" id="code-tab-{{ $tab.id }}" aria-controls="code-panel-{{ $tab.id }}" aria-selected="{{ eq $index 0 }}" data-code-tab="{{ $tab.id }}">{{ $tab.label }}</button>
+    {{- end -}}
+  </div>
+  {{- range $index, $tab := $tabs -}}
+  <div class="code-tab-panel" role="tabpanel" id="code-panel-{{ $tab.id }}" aria-labelledby="code-tab-{{ $tab.id }}" data-code-panel="{{ $tab.id }}"{{ if ne $index 0 }} hidden{{ end }}>
+    {{ highlight $tab.code $tab.lang "" }}
+  </div>
+  {{- end -}}
+</div>

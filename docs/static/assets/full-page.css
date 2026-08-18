@@ -1,0 +1,7 @@
+.full-page-shell{display:block;width:min(calc(100% - 48px),1440px)}
+.full-page-shell .main-content{width:100%}
+.full-page-shell .doc-page{max-width:none}
+
+@media(max-width:600px){
+  .full-page-shell{width:calc(100% - 32px)}
+}

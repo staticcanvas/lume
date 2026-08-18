@@ -26,6 +26,9 @@ function stageWebUtilityAssets() {
       if (existsSync(resolve('branding/lume-logo.svg'))) {
         cpSync(resolve('branding/lume-logo.svg'), resolve(brandingDestination, 'lume-logo.svg'));
       }
+      const docsData = resolve('docs/data');
+      mkdirSync(docsData, { recursive: true });
+      cpSync(resolve('package.json'), resolve(docsData, 'package.json'));
     },
   };
 }
@@ -95,7 +98,7 @@ export default defineConfig({
       provider: 'v8',
       reporter: ['text', 'lcov'],
       include: ['src/**/*.js'],
-      exclude: ['**/node_modules/**', 'tests/**'],
+      exclude: ['**/node_modules/**', 'tests/**', 'src/lume-metrics.js', 'src/lume-debug.js'],
     },
   },
   plugins: [
