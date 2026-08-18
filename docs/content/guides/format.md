@@ -19,6 +19,21 @@ Use the same token syntax in `data-lume`, `data-lume-content`, and `data-lume-ti
 </button>
 ```
 
+### Token preview
+
+Focus or hover the trigger to see every supported token in one tooltip. The explanation text is formatted by Lume, so the example is also a live reference for the syntax.
+
+```html {title="format-preview.html"}
+<button
+  data-lume-title="{b}Formatting token preview{/b}"
+  data-lume="{b}Bold{/b} uses {b}...{/b} and creates strong text.{br}{i}Italic{/i} uses {i}...{/i} and creates emphasis.{br}{c}Code{/c} uses {c}...{/c}; {s}small{/s} uses {s}...{/s}; {l}large{/l} uses {l}...{/l}.{br}{u}Underline{/u} uses {u}...{/u}; {mark}highlight{/mark} uses {mark}...{/mark}; {kbd}Ctrl+K{/kbd} uses {kbd}...{/kbd}.{br}{ol}{li}{b}First item{/b} uses {ol} and {li}.{/li}{li}{i}Second item{/i} remains inside the numbered list.{/li}{/ol}{br}{br}The {br} token creates a line break."
+>
+  Formatting tokens
+</button>
+```
+
+<div class="demo-actions"><button class="demo-button" data-lume-title="{b}Formatting token preview{/b}" data-lume="{b}Bold{/b} uses {b}...{/b} and creates strong text.{br}{i}Italic{/i} uses {i}...{/i} and creates emphasis.{br}{c}Code{/c} uses {c}...{/c}; {s}small{/s} uses {s}...{/s}; {l}large{/l} uses {l}...{/l}.{br}{u}Underline{/u} uses {u}...{/u}; {mark}highlight{/mark} uses {mark}...{/mark}; {kbd}Ctrl+K{/kbd} uses {kbd}...{/kbd}.{br}{ol}{li}{b}First item{/b} uses {ol} and {li}.{/li}{li}{i}Second item{/i} remains inside the numbered list.{/li}{/ol}{br}{br}The {br} token creates a line break.">Formatting tokens</button></div>
+
 Supported tokens are:
 
 | Token | Element | Use |
