@@ -18,6 +18,27 @@
 
 ## **GIT WORKFLOW:**
 
+## **COMMITS Structure**
+
+```
+type(scope): description
+
+Notes:
+
+Feature Additions:
+
+Bug Fixes:
+
+BREAKING CHANGES:
+
+TESTING:
+
+Known Issues:
+```
+
+> BREAKING CHANGE: <- triggers a major note! breaking change is the only body item that triggers a major bump type does minor and patch
+> Always use conventional commits with detailed descriptions and body of the change
+
 **BRANCHES:** Create a new branch (e.g., `feat/`, `fix/`, etc.) from `develop` or spin up an agent worktree branch under `agent/`. Use descriptive names like `feat/component/icon-improve-hash`.
 
 **MERGE REQUESTS:** Create a Draft Merge Request (MR) in GitLab targeting `develop`. Include details on the planned change, implementation strategy, and expected outcomes.
@@ -40,15 +61,30 @@
 >     > **_NOTE!_** - Note content
 
 ### **Documentation/Integrations**
+
 ### **Documentation/Accessibility**
+
 ### **Documentation/Reference**
+
 ### **Features/Motion**
+
+- [ ] 🟠🌟3️⃣ **Features/Motion** - Add configurable motion intensity so users can increase or decrease animation intensity.
+  > **Feature Addition:** Include a playground tooltip-text control so motion-intensity changes can be previewed with custom content.
 ### **Documentation/Research**
+
 ### **Issues/Positioning**
+
 ### **Performance/Runtime**
+
 ### **Issues/Lifecycle**
+
 ### **Security/Content**
+
 ### **Features/Content**
+
 ### **Accessibility/Interaction**
+
 ### **DX/Configuration**
+
 ### **Motion/Quality**
+

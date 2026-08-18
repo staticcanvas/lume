@@ -15,11 +15,12 @@ Use the controls to change the generated tooltip without editing markup. The pre
     <label>Direction<select data-lab-direction><option>top</option><option>bottom</option><option>left</option><option>right</option></select></label>
     <label>Motion<select data-lab-motion><option>fade</option><option>lift</option><option>scale</option><option>slide</option><option>pop</option><option>blur</option><option>bounce</option><option>swing</option><option>flip</option><option>none</option></select></label>
     <label>Offset<input data-lab-offset type="number" min="0" max="64" value="12"></label>
+    <label>Tooltip text<input data-lab-text type="text" value="The selected configuration is applied to this tooltip."></label>
     <div class="control-note">Smart collision detection remains enabled. Move the preview near a viewport edge to inspect the fallback direction.</div>
   </aside>
   <section class="playground-preview" aria-label="Live tooltip preview">
     <div class="preview-header"><span>Preview</span><span class="preview-status"><i></i> Lume instance</span></div>
-    <div class="lab-stage"><button class="theme-trigger" data-lab-trigger data-lume="The selected theme, direction, motion, and offset are applied to this trigger." data-lume-title="Live combination" data-lume-class="lume-slate" data-lume-direction="top" data-lume-motion="fade" data-lume-offset="12">Hover or focus</button></div>
+    <div class="lab-stage"><button class="theme-trigger" data-lab-trigger data-lume="The selected configuration is applied to this tooltip." data-lume-title="Live combination" data-lume-class="lume-slate" data-lume-direction="top" data-lume-motion="fade" data-lume-offset="12">Hover or focus</button></div>
     <code class="lab-output" data-lab-output>.lume-slate · top · fade · 12px</code>
     <pre class="preview-markup"><code data-lab-markup>&lt;button data-lume data-lume-class="lume-slate" data-lume-direction="top" data-lume-motion="fade"&gt;
   Hover or focus

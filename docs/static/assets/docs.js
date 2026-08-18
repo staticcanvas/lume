@@ -90,6 +90,7 @@ if (themeLab) {
     direction: themeLab.querySelector('[data-lab-direction]'),
     motion: themeLab.querySelector('[data-lab-motion]'),
     offset: themeLab.querySelector('[data-lab-offset]'),
+    text: themeLab.querySelector('[data-lab-text]'),
     trigger: themeLab.querySelector('[data-lab-trigger]'),
     output: themeLab.querySelector('[data-lab-output]'),
   };
@@ -104,14 +105,15 @@ if (themeLab) {
     controls.trigger.dataset.lumeDirection = controls.direction.value;
     controls.trigger.dataset.lumeMotion = controls.motion.value;
     controls.trigger.dataset.lumeOffset = controls.offset.value;
+    controls.trigger.dataset.lume = controls.text.value;
     controls.output.textContent = `.${controls.theme.value} · ${controls.direction.value} · ${controls.motion.value} · ${controls.offset.value}px`;
     const markup = themeLab.querySelector('[data-lab-markup]');
     if (markup) {
-      markup.textContent = `<button data-lume data-lume-class="${controls.theme.value}" data-lume-direction="${controls.direction.value}" data-lume-motion="${controls.motion.value}" data-lume-offset="${controls.offset.value}">\n  Hover or focus\n</button>`;
+      markup.textContent = `<button data-lume="${controls.text.value}" data-lume-class="${controls.theme.value}" data-lume-direction="${controls.direction.value}" data-lume-motion="${controls.motion.value}" data-lume-offset="${controls.offset.value}">\n  Hover or focus\n</button>`;
     }
     refreshPreview();
   };
-  Object.values(controls).slice(0, 4).forEach((control) => {
+  Object.values(controls).slice(0, 5).forEach((control) => {
     control.addEventListener(control.tagName === 'SELECT' ? 'change' : 'input', updateLab);
   });
   updateLab();
