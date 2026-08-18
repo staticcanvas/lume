@@ -24,6 +24,8 @@
 .lume-tooltip.lume-motion-bounce,
 .lume-tooltip.lume-motion-swing,
 .lume-tooltip.lume-motion-flip { transform-origin: var(--lume-origin, center center); }
+.lume-tooltip.lume-motion-swing { --lume-motion-duration: 260ms; --lume-motion-angle: calc(4deg * var(--lume-motion-intensity, 1)); }
+.lume-tooltip.lume-motion-flip { --lume-motion-duration: 300ms; --lume-motion-angle: calc(70deg * var(--lume-motion-intensity, 1)); }
 .lume-tooltip.lume-motion-none {
   --lume-motion-duration: 0ms;
   transition: opacity 0ms, visibility 0ms;
@@ -63,12 +65,12 @@
 }
 
 @keyframes lume-tooltip-swing-in {
-  from { opacity: 0; transform: translate3d(var(--lume-x, 0px), var(--lume-y, 0px), 0) rotate(-4deg); }
+  from { opacity: 0; transform: translate3d(var(--lume-x, 0px), var(--lume-y, 0px), 0) rotate(calc(-1 * var(--lume-motion-angle, 4deg))); }
   to { opacity: 1; transform: translate3d(var(--lume-x, 0px), var(--lume-y, 0px), 0) rotate(0); }
 }
 
 @keyframes lume-tooltip-flip-in {
-  from { opacity: 0; transform: translate3d(var(--lume-x, 0px), var(--lume-y, 0px), 0) perspective(420px) rotateX(-70deg); }
+  from { opacity: 0; transform: translate3d(var(--lume-x, 0px), var(--lume-y, 0px), 0) perspective(420px) rotateX(calc(-1 * var(--lume-motion-angle, 70deg))); }
   to { opacity: 1; transform: translate3d(var(--lume-x, 0px), var(--lume-y, 0px), 0) perspective(420px) rotateX(0); }
 }
 
@@ -79,9 +81,9 @@
 .lume-tooltip.lume-active.lume-motion-pop { animation: lume-tooltip-pop-in var(--lume-motion-duration, 180ms) both; }
 .lume-tooltip.lume-active.lume-motion-blur { animation: lume-tooltip-blur-in var(--lume-motion-duration, 180ms) both; }
 .lume-tooltip.lume-active.lume-motion-bounce { animation: lume-tooltip-bounce-in 420ms cubic-bezier(0.22, 1.2, 0.36, 1) both; }
-.lume-tooltip.lume-active.lume-motion-swing { animation: lume-tooltip-swing-in 260ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.lume-tooltip.lume-active.lume-motion-swing { animation: lume-tooltip-swing-in var(--lume-motion-duration) cubic-bezier(0.2, 0.8, 0.2, 1) both; }
 .lume-tooltip.lume-active.lume-motion-flip {
-  animation: lume-tooltip-flip-in 300ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  animation: lume-tooltip-flip-in var(--lume-motion-duration) cubic-bezier(0.2, 0.8, 0.2, 1) both;
   backface-visibility: hidden;
 }
 .lume-tooltip.lume-active.lume-motion-none { animation: none; }

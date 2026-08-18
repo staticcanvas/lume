@@ -27,9 +27,10 @@ describe('Lume Tooltip Engine', () => {
   it('should instantiate with default options', () => {
     lumeInstance = new Lume();
     expect(lumeInstance.options.selector).toBe('[data-lume], [data-lume-content]');
-    expect(lumeInstance.options.offset).toBe(12);
+    expect(lumeInstance.options.offset).toBe(14);
     expect(lumeInstance.options.smart).toBe(true);
     expect(lumeInstance.options.motion).toBe('fade');
+    expect(lumeInstance.options.action).toBe('hover');
     expect(lumeInstance.options.motionIntensity).toBe(1);
     expect(lumeInstance.options.showDelay).toBe(0);
     expect(lumeInstance.options.hideDelay).toBe(0);
@@ -78,6 +79,7 @@ describe('Lume Tooltip Engine', () => {
     expect(tooltip.style.display).toBe('none');
     vi.spyOn(tooltip, 'getBoundingClientRect').mockImplementation(() => {
       expect(tooltip.classList.contains('lume-active')).toBe(false);
+      expect(tooltip.classList.contains('lume-positioning')).toBe(true);
       return { top: 0, bottom: 20, left: 0, right: 80, width: 80, height: 20 };
     });
 
@@ -216,6 +218,38 @@ describe('Lume Tooltip Engine', () => {
     expect(btn.hasAttribute('aria-describedby')).toBe(false);
   });
 
+  it('should render a safe optional SVG icon before the title', () => {
+    const btn = document.createElement('button');
+    btn.setAttribute('data-lume', 'Icon tooltip');
+    btn.setAttribute('data-lume-title', 'Information');
+    btn.setAttribute('data-lume-icon', '/icons/info.svg');
+    document.body.appendChild(btn);
+
+    lumeInstance = new Lume();
+    lumeInstance.show(btn);
+
+    const header = document.querySelector('.lume-header');
+    const icon = header.querySelector('.lume-title-icon');
+    expect(icon).not.toBeNull();
+    expect(icon.getAttribute('src')).toContain('/icons/info.svg');
+    expect(icon.getAttribute('aria-hidden')).toBe('true');
+    expect(header.textContent).toBe('Information');
+  });
+
+  it('should ignore unsafe optional SVG icon URLs', () => {
+    const btn = document.createElement('button');
+    btn.setAttribute('data-lume', 'Safe text');
+    btn.setAttribute('data-lume-title', 'Title');
+    btn.setAttribute('data-lume-icon', 'javascript:alert(1)');
+    document.body.appendChild(btn);
+
+    lumeInstance = new Lume();
+    lumeInstance.show(btn);
+
+    expect(document.querySelector('.lume-title-icon')).toBeNull();
+    expect(document.querySelector('.lume-header').textContent).toBe('Title');
+  });
+
   it('should apply configurable motion intensity', () => {
     const btn = document.createElement('button');
     btn.setAttribute('data-lume', 'Intense motion');
@@ -226,6 +260,37 @@ describe('Lume Tooltip Engine', () => {
     lumeInstance.show(btn);
 
     expect(lumeInstance.tooltip.style.getPropertyValue('--lume-motion-intensity')).toBe('2.5');
+  });
+
+  it('should support click actions for mouse, touch, and keyboard activation', () => {
+    const btn = document.createElement('button');
+    btn.setAttribute('data-lume', 'Click action tooltip');
+    btn.setAttribute('data-lume-action', 'click');
+    document.body.appendChild(btn);
+
+    lumeInstance = new Lume();
+    btn.click();
+    expect(lumeInstance.activeEl).toBe(btn);
+    expect(lumeInstance.tooltip.classList.contains('lume-active')).toBe(true);
+
+    document.body.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    expect(lumeInstance.activeEl).toBeNull();
+
+    btn.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+    expect(lumeInstance.activeEl).toBe(btn);
+  });
+
+  it('should switch action modes without rebinding the trigger', () => {
+    const btn = document.createElement('button');
+    btn.setAttribute('data-lume', 'Switchable action tooltip');
+    document.body.appendChild(btn);
+
+    lumeInstance = new Lume();
+    btn.setAttribute('data-lume-action', 'click');
+    btn.dispatchEvent(new MouseEvent('mouseenter', { bubbles: true }));
+    expect(lumeInstance.activeEl).toBeNull();
+    btn.click();
+    expect(lumeInstance.activeEl).toBe(btn);
   });
 
   it('should apply extended motion presets', () => {
@@ -254,7 +319,7 @@ describe('Lume Tooltip Engine', () => {
 
   it('should keep raw HTML as text while parsing supported formatting tokens', () => {
     const btn = document.createElement('button');
-    btn.setAttribute('data-lume-content', '{b}Bold{/b} {i}Italic{/i} {c}code{/c} {s}small{/s} {l}large{/l} {u}underline{/u} {mark}mark{/mark} {kbd}Ctrl+K{/kbd} {br}<strong>Not HTML</strong>');
+    btn.setAttribute('data-lume-content', '{b}Bold{/b} {i}Italic{/i} {c}code{/c} {s}small{/s} {l}large{/l} {u}underline{/u} {mark}mark{/mark} {kbd}Ctrl+K{/kbd} {br}{ol}{li}First{/li}{li}Second{/li}{/ol}<strong>Not HTML</strong>');
     document.body.appendChild(btn);
 
     lumeInstance = new Lume();
@@ -270,6 +335,7 @@ describe('Lume Tooltip Engine', () => {
     expect(content.querySelector('mark').textContent).toBe('mark');
     expect(content.querySelector('kbd').textContent).toBe('Ctrl+K');
     expect(content.querySelector('br')).not.toBeNull();
+    expect(content.querySelectorAll('ol > li')).toHaveLength(2);
     expect(content.textContent).toContain('<strong>Not HTML</strong>');
   });
 
@@ -351,7 +417,7 @@ describe('Lume Tooltip Engine', () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
     lumeInstance = new Lume({ offset: -1, padding: Number.NaN, selector: '[invalid' });
 
-    expect(lumeInstance.options.offset).toBe(12);
+    expect(lumeInstance.options.offset).toBe(14);
     expect(lumeInstance.options.padding).toBe(10);
     expect(lumeInstance.options.selector).toBe('[data-lume], [data-lume-content]');
     expect(warn).toHaveBeenCalled();
@@ -490,7 +556,7 @@ describe('Lume Tooltip Engine', () => {
     btn.setAttribute('data-lume-direction', 'right');
     lumeInstance.show(btn);
 
-    expect(lumeInstance.tooltip.style.getPropertyValue('--lume-x')).toBe('162px');
+    expect(lumeInstance.tooltip.style.getPropertyValue('--lume-x')).toBe('164px');
     expect(lumeInstance.tooltip.style.getPropertyValue('--lume-y')).toBe('60px');
   });
 

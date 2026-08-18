@@ -61,6 +61,11 @@
   --lume-motion-scale: 1;
 }
 
+/* Prime the first measured position without animating from the origin. */
+.lume-tooltip.lume-positioning {
+  transition: none !important;
+}
+
 .lume-tooltip.lume-motion-fade {
   --lume-motion-duration: 180ms;
 }
@@ -89,6 +94,16 @@
   transform-origin: var(--lume-origin, center center);
 }
 
+.lume-tooltip.lume-motion-swing {
+  --lume-motion-duration: 260ms;
+  --lume-motion-angle: calc(4deg * var(--lume-motion-intensity, 1));
+}
+
+.lume-tooltip.lume-motion-flip {
+  --lume-motion-duration: 300ms;
+  --lume-motion-angle: calc(70deg * var(--lume-motion-intensity, 1));
+}
+
 .lume-tooltip.lume-motion-none {
   --lume-motion-duration: 0ms;
   transition: opacity 0ms, visibility 0ms;
@@ -96,12 +111,21 @@
 
 /* Header section */
 .lume-header {
+  align-items: center;
+  display: flex;
+  gap: 6px;
   font-weight: 600;
   font-size: 14px;
   border-bottom: 1px solid var(--lume-accent);
   padding-bottom: 4px;
   margin-bottom: 2px;
   word-break: break-word;
+}
+
+.lume-title-icon {
+  flex: 0 0 auto;
+  height: 1em;
+  width: 1em;
 }
 
 /* Content body */
@@ -112,6 +136,15 @@
 .lume-content .lume-large {
   font-size: 1.25em;
   font-weight: 600;
+}
+
+.lume-content ol {
+  margin: 4px 0 0;
+  padding-left: 20px;
+}
+
+.lume-content li + li {
+  margin-top: 2px;
 }
 
 .lume-content code,
@@ -209,12 +242,12 @@
 }
 
 @keyframes lume-tooltip-swing-in {
-  from { opacity: 0; transform: translate3d(var(--lume-x, 0px), var(--lume-y, 0px), 0) rotate(calc(-4deg * var(--lume-motion-intensity, 1))); }
+  from { opacity: 0; transform: translate3d(var(--lume-x, 0px), var(--lume-y, 0px), 0) rotate(calc(-1 * var(--lume-motion-angle, 4deg))); }
   to { opacity: 1; transform: translate3d(var(--lume-x, 0px), var(--lume-y, 0px), 0) rotate(0); }
 }
 
 @keyframes lume-tooltip-flip-in {
-  from { opacity: 0; transform: translate3d(var(--lume-x, 0px), var(--lume-y, 0px), 0) perspective(420px) rotateX(calc(-70deg * var(--lume-motion-intensity, 1))); }
+  from { opacity: 0; transform: translate3d(var(--lume-x, 0px), var(--lume-y, 0px), 0) perspective(420px) rotateX(calc(-1 * var(--lume-motion-angle, 70deg))); }
   to { opacity: 1; transform: translate3d(var(--lume-x, 0px), var(--lume-y, 0px), 0) perspective(420px) rotateX(0); }
 }
 
@@ -241,11 +274,11 @@
 }
 
 .lume-tooltip.lume-active.lume-motion-swing {
-  animation: lume-tooltip-swing-in 260ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  animation: lume-tooltip-swing-in var(--lume-motion-duration) cubic-bezier(0.2, 0.8, 0.2, 1) both;
 }
 
 .lume-tooltip.lume-active.lume-motion-flip {
-  animation: lume-tooltip-flip-in 300ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  animation: lume-tooltip-flip-in var(--lume-motion-duration) cubic-bezier(0.2, 0.8, 0.2, 1) both;
   backface-visibility: hidden;
 }
 

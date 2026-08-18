@@ -11,10 +11,12 @@ export class Lume {
    * Initializes a new Lume tooltip instance.
    * @param {Object} [options={}] - Configuration options for Lume.
    * @param {string} [options.selector='[data-lume], [data-lume-content]'] - Target attribute or selector for auto-initialization.
-   * @param {number} [options.offset=12] - Distance in pixels between target element and tooltip.
+   * @param {number} [options.offset=14] - Distance in pixels between target element and tooltip.
    * @param {boolean} [options.smart=true] - Enables auto-flip collision detection against viewport boundaries.
    * @param {string} [options.className=''] - Custom CSS class appended to tooltip element.
    * @param {'fade'|'lift'|'scale'|'slide'|'pop'|'blur'|'bounce'|'swing'|'flip'|'none'} [options.motion='fade'] - Visual motion preset.
+   * @param {string} [options.icon=''] - Optional application-owned SVG URL shown before the tooltip title.
+   * @param {'hover'|'click'} [options.action='hover'] - Trigger interaction model. Click mode supports mouse, touch, and keyboard activation.
    * @param {number} [options.motionIntensity=1] - Scales the strength of the selected motion preset from 0 to 3.
    * @param {number} [options.showDelay=0] - Delay in milliseconds before showing a tooltip.
    * @param {number} [options.hideDelay=0] - Delay in milliseconds before hiding a tooltip.
@@ -28,10 +30,12 @@ export class Lume {
   constructor(options = {}) {
     this.options = {
       selector: '[data-lume], [data-lume-content]',
-      offset: 12,
+      offset: 14,
       smart: true,
       className: '',
       motion: 'fade',
+      icon: '',
+      action: 'hover',
       motionIntensity: 1,
       showDelay: 0,
       hideDelay: 0,
@@ -62,6 +66,11 @@ export class Lume {
     this._resizeObserver = null;
 
     this._scrollRef = () => this.requestReposition();
+    this._clickRef = (event) => {
+      if (!this.activeEl || this._getElementConfig(this.activeEl).action !== 'click') return;
+      if (event.target === this.activeEl || this.activeEl.contains(event.target)) return;
+      this.hide();
+    };
     this._keyRef = (event) => {
       if (event.key === 'Escape') this.hide();
     };
@@ -72,6 +81,7 @@ export class Lume {
     }
     if (typeof document !== 'undefined') {
       document.addEventListener('keydown', this._keyRef);
+      document.addEventListener('click', this._clickRef);
     }
   }
 
@@ -80,7 +90,7 @@ export class Lume {
    * @private
    */
   _validateOptions() {
-    const numericDefaults = { offset: 12, padding: 10, showDelay: 0, hideDelay: 0, motionIntensity: 1 };
+    const numericDefaults = { offset: 14, padding: 10, showDelay: 0, hideDelay: 0, motionIntensity: 1 };
     for (const [key, fallback] of Object.entries(numericDefaults)) {
       const value = Number(this.options[key]);
       if (!Number.isFinite(value) || value < 0) {
@@ -93,6 +103,12 @@ export class Lume {
       }
     }
     this.options.motionIntensity = Math.max(0, Math.min(3, this.options.motionIntensity));
+    if (!['hover', 'click'].includes(this.options.action)) {
+      if (typeof console !== 'undefined' && typeof console.warn === 'function') {
+        console.warn(`[Lume] Invalid action; using hover.`);
+      }
+      this.options.action = 'hover';
+    }
 
     if (typeof this.options.selector !== 'string' || !this.options.selector.trim()) {
       this.options.selector = '[data-lume], [data-lume-content]';
@@ -139,20 +155,34 @@ export class Lume {
     const state = { pointer: false, focus: false };
     const handlers = {
       mouseenter: () => {
+        if (this._getElementConfig(el).action !== 'hover') return;
         state.pointer = true;
         this.show(el);
       },
       mouseleave: () => {
+        if (this._getElementConfig(el).action !== 'hover') return;
         state.pointer = false;
         if (!state.focus) this.hide();
       },
       focus: () => {
+        if (this._getElementConfig(el).action !== 'hover') return;
         state.focus = true;
         this.show(el);
       },
       blur: () => {
+        if (this._getElementConfig(el).action !== 'hover') return;
         state.focus = false;
         if (!state.pointer) this.hide();
+      },
+      click: () => {
+        if (this._getElementConfig(el).action !== 'click') return;
+        if (this.activeEl === el) this.hide();
+        else this.show(el);
+      },
+      keydown: (event) => {
+        if (this._getElementConfig(el).action !== 'click' || !['Enter', ' '].includes(event.key)) return;
+        event.preventDefault();
+        el.click();
       },
     };
 
@@ -160,6 +190,8 @@ export class Lume {
     el.addEventListener('mouseleave', handlers.mouseleave);
     el.addEventListener('focus', handlers.focus);
     el.addEventListener('blur', handlers.blur);
+    el.addEventListener('click', handlers.click);
+    el.addEventListener('keydown', handlers.keydown);
 
     this.interactionState.set(el, state);
     this.elementHandlers.set(el, handlers);
@@ -235,16 +267,18 @@ export class Lume {
    * Resolves configuration for a specific trigger element.
    * @param {HTMLElement} el - Trigger element.
    * @private
-   * @returns {{ title: string, content: string, direction: string, offset: number, customClass: string, motion: string, motionIntensity: number }}
+   * @returns {{ title: string, content: string, icon: string, direction: string, offset: number, customClass: string, motion: string, motionIntensity: number, action: string }}
    */
   _getElementConfig(el) {
     const title = el.getAttribute('data-lume-title') || '';
+    const icon = el.getAttribute('data-lume-icon') || this.options.icon || '';
     const content = el.getAttribute('data-lume-content') || el.getAttribute('data-lume') || '';
     const direction = el.getAttribute('data-lume-direction') || 'top';
     const rawOffset = el.getAttribute('data-lume-offset');
     const offset = rawOffset !== null ? Number.parseInt(rawOffset, 10) : this.options.offset;
     const customClass = el.getAttribute('data-lume-class') || this.options.className;
     const requestedMotion = el.getAttribute('data-lume-motion') || this.options.motion;
+    const requestedAction = el.getAttribute('data-lume-action') || this.options.action;
     const rawMotionIntensity = el.getAttribute('data-lume-intensity');
     const motionIntensity = rawMotionIntensity !== null ? Number.parseFloat(rawMotionIntensity) : this.options.motionIntensity;
     const motion = ['fade', 'lift', 'scale', 'slide', 'pop', 'blur', 'bounce', 'swing', 'flip', 'none'].includes(requestedMotion)
@@ -253,12 +287,14 @@ export class Lume {
 
     return {
       title,
+      icon,
       content,
       direction: ['top', 'bottom', 'left', 'right'].includes(direction) ? direction : 'top',
       offset: Number.isNaN(offset) ? this.options.offset : offset,
       customClass,
       motion,
       motionIntensity: Number.isFinite(motionIntensity) ? Math.max(0, Math.min(3, motionIntensity)) : this.options.motionIntensity,
+      action: ['hover', 'click'].includes(requestedAction) ? requestedAction : 'hover',
     };
   }
 
@@ -271,7 +307,7 @@ export class Lume {
   _parseContent(value) {
     const fragment = document.createDocumentFragment();
     const stack = [{ name: null, node: fragment }];
-    const tokenPattern = /\{(\/)?(b|i|c|s|l|u|mark|kbd|br)\}/gi;
+    const tokenPattern = /\{(\/)?(b|i|c|s|l|u|mark|kbd|ol|li|br)\}/gi;
     const elements = {
       b: 'strong',
       i: 'em',
@@ -281,6 +317,8 @@ export class Lume {
       u: 'u',
       mark: 'mark',
       kbd: 'kbd',
+      ol: 'ol',
+      li: 'li',
     };
     let cursor = 0;
     let match;
@@ -331,7 +369,12 @@ export class Lume {
     if (!this.activeEl || !this.tooltip) return;
 
     const config = this._getElementConfig(this.activeEl);
-    const classNames = ['lume-tooltip', ...(activate ? ['lume-active'] : []), `lume-dir-${config.direction}`, `lume-motion-${config.motion}`];
+    const classNames = [
+      'lume-tooltip',
+      ...(activate ? ['lume-active'] : ['lume-positioning']),
+      `lume-dir-${config.direction}`,
+      `lume-motion-${config.motion}`,
+    ];
     if (config.customClass) {
       classNames.push(config.customClass);
     }
@@ -386,7 +429,12 @@ export class Lume {
       }
     }
 
-    const activeClassNames = ['lume-tooltip', ...(activate ? ['lume-active'] : []), `lume-dir-${dir}`, `lume-motion-${config.motion}`];
+    const activeClassNames = [
+      'lume-tooltip',
+      ...(activate ? ['lume-active'] : ['lume-positioning']),
+      `lume-dir-${dir}`,
+      `lume-motion-${config.motion}`,
+    ];
     if (config.customClass) {
       activeClassNames.push(config.customClass);
     }
@@ -474,8 +522,26 @@ export class Lume {
     const content = this.tooltip.querySelector('.lume-content');
 
     if (header) {
-      header.textContent = config.title;
-      header.style.display = config.title ? 'block' : 'none';
+      header.replaceChildren();
+      let hasIcon = false;
+      if (config.icon) {
+        try {
+          const iconUrl = new URL(config.icon, document.baseURI);
+          if (['http:', 'https:'].includes(iconUrl.protocol)) {
+            const icon = document.createElement('img');
+            icon.className = 'lume-title-icon';
+            icon.src = iconUrl.href;
+            icon.alt = '';
+            icon.setAttribute('aria-hidden', 'true');
+            header.appendChild(icon);
+            hasIcon = true;
+          }
+        } catch {
+          // Ignore invalid icon URLs and keep the title text available.
+        }
+      }
+      if (config.title) header.appendChild(document.createTextNode(config.title));
+      header.style.display = config.title || hasIcon ? 'flex' : 'none';
     }
 
     if (content) {
@@ -496,6 +562,9 @@ export class Lume {
     this.tooltip.style.display = 'flex';
     this.reposition(false);
     this.tooltip.classList.add('lume-active');
+    window.setTimeout(() => {
+      if (this.tooltip && this.activeEl === el) this.tooltip.classList.remove('lume-positioning');
+    }, 0);
 
     if (typeof ResizeObserver !== 'undefined') {
       this._resizeObserver?.disconnect();
@@ -539,6 +608,8 @@ export class Lume {
       offset: 'data-lume-offset',
       motion: 'data-lume-motion',
       intensity: 'data-lume-intensity',
+      action: 'data-lume-action',
+      icon: 'data-lume-icon',
     };
     for (const [key, attribute] of Object.entries(attributes)) {
       if (values[key] !== undefined) el.setAttribute(attribute, String(values[key]));
@@ -578,10 +649,13 @@ export class Lume {
       element.removeEventListener('mouseleave', handlers.mouseleave);
       element.removeEventListener('focus', handlers.focus);
       element.removeEventListener('blur', handlers.blur);
+      element.removeEventListener('click', handlers.click);
+      element.removeEventListener('keydown', handlers.keydown);
     }
     this.elementHandlers.clear();
     if (typeof document !== 'undefined') {
       document.removeEventListener('keydown', this._keyRef);
+      document.removeEventListener('click', this._clickRef);
     }
     if (this.observer) {
       this.observer.disconnect();

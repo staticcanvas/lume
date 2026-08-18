@@ -86,7 +86,7 @@ document.addEventListener('click', (event) => {
 
 if (document.querySelector('[data-lume]')) {
   import(document.body.dataset.runtimeSrc).then(({ Lume }) => {
-    window.lumeInstance = new Lume({ smart: true, offset: 55 });
+    window.lumeInstance = new Lume({ smart: true, offset: 14 });
     window.dispatchEvent(new Event('lume:ready'));
     const demo = document.querySelector('[data-demo-runtime]');
     if (!demo) return;
@@ -106,8 +106,35 @@ if (document.querySelector('[data-lume]')) {
 
 const themeLab = document.querySelector('[data-theme-lab]');
 if (themeLab) {
+  const closeInfoPopovers = () => {
+    themeLab.querySelectorAll('.control-info[aria-expanded="true"]').forEach((button) => {
+      button.setAttribute('aria-expanded', 'false');
+      const popup = document.getElementById(button.dataset.labInfo);
+      if (popup) popup.hidden = true;
+    });
+  };
+  themeLab.querySelectorAll('[data-lab-info]').forEach((button) => {
+    button.addEventListener('click', (event) => {
+      event.preventDefault();
+      event.stopPropagation();
+      const popup = document.getElementById(button.dataset.labInfo);
+      const isOpen = button.getAttribute('aria-expanded') === 'true';
+      closeInfoPopovers();
+      if (!isOpen && popup) {
+        button.setAttribute('aria-expanded', 'true');
+        popup.hidden = false;
+      }
+    });
+  });
+  document.addEventListener('click', (event) => {
+    if (!event.target.closest('.control-info, .control-help')) closeInfoPopovers();
+  });
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') closeInfoPopovers();
+  });
   const controls = {
     sourceType: themeLab.querySelector('[data-lab-source-type]'),
+    action: themeLab.querySelector('[data-lab-action]'),
     title: themeLab.querySelector('[data-lab-title]'),
     text: themeLab.querySelector('[data-lab-text]'),
     theme: themeLab.querySelector('[data-lab-theme]'),
@@ -121,22 +148,27 @@ if (themeLab) {
     smart: themeLab.querySelector('[data-lab-smart]'),
     html: themeLab.querySelector('[data-lab-html]'),
     trigger: themeLab.querySelector('[data-lab-trigger]'),
+    triggers: [...themeLab.querySelectorAll('[data-lab-trigger]')],
     output: themeLab.querySelector('[data-lab-output]'),
   };
   const sourceCode = themeLab.querySelector('[data-lab-source]');
   const refreshPreview = () => {
     const instance = window.lumeInstance;
     if (!instance || instance.activeEl !== controls.trigger) return;
+    const hideDelay = Math.max(0, Number(controls.hideDelay.value) || 0);
     instance.hide();
-    window.requestAnimationFrame(() => instance.show(controls.trigger));
+    window.setTimeout(() => instance.show(controls.trigger), hideDelay + 1);
   };
   const updateLab = () => {
     const instance = window.lumeInstance;
-    controls.trigger.dataset.lumeClass = controls.theme.value;
-    controls.trigger.dataset.lumeDirection = controls.direction.value;
-    controls.trigger.dataset.lumeMotion = controls.motion.value;
-    controls.trigger.dataset.lumeOffset = controls.offset.value;
-    controls.trigger.dataset.lumeIntensity = controls.intensity.value;
+    controls.triggers.forEach((trigger) => {
+      trigger.dataset.lumeClass = controls.theme.value;
+      trigger.dataset.lumeDirection = controls.direction.value;
+      trigger.dataset.lumeMotion = controls.motion.value;
+      trigger.dataset.lumeOffset = controls.offset.value;
+      trigger.dataset.lumeIntensity = controls.intensity.value;
+      trigger.dataset.lumeAction = controls.action.value;
+    });
     controls.trigger.dataset.lumeTitle = controls.title.value;
     controls.trigger.dataset.lume = controls.text.value;
     if (controls.html.checked) {
@@ -153,18 +185,13 @@ if (themeLab) {
       instance.options.motionIntensity = Number(controls.intensity.value) || 0;
       instance.options.allowHTML = controls.html.checked;
     }
-    controls.output.textContent = `.${controls.theme.value} · ${controls.direction.value} · ${controls.motion.value} · ${controls.offset.value}px · intensity ${controls.intensity.value}`;
-    const markup = themeLab.querySelector('[data-lab-markup]');
-    if (markup) {
-      const contentAttribute = controls.html.checked ? 'data-lume-content' : 'data-lume';
-      markup.textContent = `<button ${contentAttribute}="${controls.text.value}" data-lume-title="${controls.title.value}" data-lume-class="${controls.theme.value}" data-lume-direction="${controls.direction.value}" data-lume-motion="${controls.motion.value}" data-lume-offset="${controls.offset.value}" data-lume-intensity="${controls.intensity.value}">\n  Hover or focus\n</button>`;
-    }
+    controls.output.textContent = `.${controls.theme.value} · ${controls.direction.value} · ${controls.motion.value} · ${controls.action.value} · ${controls.offset.value}px · intensity ${controls.intensity.value}`;
     if (sourceCode) {
       const attributeName = controls.html.checked ? 'data-lume-content' : 'data-lume';
       const attributeValue = controls.text.value.replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
       const titleValue = controls.title.value.replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
-      const trigger = `<button ${attributeName}="${attributeValue}" data-lume-title="${titleValue}" data-lume-class="${controls.theme.value}" data-lume-direction="${controls.direction.value}" data-lume-motion="${controls.motion.value}" data-lume-offset="${controls.offset.value}" data-lume-intensity="${controls.intensity.value}">\n  Hover or focus\n</button>`;
-      const options = `  smart: ${controls.smart.checked},\n  padding: ${Number(controls.padding.value) || 0},\n  showDelay: ${Number(controls.showDelay.value) || 0},\n  hideDelay: ${Number(controls.hideDelay.value) || 0},\n  motionIntensity: ${Number(controls.intensity.value) || 0},\n  allowHTML: ${controls.html.checked},`;
+      const trigger = `<button\n  ${attributeName}="${attributeValue}"\n  data-lume-title="${titleValue}"\n  data-lume-action="${controls.action.value}"\n  data-lume-class="${controls.theme.value}"\n  data-lume-direction="${controls.direction.value}"\n  data-lume-motion="${controls.motion.value}"\n  data-lume-offset="${controls.offset.value}"\n  data-lume-intensity="${controls.intensity.value}"\n>\n  ${controls.action.value === 'click' ? 'Click or tap' : 'Hover or focus'}\n</button>`;
+      const options = `  smart: ${controls.smart.checked},\n  action: '${controls.action.value}',\n  padding: ${Number(controls.padding.value) || 0},\n  showDelay: ${Number(controls.showDelay.value) || 0},\n  hideDelay: ${Number(controls.hideDelay.value) || 0},\n  motionIntensity: ${Number(controls.intensity.value) || 0},\n  allowHTML: ${controls.html.checked},`;
       const sources = {
         browser: `<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@staticcanvas/lume@0.3.0/src/lume.css">\n${trigger}\n<script src="https://cdn.jsdelivr.net/npm/@staticcanvas/lume@0.3.0/dist/lume.js"></script>\n<script>\n  new Lume({\n${options}\n  });\n</script>`,
         esm: `<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@staticcanvas/lume@0.3.0/src/lume.css">\n${trigger}\n<script type="module">\n  import Lume from 'https://cdn.jsdelivr.net/npm/@staticcanvas/lume@0.3.0/dist/lume.mjs';\n  new Lume({\n${options}\n  });\n</script>`,
@@ -178,7 +205,7 @@ if (themeLab) {
     }
     refreshPreview();
   };
-  [controls.sourceType, controls.title, controls.text, controls.theme, controls.direction, controls.motion, controls.offset, controls.intensity, controls.padding, controls.showDelay, controls.hideDelay, controls.smart, controls.html].forEach((control) => {
+  [controls.sourceType, controls.action, controls.title, controls.text, controls.theme, controls.direction, controls.motion, controls.offset, controls.intensity, controls.padding, controls.showDelay, controls.hideDelay, controls.smart, controls.html].forEach((control) => {
     control.addEventListener(control.tagName === 'SELECT' || control.type === 'checkbox' ? 'change' : 'input', updateLab);
   });
   window.addEventListener('lume:ready', updateLab, { once: true });

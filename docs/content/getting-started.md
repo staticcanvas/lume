@@ -6,10 +6,28 @@ eyebrow: First steps
 
 ## Install
 
-Install the package from npm, then import the runtime and stylesheet in your application entrypoint.
+Install version `0.3.0` from the package registry or use one of the browser/CDN endpoints below.
 
 ```bash {title="Terminal"}
 npm install @staticcanvas/lume
+```
+
+```bash {title="pnpm"}
+pnpm add @staticcanvas/lume@0.3.0
+```
+
+```bash {title="Bun"}
+bun add @staticcanvas/lume@0.3.0
+```
+
+```html {title="Browser · jsDelivr"}
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@staticcanvas/lume@0.3.0/src/lume.css">
+<script src="https://cdn.jsdelivr.net/npm/@staticcanvas/lume@0.3.0/dist/lume.js"></script>
+```
+
+```js {title="JSR"}
+import { Lume } from 'jsr:@staticcanvas/lume@0.3.0';
+import 'jsr:@staticcanvas/lume@0.3.0/css';
 ```
 
 ```js {title="src/main.js"}
@@ -59,7 +77,7 @@ lume.destroy();
 | Option | Type | Default | Description |
 | --- | --- | --- | --- |
 | `selector` | `string` | `[data-lume], [data-lume-content]` | CSS selector used for automatic binding. |
-| `offset` | `number` | `12` | Distance in pixels from the target. |
+| `offset` | `number` | `14` | Distance in pixels from the target. |
 | `smart` | `boolean` | `true` | Flip the preferred direction when space is insufficient. |
 | `className` | `string` | `''` | Class appended to each generated tooltip. |
 | `container` | `HTMLElement \| null` | `document.body` | Element receiving the tooltip node. |

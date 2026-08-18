@@ -6,7 +6,7 @@ export interface LumeOptions {
   selector?: string;
   /**
    * Distance in pixels between target element and tooltip.
-   * @default 12
+   * @default 14
    */
   offset?: number;
   /**
@@ -24,6 +24,13 @@ export interface LumeOptions {
    * @default 'fade'
    */
   motion?: 'fade' | 'lift' | 'scale' | 'slide' | 'pop' | 'blur' | 'bounce' | 'swing' | 'flip' | 'none';
+  /** Optional application-owned SVG URL shown before the tooltip title. */
+  icon?: string;
+  /**
+   * Trigger interaction model. Click mode supports mouse, touch, and keyboard activation.
+   * @default 'hover'
+   */
+  action?: 'hover' | 'click';
   /**
    * Strength multiplier for the selected motion preset, clamped from 0 to 3.
    * @default 1
@@ -73,12 +80,14 @@ export interface LumeOptions {
 
 export interface LumeElementConfig {
   title: string;
+  icon: string;
   content: string;
   direction: 'top' | 'bottom' | 'left' | 'right';
   offset: number;
   customClass: string;
   motion: 'fade' | 'lift' | 'scale' | 'slide' | 'pop' | 'blur' | 'bounce' | 'swing' | 'flip' | 'none';
   motionIntensity: number;
+  action: 'hover' | 'click';
 }
 
 export class Lume {
