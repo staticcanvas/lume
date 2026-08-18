@@ -184,7 +184,6 @@ deploy:npm:manual:
   script:
     - echo "🟢 Publishing to npm..."
     - npm install -g npm@latest
-    - npm ci
     - npm whoami
     - npm publish --access public
     - echo "✅ Published to npm!"
@@ -226,7 +225,6 @@ deploy:npm:auto:
   script:
     - echo "🟢 Auto-publishing to npm..."
     - npm install -g npm@latest
-    - npm ci
     - npm publish --access public
     - echo "✅ Published to npm!"
   environment:
@@ -252,7 +250,7 @@ publish:jsr:auto:
     - echo "🔎 Checking registry for ${PACKAGE_NAME}@${PACKAGE_VERSION}..."
 
     - |
-      if npx jsr view @${CI_PROJECT_NAMESPACE}/${CI_PROJECT_NAME}@${PACKAGE_VERSION} >/dev/null 2>&1; then
+      if npx jsr view "${PACKAGE_NAME}@${PACKAGE_VERSION}" >/dev/null 2>&1; then
         echo "🛑 JSR package already exists. Skipping publish."
         exit 0
       else
@@ -264,7 +262,7 @@ publish:jsr:auto:
     - npx jsr publish --token ${JSR_API_KEY} --allow-dirty
   environment:
     name: JSR
-    url: https://www.jsr.io/npm/@${CI_PROJECT_NAMESPACE}/${CI_PROJECT_NAME}/v/${PACKAGE_VERSION}
+    url: https://jsr.io/${PACKAGE_NAME}/v/${PACKAGE_VERSION}
 
 generate:generic:release:metadata:
   extends: .release_on_semver_tag
