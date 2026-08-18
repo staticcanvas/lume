@@ -114,6 +114,26 @@ document.addEventListener('click', (event) => {
   if (searchResults && !searchResults.parentElement.contains(event.target)) searchResults.hidden = true;
 });
 
+document.querySelectorAll('[data-lab-info]').forEach((button) => {
+  const source = document.getElementById(button.dataset.labInfo);
+  if (!source) return;
+
+  const controlLabel = button.closest('label')?.querySelector('.control-label')?.firstChild?.textContent?.trim()
+    || button.closest('.control-check')?.querySelector('label')?.textContent?.trim()
+    || 'this setting';
+  button.dataset.lume = source.textContent.trim();
+  button.dataset.lumeTitle = 'Help';
+  button.dataset.lumeAction = 'click';
+  button.dataset.lumeDirection = 'right';
+  button.dataset.lumeOffset = '8';
+  button.dataset.lumeSmart = 'true';
+  button.dataset.lumeClass = 'lume-slate';
+  button.setAttribute('aria-label', `Help for ${controlLabel}`);
+  button.removeAttribute('aria-expanded');
+  button.removeAttribute('aria-controls');
+  source.remove();
+});
+
 if (document.querySelector('[data-lume]')) {
   import(document.body.dataset.runtimeSrc).then(({ Lume }) => {
     window.lumeInstance = new Lume({ smart: true, offset: 14 });
@@ -136,32 +156,6 @@ if (document.querySelector('[data-lume]')) {
 
 const themeLab = document.querySelector('[data-theme-lab]');
 if (themeLab) {
-  const closeInfoPopovers = () => {
-    themeLab.querySelectorAll('.control-info[aria-expanded="true"]').forEach((button) => {
-      button.setAttribute('aria-expanded', 'false');
-      const popup = document.getElementById(button.dataset.labInfo);
-      if (popup) popup.hidden = true;
-    });
-  };
-  themeLab.querySelectorAll('[data-lab-info]').forEach((button) => {
-    button.addEventListener('click', (event) => {
-      event.preventDefault();
-      event.stopPropagation();
-      const popup = document.getElementById(button.dataset.labInfo);
-      const isOpen = button.getAttribute('aria-expanded') === 'true';
-      closeInfoPopovers();
-      if (!isOpen && popup) {
-        button.setAttribute('aria-expanded', 'true');
-        popup.hidden = false;
-      }
-    });
-  });
-  document.addEventListener('click', (event) => {
-    if (!event.target.closest('.control-info, .control-help')) closeInfoPopovers();
-  });
-  document.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape') closeInfoPopovers();
-  });
   const controls = {
     sourceType: themeLab.querySelector('[data-lab-source-type]'),
     action: themeLab.querySelector('[data-lab-action]'),
