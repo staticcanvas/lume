@@ -67,6 +67,25 @@ describe('Lume Tooltip Engine', () => {
     expect(content.innerHTML).toBe('Help text');
   });
 
+  it('should position the first tooltip before activating its motion', () => {
+    const btn = document.createElement('button');
+    btn.setAttribute('data-lume', 'Help text');
+    document.body.appendChild(btn);
+
+    lumeInstance = new Lume();
+    const tooltip = lumeInstance._create();
+    expect(tooltip.style.display).toBe('none');
+    vi.spyOn(tooltip, 'getBoundingClientRect').mockImplementation(() => {
+      expect(tooltip.classList.contains('lume-active')).toBe(false);
+      return { top: 0, bottom: 20, left: 0, right: 80, width: 80, height: 20 };
+    });
+
+    lumeInstance.show(btn);
+
+    expect(tooltip.style.display).toBe('flex');
+    expect(tooltip.classList.contains('lume-active')).toBe(true);
+  });
+
   it('should hide header when no title attribute is provided', () => {
     const btn = document.createElement('button');
     btn.setAttribute('data-lume', 'Simple text without title');

@@ -217,6 +217,8 @@ export class Lume {
     div.className = 'lume-tooltip';
     div.setAttribute('role', 'tooltip');
     div.setAttribute('aria-hidden', 'true');
+    // Keep the newly-created node out of layout until its first position is ready.
+    div.style.display = 'none';
     div.innerHTML =
       '<div class="lume-header"></div><div class="lume-content"></div><div class="lume-arrow"></div>';
 
@@ -266,11 +268,11 @@ export class Lume {
     });
   }
 
-  reposition() {
+  reposition(activate = true) {
     if (!this.activeEl || !this.tooltip) return;
 
     const config = this._getElementConfig(this.activeEl);
-    const classNames = ['lume-tooltip', 'lume-active', `lume-dir-${config.direction}`, `lume-motion-${config.motion}`];
+    const classNames = ['lume-tooltip', ...(activate ? ['lume-active'] : []), `lume-dir-${config.direction}`, `lume-motion-${config.motion}`];
     if (config.customClass) {
       classNames.push(config.customClass);
     }
@@ -325,7 +327,7 @@ export class Lume {
       }
     }
 
-    const activeClassNames = ['lume-tooltip', 'lume-active', `lume-dir-${dir}`, `lume-motion-${config.motion}`];
+    const activeClassNames = ['lume-tooltip', ...(activate ? ['lume-active'] : []), `lume-dir-${dir}`, `lume-motion-${config.motion}`];
     if (config.customClass) {
       activeClassNames.push(config.customClass);
     }
@@ -397,6 +399,7 @@ export class Lume {
   _showNow(el) {
     if (!el || !(el instanceof HTMLElement)) return;
 
+    const firstShow = !this.tooltip || this.tooltip.style.display === 'none';
     if (!this.tooltip) {
       this._create();
     }
@@ -428,7 +431,13 @@ export class Lume {
     }
     el.setAttribute('aria-describedby', this.tooltip.id);
     this.tooltip.setAttribute('aria-hidden', 'false');
-    this.reposition();
+    if (firstShow) {
+      this.tooltip.style.display = 'flex';
+      this.reposition(false);
+      this.tooltip.classList.add('lume-active');
+    } else {
+      this.reposition();
+    }
 
     if (typeof ResizeObserver !== 'undefined') {
       this._resizeObserver?.disconnect();
