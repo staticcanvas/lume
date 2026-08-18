@@ -94,6 +94,22 @@ describe('Lume Tooltip Engine', () => {
     expect(tooltip.classList.contains('lume-active')).toBe(true);
   });
 
+  it('should disable entry motion only for the initial measured render', () => {
+    const first = document.createElement('button');
+    const second = document.createElement('button');
+    first.setAttribute('data-lume', 'First tooltip');
+    second.setAttribute('data-lume', 'Second tooltip');
+    document.body.append(first, second);
+
+    lumeInstance = new Lume();
+    lumeInstance.show(first);
+    expect(lumeInstance.tooltip.classList.contains('lume-initial')).toBe(true);
+
+    lumeInstance.hide();
+    lumeInstance.show(second);
+    expect(lumeInstance.tooltip.classList.contains('lume-initial')).toBe(false);
+  });
+
   it('should hide header when no title attribute is provided', () => {
     const btn = document.createElement('button');
     btn.setAttribute('data-lume', 'Simple text without title');

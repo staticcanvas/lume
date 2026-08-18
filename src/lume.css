@@ -282,6 +282,12 @@
   backface-visibility: hidden;
 }
 
+/* The first measured render must not animate from an unpainted origin. */
+.lume-tooltip.lume-initial {
+  animation: none !important;
+  transition: none !important;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .lume-tooltip.lume-active.lume-motion-fade,
   .lume-tooltip.lume-active.lume-motion-lift,
