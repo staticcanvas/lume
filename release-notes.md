@@ -17,6 +17,7 @@
 - Added npm, JSR, and Codecov Shields.io badges.
 - Added GitLab Pages deployment for manual SemVer-tagged releases.
 - Added Vitest V8 coverage and Codecov upload support.
+- Added versioned, accessible downloads documentation for archive, bundle, and source-map assets.
 
 ### _Changed_
 
@@ -27,6 +28,7 @@
 - Documentation layout uses fluid width below 1440px and wider typography for readability.
 - Documentation and playground layouts are responsive from 360px through tablet and desktop widths, with touch-sized controls and reduced-motion support.
 - `npm run docs:serve` rebuilds the current browser bundle before starting Hugo and serves the generated `lume.mjs` runtime with cache-busting URLs.
+- GitLab releases now publish `.zip` and `.tar.gz` archives and generate token-free release metadata for the Downloads page.
 - Tooltip entry animations are suppressed after measurement so every activation stays anchored to its trigger.
 
 ### _Fixed_

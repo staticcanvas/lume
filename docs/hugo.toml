@@ -85,6 +85,10 @@ disableKinds = ['taxonomy', 'term']
     pageRef = '/playground/'
     weight = 60
   [[menu.main]]
+    name = 'Downloads'
+    pageRef = '/downloads/'
+    weight = 65
+  [[menu.main]]
     name = 'FAQ'
     pageRef = '/faq/'
     weight = 70

@@ -4,6 +4,7 @@
 public/libs/
 docs/public/
 docs/data/package.json
+docs/data/releases.json
 
 # Build locks & cache
 .hugo_build.lock

@@ -89,7 +89,7 @@ build:
   needs: [test]
   before_script:
     - echo "🔵 Preparing build..."
-    - apt-get update && apt-get install -y jq
+    - apt-get update && apt-get install -y jq zip
   script:
     - echo "🟢 Building package..."
     - VERSION=$(jq -r .version package.json)
@@ -107,6 +107,10 @@ build:
     - npm ci
     - npm run build
     - npm run check:size
+    - mkdir -p "dist/${CI_PROJECT_NAME}/dist"
+    - tar -czf "/tmp/${CI_PROJECT_NAME}-${VERSION}.tar.gz" -C "dist/${CI_PROJECT_NAME}" dist
+    - (cd "dist/${CI_PROJECT_NAME}" && zip -qr "/tmp/${CI_PROJECT_NAME}-${VERSION}.zip" dist)
+    - mv "/tmp/${CI_PROJECT_NAME}-${VERSION}.tar.gz" "/tmp/${CI_PROJECT_NAME}-${VERSION}.zip" "dist/${CI_PROJECT_NAME}/dist/"
     - echo "✅ Build complete!"
     - ls -lah dist/
   artifacts:
@@ -127,6 +131,7 @@ pages:
   script:
     - echo "📚 Building Hugo documentation..."
     - npm ci
+    - pwsh ./tools/Get-ReleaseDownloads.ps1 -ProjectId "$CI_PROJECT_ID" -PackageName "$CI_PROJECT_NAME" -ProjectName "$CI_PROJECT_NAME" -Namespace "$CI_PROJECT_NAMESPACE" -ApiUrl "$CI_API_V4_URL" -ApiToken "$CI_JOB_TOKEN" -OutputPath docs/data/releases.json
     - npm run docs:build
     - mv docs/public public
   artifacts:
@@ -134,7 +139,7 @@ pages:
       - public
     expire_in: 1 week
   pages: true
-  allow_failure: true
+  allow_failure: false
 
 # ------------------------------------------------------
 # Deploy to Generic Package Registry
@@ -151,7 +156,7 @@ deploy:generic:
   script:
     - echo "🟢 Uploading artifacts for version ${PROJECT_VERSION}..."
     # Define the list of files to upload
-    - FILES=$(ls ./*.js ./*.js.map)
+    - FILES=$(find . -maxdepth 1 -type f -print)
     - |
       for FILE in $FILES; do
         FILENAME=$(basename "$FILE")
@@ -347,6 +352,12 @@ generate:generic:release:metadata:
                   Sort-Object created_at -Descending |
                   Select-Object -First 1
       }
+
+      # Archives include the release version in their filename.
+      $all_links += @($links | Where-Object {
+          $_.file_name -like "$env:CI_PROJECT_NAME-*.zip" -or
+          $_.file_name -like "$env:CI_PROJECT_NAME-*.tar.gz"
+      })
 
       # 🔍 DEBUG: Print the count to the logs so we know if it worked
       Write-Host "🔹 Found $($all_links.Count) matching files."
