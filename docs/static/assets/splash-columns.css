@@ -1,0 +1,5 @@
+.matrix-row{grid-template-columns:repeat(7,minmax(0,1fr))}
+
+@media(max-width:600px){
+  .matrix-row{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
