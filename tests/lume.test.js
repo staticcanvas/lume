@@ -67,7 +67,7 @@ describe('Lume Tooltip Engine', () => {
     expect(content.innerHTML).toBe('Help text');
   });
 
-  it('should position the first tooltip before activating its motion', () => {
+  it('should position each tooltip before activating its motion', () => {
     const btn = document.createElement('button');
     btn.setAttribute('data-lume', 'Help text');
     document.body.appendChild(btn);
@@ -82,6 +82,11 @@ describe('Lume Tooltip Engine', () => {
 
     lumeInstance.show(btn);
 
+    expect(tooltip.style.display).toBe('flex');
+    expect(tooltip.classList.contains('lume-active')).toBe(true);
+
+    lumeInstance.hide();
+    lumeInstance.show(btn);
     expect(tooltip.style.display).toBe('flex');
     expect(tooltip.classList.contains('lume-active')).toBe(true);
   });

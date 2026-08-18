@@ -399,10 +399,12 @@ export class Lume {
   _showNow(el) {
     if (!el || !(el instanceof HTMLElement)) return;
 
-    const firstShow = !this.tooltip || this.tooltip.style.display === 'none';
     if (!this.tooltip) {
       this._create();
     }
+
+    // Prevent a reused node from animating out of its previous position.
+    this.tooltip.style.display = 'none';
 
     const previousEl = this.activeEl;
     this.activeEl = el;
@@ -431,13 +433,9 @@ export class Lume {
     }
     el.setAttribute('aria-describedby', this.tooltip.id);
     this.tooltip.setAttribute('aria-hidden', 'false');
-    if (firstShow) {
-      this.tooltip.style.display = 'flex';
-      this.reposition(false);
-      this.tooltip.classList.add('lume-active');
-    } else {
-      this.reposition();
-    }
+    this.tooltip.style.display = 'flex';
+    this.reposition(false);
+    this.tooltip.classList.add('lume-active');
 
     if (typeof ResizeObserver !== 'undefined') {
       this._resizeObserver?.disconnect();

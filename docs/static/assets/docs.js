@@ -14,7 +14,7 @@ const highlightSource = (source) => {
   const tokens = [];
   const protect = (value, className) => {
     const index = tokens.push(`<span class="${className}">${value}</span>`) - 1;
-    return `\u0000${index}\u0000`;
+    return `\u0000${String.fromCharCode(0xe000 + index)}\u0000`;
   };
   let output = escapeCode(source)
     .replace(/(&lt;!--[\s\S]*?--&gt;)/g, (match) => protect(match, 'syntax-comment'))
@@ -22,7 +22,7 @@ const highlightSource = (source) => {
     .replace(/("(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|`(?:\\.|[^`\\])*`)/g, (match) => protect(match, 'syntax-string'))
     .replace(/\b(import|from|const|new|true|false|class|type|module)\b/g, '<span class="syntax-keyword">$1</span>')
     .replace(/\b(\d+)\b/g, '<span class="syntax-number">$1</span>');
-  return output.replace(/\u0000(\d+)\u0000/g, (_, index) => tokens[Number(index)]);
+  return output.replace(/\u0000([\ue000-\uf8ff])\u0000/g, (_, marker) => tokens[marker.charCodeAt(0) - 0xe000]);
 };
 
 document.querySelectorAll('[data-copy]').forEach((button) => {
