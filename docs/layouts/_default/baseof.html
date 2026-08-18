@@ -49,7 +49,7 @@
     <link rel="stylesheet" href="{{ "assets/typography.css" | relURL }}?v={{ $cacheBust }}">
     {{ block "head" . }}{{ end }}
   </head>
-  <body data-search-index="{{ "index.json" | relURL }}?v={{ $cacheBust }}" data-runtime-src="{{ "webutil/libs/lume-extended.mjs" | relURL }}?v={{ $cacheBust }}">
+  <body data-search-index="{{ "index.json" | relURL }}?v={{ $cacheBust }}" data-runtime-src="{{ "webutil/libs/lume.mjs" | relURL }}?v={{ $cacheBust }}">
     <a class="skip-link" href="#main-content">Skip to content</a>
     <header class="site-header"><div class="shell header-inner">
       <a class="brand" href="{{ "" | relURL }}" aria-label="Lume home"><img src="{{ "assets/branding/lume-logo.svg" | relURL }}" alt="" width="30" height="30"><span>Lume</span><small>v{{ site.Params.version }}</small></a>
