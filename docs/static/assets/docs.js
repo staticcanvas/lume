@@ -178,13 +178,22 @@ if (themeLab) {
     smart: themeLab.querySelector('[data-lab-smart]'),
     autoInit: themeLab.querySelector('[data-lab-auto-init]'),
     observeMutations: themeLab.querySelector('[data-lab-observe]'),
+    metrics: themeLab.querySelector('[data-lab-metrics]'),
+    debug: themeLab.querySelector('[data-lab-debug]'),
     html: themeLab.querySelector('[data-lab-html]'),
     trigger: themeLab.querySelector('[data-lab-trigger]'),
     triggers: [...themeLab.querySelectorAll('[data-lab-trigger]')],
     output: themeLab.querySelector('[data-lab-output]'),
+    metricsOutput: themeLab.querySelector('[data-lab-metrics-output]'),
+    fullscreen: themeLab.querySelector('[data-lab-fullscreen]'),
     reset: themeLab.querySelector('[data-lab-reset]'),
   };
-  const inputControls = [controls.sourceType, controls.action, controls.align, controls.title, controls.text, controls.theme, controls.direction, controls.motion, controls.offset, controls.intensity, controls.padding, controls.showDelay, controls.hideDelay, controls.icon, controls.className, controls.selector, controls.container, controls.boundary, controls.smart, controls.autoInit, controls.observeMutations, controls.html];
+  const inputControls = [controls.sourceType, controls.action, controls.align, controls.title, controls.text, controls.theme, controls.direction, controls.motion, controls.offset, controls.intensity, controls.padding, controls.showDelay, controls.hideDelay, controls.icon, controls.className, controls.selector, controls.container, controls.boundary, controls.smart, controls.autoInit, controls.observeMutations, controls.metrics, controls.debug, controls.html];
+  let metricsController;
+  let debugController;
+  let metricsModulePromise;
+  let debugModulePromise;
+  let metricsTimer;
   const sourceCode = themeLab.querySelector('[data-lab-source]');
   const refreshPreview = () => {
     const instance = window.lumeInstance;
@@ -199,6 +208,55 @@ if (themeLab) {
       else control.value = control.defaultValue;
     });
     updateLab();
+  };
+  const updateFullscreenButton = () => {
+    const active = document.fullscreenElement === themeLab;
+    if (!controls.fullscreen) return;
+    controls.fullscreen.textContent = active ? 'Exit fullscreen' : 'Fullscreen';
+    controls.fullscreen.setAttribute('aria-pressed', String(active));
+  };
+  const renderMetrics = () => {
+    if (!metricsController || !controls.metrics.checked) {
+      if (controls.metricsOutput) controls.metricsOutput.hidden = true;
+      return;
+    }
+    controls.metricsOutput.hidden = false;
+    controls.metricsOutput.textContent = JSON.stringify(metricsController.snapshot(), null, 2);
+  };
+  const syncOptionalTools = async () => {
+    const instance = window.lumeInstance;
+    if (!instance) return;
+    if (controls.metrics.checked && !metricsController) {
+      metricsModulePromise ||= import(document.body.dataset.runtimeSrc.replace('lume.mjs', 'lume-metrics.mjs'));
+      try {
+        const { createLumeMetrics } = await metricsModulePromise;
+        if (controls.metrics.checked && instance === window.lumeInstance) {
+          metricsController = createLumeMetrics(instance);
+          metricsTimer ||= window.setInterval(renderMetrics, 500);
+          renderMetrics();
+        }
+      } catch (error) {
+        console.error('Lume metrics failed to load.', error);
+      }
+    } else if (!controls.metrics.checked && metricsController) {
+      metricsController.dispose();
+      metricsController = undefined;
+      if (metricsTimer) window.clearInterval(metricsTimer);
+      metricsTimer = undefined;
+      renderMetrics();
+    }
+    if (controls.debug.checked && !debugController) {
+      debugModulePromise ||= import(document.body.dataset.runtimeSrc.replace('lume.mjs', 'lume-debug.mjs'));
+      try {
+        const { createLumeDebug } = await debugModulePromise;
+        if (controls.debug.checked && instance === window.lumeInstance) debugController = createLumeDebug(instance, { label: 'Playground', trace: true });
+      } catch (error) {
+        console.error('Lume debug failed to load.', error);
+      }
+    } else if (!controls.debug.checked && debugController) {
+      debugController.dispose();
+      debugController = undefined;
+    }
   };
   const updateLab = () => {
     const instance = window.lumeInstance;
@@ -261,12 +319,19 @@ if (themeLab) {
       sourceCode.textContent = source;
       sourceCode.innerHTML = highlightSource(source);
     }
+    void syncOptionalTools();
     refreshPreview();
   };
   inputControls.forEach((control) => {
     control.addEventListener(control.tagName === 'SELECT' || control.type === 'checkbox' ? 'change' : 'input', updateLab);
   });
   controls.reset?.addEventListener('click', resetLab);
+  controls.fullscreen?.addEventListener('click', async () => {
+    if (!document.fullscreenElement) await themeLab.requestFullscreen?.();
+    else if (document.fullscreenElement === themeLab) await document.exitFullscreen?.();
+  });
+  document.addEventListener('fullscreenchange', updateFullscreenButton);
+  updateFullscreenButton();
   window.addEventListener('lume:ready', updateLab, { once: true });
   updateLab();
 }
