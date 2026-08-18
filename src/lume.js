@@ -275,7 +275,7 @@ export class Lume {
    * Resolves configuration for a specific trigger element.
    * @param {HTMLElement} el - Trigger element.
    * @private
-   * @returns {{ title: string, content: string, icon: string, align: string, direction: string, offset: number, customClass: string, motion: string, motionIntensity: number, action: string }}
+   * @returns {{ title: string, content: string, icon: string, align: string, direction: string, offset: number, customClass: string, motion: string, motionIntensity: number, action: string, smart: boolean }}
    */
   _getElementConfig(el) {
     const title = el.getAttribute('data-lume-title') || '';
@@ -288,6 +288,7 @@ export class Lume {
     const customClass = el.getAttribute('data-lume-class') || this.options.className;
     const requestedMotion = el.getAttribute('data-lume-motion') || this.options.motion;
     const requestedAction = el.getAttribute('data-lume-action') || this.options.action;
+    const rawSmart = el.getAttribute('data-lume-smart');
     const rawMotionIntensity = el.getAttribute('data-lume-intensity');
     const motionIntensity = rawMotionIntensity !== null ? Number.parseFloat(rawMotionIntensity) : this.options.motionIntensity;
     const motion = ['fade', 'lift', 'scale', 'slide', 'pop', 'blur', 'bounce', 'swing', 'flip', 'none'].includes(requestedMotion)
@@ -305,6 +306,7 @@ export class Lume {
       motion,
       motionIntensity: Number.isFinite(motionIntensity) ? Math.max(0, Math.min(3, motionIntensity)) : this.options.motionIntensity,
       action: ['hover', 'click'].includes(requestedAction) ? requestedAction : 'hover',
+      smart: rawSmart === null ? this.options.smart : rawSmart !== 'false',
     };
   }
 
@@ -422,7 +424,7 @@ export class Lume {
       : scrollY;
 
     // Boundary collision flipping logic
-    if (this.options.smart) {
+    if (config.smart) {
       const spaceTop = coordinateY - boundaryTop;
       const spaceBottom = boundaryTop + boundaryHeight - coordinateBottom;
       const spaceLeft = coordinateX - boundaryLeft;
@@ -622,6 +624,7 @@ export class Lume {
       action: 'data-lume-action',
       icon: 'data-lume-icon',
       align: 'data-lume-align',
+      smart: 'data-lume-smart',
     };
     for (const [key, attribute] of Object.entries(attributes)) {
       if (values[key] !== undefined) el.setAttribute(attribute, String(values[key]));

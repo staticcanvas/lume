@@ -12,6 +12,7 @@
 - Added safe rich-text formatting tokens for trusted lightweight content.
 - Added optional application-owned SVG icons before tooltip titles with accessible decorative semantics.
 - Added configurable left, center, or right horizontal alignment for top and bottom tooltip placement.
+- Added per-trigger smart collision overrides for deliberate showcase placement.
 - Added representative playground triggers, syntax-highlighted HTML examples, and package endpoint examples for npm, pnpm, Bun, jsDelivr, and JSR.
 - Added npm, JSR, and Codecov Shields.io badges.
 - Added GitLab Pages deployment for manual SemVer-tagged releases.
@@ -36,7 +37,7 @@
 
 ### _Validation_
 
-- 33 Vitest tests pass.
-- Source coverage is 93.02% statements and 73.63% branches.
-- Minified bundle size is 13,918 bytes (4,165 bytes gzip).
+- 34 Vitest tests pass.
+- Source coverage is 93.05% statements and 73.89% branches.
+- Minified bundle size is 14,013 bytes (4,190 bytes gzip).
 - ESLint, Hugo docs build, bundle-size validation, and live `docs:serve` runtime verification pass.

@@ -91,6 +91,7 @@ export interface LumeElementConfig {
   motion: 'fade' | 'lift' | 'scale' | 'slide' | 'pop' | 'blur' | 'bounce' | 'swing' | 'flip' | 'none';
   motionIntensity: number;
   action: 'hover' | 'click';
+  smart: boolean;
 }
 
 export class Lume {

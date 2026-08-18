@@ -427,6 +427,23 @@ describe('Lume Tooltip Engine', () => {
     expect(tooltip.classList.contains('lume-dir-bottom')).toBe(true);
   });
 
+  it('should allow a trigger to disable smart collision flipping', () => {
+    const btn = document.createElement('button');
+    btn.setAttribute('data-lume', 'Fixed top');
+    btn.setAttribute('data-lume-direction', 'top');
+    btn.setAttribute('data-lume-smart', 'false');
+    document.body.appendChild(btn);
+
+    vi.spyOn(btn, 'getBoundingClientRect').mockReturnValue({
+      top: 10, bottom: 50, left: 100, right: 200, width: 100, height: 40,
+    });
+
+    lumeInstance = new Lume({ smart: true, offset: 12 });
+    lumeInstance.show(btn);
+
+    expect(document.querySelector('.lume-tooltip').classList.contains('lume-dir-top')).toBe(true);
+  });
+
   it('should automatically bind newly added DOM elements via MutationObserver', async () => {
     lumeInstance = new Lume();
 

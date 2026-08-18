@@ -64,3 +64,4 @@ See the [theme reference]({{< relref "/themes" >}}) for all twenty included vari
 | `data-lume-motion` | `fade \| lift \| scale \| slide \| pop \| blur \| bounce \| swing \| flip \| none` | Instance `motion` | Per-trigger motion preset. |
 | `data-lume-action` | `hover \| click` | Instance `action` | Selects hover/focus or click/tap activation. |
 | `data-lume-intensity` | `0`–`3` | Instance `motionIntensity` | Per-trigger motion strength multiplier. |
+| `data-lume-smart` | `true \| false` | Instance `smart` | Enables or disables collision flipping for one trigger. |
