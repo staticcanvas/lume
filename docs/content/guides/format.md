@@ -52,6 +52,38 @@ Supported tokens are:
 
 Unsupported or unmatched tokens remain text. Lume does not provide a runtime registration API for arbitrary new brace names. If an application needs a custom token, transform its application-owned value before assigning it, or add a separate class to the generated tooltip.
 
+## HTML content
+
+HTML content is available for application-owned markup through `allowHTML: true`. Set the markup on `data-lume-content`; `data-lume` remains the safe text-and-token path. Lume does not sanitize trusted HTML, so this mode must not receive user input, remote content, or unsanitized server responses.
+
+```js {title="src/help.js"}
+const lume = new Lume({
+  selector: '[data-html-help]',
+  allowHTML: true,
+  action: 'click',
+});
+
+const help = document.querySelector('[data-html-help]');
+help.dataset.lumeTitle = 'Workspace help';
+help.dataset.lumeContent = '<strong>Keyboard shortcuts</strong><br><small>Use Ctrl+K to search and Esc to close.</small>';
+```
+
+The following examples use controlled, static HTML to show common desktop-application patterns. Each trigger is keyboard-focusable and uses click/tap activation.
+
+<div class="html-format-showcase" data-format-html-showcase>
+  <button class="html-demo-card html-demo-profile" type="button" data-format-html data-lume-action="click" data-lume-title="Profile summary" data-lume-class="lume-slate" data-format-html-content="<div class='html-tooltip-profile'><span class='html-tooltip-avatar'>GS</span><div><strong>Garvey K. Snow</strong><small>Maintainer · StaticCanvas</small><span class='html-tooltip-status'><i></i> Available for review</span></div></div>">
+    <span class="html-demo-avatar" aria-hidden="true">GS</span><span><strong>Garvey K. Snow</strong><small>Maintainer</small></span><span class="html-demo-chevron" aria-hidden="true">↗</span>
+  </button>
+  <button class="html-demo-card html-demo-help" type="button" data-format-html data-lume-action="click" data-lume-title="Detailed help" data-lume-class="lume-info" data-format-html-content="<div class='html-tooltip-help'><strong>Positioning modes</strong><p>Use a preferred direction and let smart collision detection choose a safe fallback.</p><ul><li><code>top</code> starts above the trigger.</li><li><code>smart: true</code> flips when space is limited.</li></ul><small>Use a dialog when this content needs interaction.</small></div>">
+    <span class="html-demo-icon" aria-hidden="true">?</span><span><strong>Need help?</strong><small>Positioning and collision</small></span><span class="html-demo-chevron" aria-hidden="true">↗</span>
+  </button>
+  <button class="html-demo-card html-demo-status" type="button" data-format-html data-lume-action="click" data-lume-title="Build status" data-lume-class="lume-success" data-format-html-content="<div class='html-tooltip-status-panel'><span class='html-tooltip-status-dot'></span><div><strong>Production build ready</strong><small>All checks passed · 42 seconds ago</small></div><code>v0.9.0</code></div>">
+    <span class="html-demo-status-dot" aria-hidden="true"></span><span><strong>Production</strong><small>Build ready</small></span><span class="html-demo-chevron" aria-hidden="true">↗</span>
+  </button>
+</div>
+
+The profile summary uses structured identity content, the help example uses headings, paragraphs, lists, code, and supporting text, and the status card uses a compact state indicator. None of these tooltip bodies should contain controls or links; use a popover or dialog for interactive workflows.
+
 ## Title and description values
 
 `data-lume-title` is the optional heading. It uses the same safe parser as the tooltip body, so a title can contain inline emphasis, code, keyboard labels, or a line break. `data-lume` is the default body value; `data-lume-content` takes precedence when both attributes are present.

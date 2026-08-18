@@ -138,6 +138,19 @@ if (document.querySelector('[data-lume]')) {
   import(document.body.dataset.runtimeSrc).then(({ Lume }) => {
     window.lumeInstance = new Lume({ smart: true, offset: 14 });
     window.dispatchEvent(new Event('lume:ready'));
+    const formatDemos = [...document.querySelectorAll('[data-format-html]')];
+    if (formatDemos.length) {
+      formatDemos.forEach((trigger) => {
+        trigger.dataset.lumeContent = trigger.dataset.formatHtmlContent || '';
+      });
+      window.formatHtmlInstance = new Lume({
+        selector: '[data-format-html]',
+        action: 'click',
+        allowHTML: true,
+        smart: true,
+        offset: 14,
+      });
+    }
     const demo = document.querySelector('[data-demo-runtime]');
     if (!demo) return;
     let counter = 1;
