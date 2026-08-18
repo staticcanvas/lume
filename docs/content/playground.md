@@ -11,6 +11,7 @@ Use the controls to change the generated tooltip without editing markup. The pre
 <div class="playground-window" data-demo-runtime data-theme-lab>
   <aside class="playground-controls" aria-label="Playground controls">
     <div class="playground-controls-header"><span>Configuration</span><small>updates on input</small></div>
+    <label>Source type<select data-lab-source-type><option value="browser">Browser / CDN</option><option value="esm">ESM / CDN</option><option value="npm">npm package</option><option value="jsr">JSR</option></select></label>
     <label>Tooltip title<input data-lab-title type="text" value="Live combination"></label>
     <label>Tooltip text<input data-lab-text type="text" value="The selected configuration is applied to this tooltip."></label>
     <label>Theme<select data-lab-theme><option value="lume-slate">Default · slate</option><option value="lume-danger">Danger</option><option value="lume-success">Success</option><option value="lume-warning">Warning</option><option value="lume-signal">Signal</option><option value="lume-glass">Glass</option><option value="lume-terminal">Terminal</option><option value="lume-outline">Outline</option><option value="lume-heat">Heat</option><option value="lume-neon">Neon</option><option value="lume-info">Info</option><option value="lume-primary">Primary</option><option value="lume-muted">Muted</option><option value="lume-light">Light</option><option value="lume-inverse">Inverse</option><option value="lume-indigo">Indigo</option><option value="lume-cyan">Cyan</option><option value="lume-teal">Teal</option><option value="lume-high-contrast">High contrast</option><option value="lume-brand">Brand</option></select></label>
@@ -34,6 +35,8 @@ Use the controls to change the generated tooltip without editing markup. The pre
   </section>
 </div>
 
+<pre class="preview-source" data-lab-source-wrap><code data-lab-source class="language-html"></code></pre>
+
 ## Runtime behaviors
 
 The same Playground window can be used to inspect the runtime contract below.
@@ -55,6 +58,7 @@ The same Playground window can be used to inspect the runtime contract below.
 - Smart collision, boundary padding, show delay, hide delay, and trusted HTML use instance options.
 - Injected nodes are bound by `MutationObserver` without a manual `show()` call.
 - The single generated `.lume-tooltip` node is reused across triggers.
+- Source type changes generate a complete setup snippet for browser/CDN, ESM/CDN, npm, or JSR usage.
 
 ## Control reference
 
@@ -70,3 +74,5 @@ The same Playground window can be used to inspect the runtime contract below.
 | Boundary padding | Instance option | `0`–`64` | Keeps the tooltip away from the positioning boundary. |
 | Show/hide delay | Instance options | `0`–`2000` milliseconds | Delays tooltip activation or dismissal. |
 | Allow trusted HTML | `allowHTML` | Enabled or disabled | Renders trusted body content as HTML. Do not use with untrusted input. |
+
+The generated source block includes the stylesheet link, trigger markup, Lume initialization, and the selected runtime options. Browser/CDN output is suitable for a single CodePen-style HTML example.

@@ -9,6 +9,22 @@ const copy = async (value, button) => {
   window.setTimeout(() => { button.textContent = original; }, 1200);
 };
 
+const escapeCode = (value) => value.replaceAll('<', '&lt;').replaceAll('>', '&gt;');
+const highlightSource = (source) => {
+  const tokens = [];
+  const protect = (value, className) => {
+    const index = tokens.push(`<span class="${className}">${value}</span>`) - 1;
+    return `\u0000${index}\u0000`;
+  };
+  let output = escapeCode(source)
+    .replace(/(&lt;!--[\s\S]*?--&gt;)/g, (match) => protect(match, 'syntax-comment'))
+    .replace(/(&lt;\/?[a-z][\s\S]*?&gt;)/gi, (match) => protect(match, 'syntax-tag'))
+    .replace(/("(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|`(?:\\.|[^`\\])*`)/g, (match) => protect(match, 'syntax-string'))
+    .replace(/\b(import|from|const|new|true|false|class|type|module)\b/g, '<span class="syntax-keyword">$1</span>')
+    .replace(/\b(\d+)\b/g, '<span class="syntax-number">$1</span>');
+  return output.replace(/\u0000(\d+)\u0000/g, (_, index) => tokens[Number(index)]);
+};
+
 document.querySelectorAll('[data-copy]').forEach((button) => {
   button.addEventListener('click', () => copy(button.dataset.copy, button));
 });
@@ -90,6 +106,7 @@ if (document.querySelector('[data-lume]')) {
 const themeLab = document.querySelector('[data-theme-lab]');
 if (themeLab) {
   const controls = {
+    sourceType: themeLab.querySelector('[data-lab-source-type]'),
     title: themeLab.querySelector('[data-lab-title]'),
     text: themeLab.querySelector('[data-lab-text]'),
     theme: themeLab.querySelector('[data-lab-theme]'),
@@ -104,6 +121,7 @@ if (themeLab) {
     trigger: themeLab.querySelector('[data-lab-trigger]'),
     output: themeLab.querySelector('[data-lab-output]'),
   };
+  const sourceCode = themeLab.parentElement.querySelector('[data-lab-source]');
   const refreshPreview = () => {
     const instance = window.lumeInstance;
     if (!instance || instance.activeEl !== controls.trigger) return;
@@ -137,9 +155,26 @@ if (themeLab) {
       const contentAttribute = controls.html.checked ? 'data-lume-content' : 'data-lume';
       markup.textContent = `<button ${contentAttribute}="${controls.text.value}" data-lume-title="${controls.title.value}" data-lume-class="${controls.theme.value}" data-lume-direction="${controls.direction.value}" data-lume-motion="${controls.motion.value}" data-lume-offset="${controls.offset.value}">\n  Hover or focus\n</button>`;
     }
+    if (sourceCode) {
+      const attributeName = controls.html.checked ? 'data-lume-content' : 'data-lume';
+      const attributeValue = controls.text.value.replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
+      const titleValue = controls.title.value.replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
+      const trigger = `<button ${attributeName}="${attributeValue}" data-lume-title="${titleValue}" data-lume-class="${controls.theme.value}" data-lume-direction="${controls.direction.value}" data-lume-motion="${controls.motion.value}" data-lume-offset="${controls.offset.value}">\n  Hover or focus\n</button>`;
+      const options = `  smart: ${controls.smart.checked},\n  padding: ${Number(controls.padding.value) || 0},\n  showDelay: ${Number(controls.showDelay.value) || 0},\n  hideDelay: ${Number(controls.hideDelay.value) || 0},\n  allowHTML: ${controls.html.checked},`;
+      const sources = {
+        browser: `<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@staticcanvas/lume@0.3.0/src/lume.css">\n${trigger}\n<script src="https://cdn.jsdelivr.net/npm/@staticcanvas/lume@0.3.0/dist/lume.js"></script>\n<script>\n  new Lume({\n${options}\n  });\n</script>`,
+        esm: `<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@staticcanvas/lume@0.3.0/src/lume.css">\n${trigger}\n<script type="module">\n  import Lume from 'https://cdn.jsdelivr.net/npm/@staticcanvas/lume@0.3.0/dist/lume.mjs';\n  new Lume({\n${options}\n  });\n</script>`,
+        npm: `npm install @staticcanvas/lume\n\nimport Lume from '@staticcanvas/lume';\nimport '@staticcanvas/lume/css';\n\n${trigger}\n\nnew Lume({\n${options}\n});`,
+        jsr: `import { Lume } from 'jsr:@staticcanvas/lume';\nimport 'jsr:@staticcanvas/lume/css';\n\n${trigger}\n\nnew Lume({\n${options}\n});`,
+      };
+      const source = sources[controls.sourceType.value] || sources.browser;
+      sourceCode.className = controls.sourceType.value === 'npm' || controls.sourceType.value === 'jsr' ? 'language-javascript' : 'language-html';
+      sourceCode.textContent = source;
+      sourceCode.innerHTML = highlightSource(source);
+    }
     refreshPreview();
   };
-  [controls.title, controls.text, controls.theme, controls.direction, controls.motion, controls.offset, controls.padding, controls.showDelay, controls.hideDelay, controls.smart, controls.html].forEach((control) => {
+  [controls.sourceType, controls.title, controls.text, controls.theme, controls.direction, controls.motion, controls.offset, controls.padding, controls.showDelay, controls.hideDelay, controls.smart, controls.html].forEach((control) => {
     control.addEventListener(control.tagName === 'SELECT' || control.type === 'checkbox' ? 'change' : 'input', updateLab);
   });
   updateLab();
