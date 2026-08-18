@@ -34,8 +34,8 @@ Use the controls to change the generated tooltip without editing markup. The pre
     <div class="control-check"><label><input data-lab-html type="checkbox"> Trusted HTML mode</label><button class="control-info" type="button" data-lab-info="info-html" aria-expanded="false" aria-controls="info-html">i</button><span class="control-help" id="info-html" role="tooltip" hidden>Renders application-owned HTML through allowHTML. Never use it for untrusted input.</span></div>
     <div class="control-note">Trusted HTML is application-owned markup only. Use a popover or dialog for interactive content.</div>
     <div class="control-note">Smart collision detection remains enabled. Move the preview near a viewport edge to inspect the fallback direction.</div>
-    <label><span class="control-label">Tooltip title <button class="control-info" type="button" data-lab-info="info-title" aria-expanded="false" aria-controls="info-title">i</button></span><span class="control-help" id="info-title" role="tooltip" hidden>Optional heading displayed above the tooltip body.</span><input data-lab-title type="text" value="Live combination"></label>
-    <label><span class="control-label">Tooltip description <button class="control-info" type="button" data-lab-info="info-text" aria-expanded="false" aria-controls="info-text">i</button></span><span class="control-help" id="info-text" role="tooltip" hidden>Body text supports Lume formatting tokens. HTML is only rendered when trusted HTML mode is enabled.</span><input data-lab-text type="text" value="The selected configuration is applied to this tooltip."></label>
+    <label><span class="control-label">Tooltip title <button class="control-info" type="button" data-lab-info="info-title" aria-expanded="false" aria-controls="info-title">i</button></span><span class="control-help" id="info-title" role="tooltip" hidden>Optional heading displayed above the tooltip body. Lume formatting tokens are parsed here too.</span><textarea data-lab-title rows="2">Live combination</textarea></label>
+    <label><span class="control-label">Tooltip description <button class="control-info" type="button" data-lab-info="info-text" aria-expanded="false" aria-controls="info-text">i</button></span><span class="control-help" id="info-text" role="tooltip" hidden>Body text supports Lume formatting tokens. HTML is only rendered when trusted HTML mode is enabled.</span><textarea data-lab-text rows="4">The selected configuration is applied to this tooltip.</textarea></label>
     <div class="control-note">Formatting tokens: `{b}bold{/b}`, `{i}italic{/i}`, `{c}code{/c}`, `{s}small{/s}`, `{l}large{/l}`, `{u}underline{/u}`, `{mark}highlight{/mark}`, `{kbd}Ctrl+K{/kbd}`, `{ol}{li}first{/li}{/ol}`, and `{br}`.</div>
   </aside>
   <section class="playground-preview" aria-label="Live tooltip preview">
@@ -48,9 +48,12 @@ Use the controls to change the generated tooltip without editing markup. The pre
       <button class="preview-icon-trigger" data-lab-trigger data-lume="Icon-like controls should include an accessible name." data-lume-title="Icon trigger" aria-label="More information">?</button>
       <span class="preview-reference" aria-label="Reference element without tooltip">Reference</span>
     </div>
+  </section>
+  <section class="playground-code" aria-label="Generated Lume code">
     <code class="lab-output" data-lab-output>.lume-slate · top · fade · hover · 14px · intensity 1</code>
     <pre class="preview-source" data-lab-source-wrap><code data-lab-source class="language-html"></code></pre>
   </section>
+  <div class="playground-actions"><button class="button button-secondary" type="button" data-lab-reset>Reset configuration</button></div>
 </div>
 
 ## Runtime behaviors

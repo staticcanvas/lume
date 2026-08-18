@@ -552,7 +552,7 @@ export class Lume {
           // Ignore invalid icon URLs and keep the title text available.
         }
       }
-      if (config.title) header.appendChild(document.createTextNode(config.title));
+      if (config.title) header.appendChild(this._parseContent(config.title));
       header.style.display = config.title || hasIcon ? 'flex' : 'none';
     }
 

@@ -182,7 +182,9 @@ if (themeLab) {
     trigger: themeLab.querySelector('[data-lab-trigger]'),
     triggers: [...themeLab.querySelectorAll('[data-lab-trigger]')],
     output: themeLab.querySelector('[data-lab-output]'),
+    reset: themeLab.querySelector('[data-lab-reset]'),
   };
+  const inputControls = [controls.sourceType, controls.action, controls.align, controls.title, controls.text, controls.theme, controls.direction, controls.motion, controls.offset, controls.intensity, controls.padding, controls.showDelay, controls.hideDelay, controls.icon, controls.className, controls.selector, controls.container, controls.boundary, controls.smart, controls.autoInit, controls.observeMutations, controls.html];
   const sourceCode = themeLab.querySelector('[data-lab-source]');
   const refreshPreview = () => {
     const instance = window.lumeInstance;
@@ -190,6 +192,13 @@ if (themeLab) {
     const hideDelay = Math.max(0, Number(controls.hideDelay.value) || 0);
     instance.hide();
     window.setTimeout(() => instance.show(controls.trigger), hideDelay + 1);
+  };
+  const resetLab = () => {
+    inputControls.forEach((control) => {
+      if (control.type === 'checkbox') control.checked = control.defaultChecked;
+      else control.value = control.defaultValue;
+    });
+    updateLab();
   };
   const updateLab = () => {
     const instance = window.lumeInstance;
@@ -254,9 +263,10 @@ if (themeLab) {
     }
     refreshPreview();
   };
-  [controls.sourceType, controls.action, controls.align, controls.title, controls.text, controls.theme, controls.direction, controls.motion, controls.offset, controls.intensity, controls.padding, controls.showDelay, controls.hideDelay, controls.icon, controls.className, controls.selector, controls.container, controls.boundary, controls.smart, controls.autoInit, controls.observeMutations, controls.html].forEach((control) => {
+  inputControls.forEach((control) => {
     control.addEventListener(control.tagName === 'SELECT' || control.type === 'checkbox' ? 'change' : 'input', updateLab);
   });
+  controls.reset?.addEventListener('click', resetLab);
   window.addEventListener('lume:ready', updateLab, { once: true });
   updateLab();
 }

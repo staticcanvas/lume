@@ -94,6 +94,20 @@ describe('Lume Tooltip Engine', () => {
     expect(content.innerHTML).toBe('Help text');
   });
 
+  it('should parse formatting tokens in the optional title', () => {
+    const btn = document.createElement('button');
+    btn.setAttribute('data-lume', 'Description');
+    btn.setAttribute('data-lume-title', '{b}Formatted{/b} {c}title{/c}');
+    document.body.appendChild(btn);
+
+    lumeInstance = new Lume();
+    lumeInstance.show(btn);
+
+    const header = document.querySelector('.lume-header');
+    expect(header.querySelector('strong')?.textContent).toBe('Formatted');
+    expect(header.querySelector('code')?.textContent).toBe('title');
+  });
+
   it('should position each tooltip before activating its motion', () => {
     const btn = document.createElement('button');
     btn.setAttribute('data-lume', 'Help text');
