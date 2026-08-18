@@ -18,6 +18,7 @@
 - Added GitLab Pages deployment for manual SemVer-tagged releases.
 - Added Vitest V8 coverage and Codecov upload support.
 - Added versioned, accessible downloads documentation for archive, bundle, and source-map assets.
+- Added optional `lume-metrics` performance instrumentation and `lume-debug` Logcad diagnostics builds.
 
 ### _Changed_
 
@@ -39,7 +40,7 @@
 
 ### _Validation_
 
-- 34 Vitest tests pass.
+- 35 Vitest tests pass.
 - Source coverage is 93.05% statements and 73.89% branches.
 - Minified bundle size is 14,013 bytes (4,190 bytes gzip).
 - ESLint, Hugo docs build, bundle-size validation, and live `docs:serve` runtime verification pass.

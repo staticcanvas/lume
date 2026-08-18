@@ -48,6 +48,26 @@ The `require` condition resolves to `dist/lume.cjs`. CommonJS usage must run in 
 
 The browser build attaches `Lume` to `window` and is exposed through the package `browser` condition.
 
+### Optional metrics and debugging
+
+The core bundle remains unchanged. Install or load the optional tools only when you need diagnostics:
+
+```js {title="src/dev-tools.js"}
+import { Lume } from '@staticcanvas/lume';
+import { createLumeMetrics } from '@staticcanvas/lume/metrics';
+import { createLumeDebug } from '@staticcanvas/lume/debug';
+
+const lume = new Lume();
+const metrics = createLumeMetrics(lume);
+const debug = createLumeDebug(lume, { trace: false });
+
+console.table(metrics.snapshot());
+// metrics.dispose();
+// debug.dispose();
+```
+
+`lume-metrics` reports show requests, activations, hides, updates, repositions, average and maximum timing, active state, trigger count, and direction/motion totals. `lume-debug` sends lifecycle messages through [`@staticcanvas/logcad`](https://www.npmjs.com/package/@staticcanvas/logcad) v0.6 or later, including resolved coordinates and tooltip direction. Both controllers can be detached without destroying the Lume instance.
+
 ### JSR
 
 ```js {title="src/main.ts"}
@@ -65,6 +85,8 @@ JSR resolves the source export declared in `jsr.jsonc`.
 | `@staticcanvas/lume` | Browser | `dist/lume.js` | UMD browser build and `window.Lume`. |
 | `@staticcanvas/lume/css` | ESM tooling | `src/lume.css` | Base tooltip stylesheet. |
 | `jsr:@staticcanvas/lume` | Deno / JSR | `src/lume.js` | JSR source export. |
+| `@staticcanvas/lume/metrics` | ESM / CommonJS / browser | `dist/lume-metrics.*` | Optional performance and lifecycle measurements. |
+| `@staticcanvas/lume/debug` | ESM / CommonJS / browser | `dist/lume-debug.*` | Optional Logcad-powered lifecycle diagnostics. |
 
 ## Options
 

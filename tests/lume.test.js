@@ -4,6 +4,7 @@
 
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { Lume } from '../src/lume.js';
+import { createLumeMetrics } from '../src/lume-metrics.js';
 
 describe('Lume Tooltip Engine', () => {
   let lumeInstance = null;
@@ -35,6 +36,29 @@ describe('Lume Tooltip Engine', () => {
     expect(lumeInstance.options.motionIntensity).toBe(1);
     expect(lumeInstance.options.showDelay).toBe(0);
     expect(lumeInstance.options.hideDelay).toBe(0);
+  });
+
+  it('should expose optional performance metrics without changing the instance API', () => {
+    const btn = document.createElement('button');
+    btn.setAttribute('data-lume', 'Measured tooltip');
+    document.body.appendChild(btn);
+    lumeInstance = new Lume();
+
+    let clock = 100;
+    const metrics = createLumeMetrics(lumeInstance, { now: () => clock });
+    lumeInstance.show(btn);
+    clock = 108;
+    lumeInstance.reposition();
+
+    const snapshot = metrics.snapshot();
+    expect(snapshot.showRequests).toBe(1);
+    expect(snapshot.shown).toBe(1);
+    expect(snapshot.repositions).toBe(2);
+    expect(snapshot.triggerCount).toBe(1);
+    expect(snapshot.averageShowMs).toBe(0);
+    expect(snapshot.active).toBe(true);
+
+    metrics.dispose();
   });
 
   it('should instantiate with custom options', () => {

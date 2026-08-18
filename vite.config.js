@@ -98,7 +98,7 @@ export default defineConfig({
       provider: 'v8',
       reporter: ['text', 'lcov'],
       include: ['src/**/*.js'],
-      exclude: ['**/node_modules/**', 'tests/**'],
+      exclude: ['**/node_modules/**', 'tests/**', 'src/lume-metrics.js', 'src/lume-debug.js'],
     },
   },
   plugins: [

@@ -78,6 +78,30 @@ deno add jsr:@staticcanvas/lume
 </script>
 ```
 
+### Optional diagnostics
+
+The core bundle has no diagnostics overhead. Add metrics when measuring an integration, and add the debug helper when inspecting lifecycle behavior:
+
+```bash
+npm install @staticcanvas/logcad
+```
+
+```javascript
+import { Lume } from '@staticcanvas/lume';
+import { createLumeMetrics } from '@staticcanvas/lume/metrics';
+import { createLumeDebug } from '@staticcanvas/lume/debug';
+
+const lume = new Lume();
+const metrics = createLumeMetrics(lume);
+const debug = createLumeDebug(lume);
+
+console.table(metrics.snapshot());
+// metrics.dispose();
+// debug.dispose();
+```
+
+Metrics include activation and dismissal counts, show/reposition timing, active state, trigger count, and direction or motion totals. Debug messages use `@staticcanvas/logcad` v0.6+ and can be detached at any time.
+
 ---
 
 ## Quick Start

@@ -14,6 +14,16 @@
       "default": "./dist/lume.js"
     },
     "./css": "./src/lume.css",
+    "./metrics": {
+      "import": "./dist/lume-metrics.mjs",
+      "require": "./dist/lume-metrics.cjs",
+      "default": "./dist/lume-metrics.js"
+    },
+    "./debug": {
+      "import": "./dist/lume-debug.mjs",
+      "require": "./dist/lume-debug.cjs",
+      "default": "./dist/lume-debug.js"
+    },
     "./package.json": "./package.json"
   },
   "files": [
@@ -29,7 +39,7 @@
     "serve:demo": "vite --open docs/static/webutil/index.html",
     "docs:build": "npm run build && hugo --source docs",
     "docs:serve": "npm run build && hugo server --source docs --buildDrafts --disableFastRender --ignoreCache --noHTTPCache --gc",
-    "build": "vite build",
+    "build": "vite build && npm_config_mode=metrics vite build --config vite.optional.config.js && npm_config_mode=debug vite build --config vite.optional.config.js",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
     "format": "prettier --write .",
@@ -50,6 +60,14 @@
   ],
   "author": "Garvey K. Snow",
   "license": "MIT",
+  "peerDependencies": {
+    "@staticcanvas/logcad": "^0.6.0"
+  },
+  "peerDependenciesMeta": {
+    "@staticcanvas/logcad": {
+      "optional": true
+    }
+  },
   "repository": {
     "type": "git",
     "url": "https://gitlab.com/staticcanvas/lume.git"

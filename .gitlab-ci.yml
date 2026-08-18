@@ -359,6 +359,12 @@ generate:generic:release:metadata:
           $_.file_name -like "$env:CI_PROJECT_NAME-*.tar.gz"
       })
 
+      # Optional diagnostics are published alongside the core browser builds.
+      $all_links += @($links | Where-Object {
+          $_.file_name -like "$env:CI_PROJECT_NAME-metrics*" -or
+          $_.file_name -like "$env:CI_PROJECT_NAME-debug*"
+      })
+
       # 🔍 DEBUG: Print the count to the logs so we know if it worked
       Write-Host "🔹 Found $($all_links.Count) matching files."
 
