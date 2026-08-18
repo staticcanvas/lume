@@ -1,6 +1,6 @@
 .preview-source{margin-top:18px}
-.syntax-comment{color:#6b7f93}
-.syntax-tag{color:#7dd3fc}
-.syntax-string{color:#fbbf24}
-.syntax-keyword{color:#c4b5fd}
-.syntax-number{color:#86efac}
+.preview-source code .syntax-comment{color:#6b7f93}
+.preview-source code .syntax-tag{color:#7dd3fc}
+.preview-source code .syntax-string{color:#fbbf24}
+.preview-source code .syntax-keyword{color:#c4b5fd}
+.preview-source code .syntax-number{color:#86efac}

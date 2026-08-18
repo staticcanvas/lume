@@ -29,13 +29,12 @@ Use the controls to change the generated tooltip without editing markup. The pre
     <div class="preview-header"><span>Preview</span><span class="preview-status"><i></i> Lume instance</span></div>
     <div class="lab-stage"><button class="theme-trigger" data-lab-trigger data-lume="The selected configuration is applied to this tooltip." data-lume-title="Live combination" data-lume-class="lume-slate" data-lume-direction="top" data-lume-motion="fade" data-lume-offset="12">Hover or focus</button></div>
     <code class="lab-output" data-lab-output>.lume-slate · top · fade · 12px</code>
+    <pre class="preview-source" data-lab-source-wrap><code data-lab-source class="language-html"></code></pre>
     <pre class="preview-markup"><code data-lab-markup>&lt;button data-lume data-lume-class="lume-slate" data-lume-direction="top" data-lume-motion="fade"&gt;
   Hover or focus
 &lt;/button&gt;</code></pre>
   </section>
 </div>
-
-<pre class="preview-source" data-lab-source-wrap><code data-lab-source class="language-html"></code></pre>
 
 ## Runtime behaviors
 

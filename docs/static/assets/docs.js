@@ -121,7 +121,7 @@ if (themeLab) {
     trigger: themeLab.querySelector('[data-lab-trigger]'),
     output: themeLab.querySelector('[data-lab-output]'),
   };
-  const sourceCode = themeLab.parentElement.querySelector('[data-lab-source]');
+  const sourceCode = themeLab.querySelector('[data-lab-source]');
   const refreshPreview = () => {
     const instance = window.lumeInstance;
     if (!instance || instance.activeEl !== controls.trigger) return;
