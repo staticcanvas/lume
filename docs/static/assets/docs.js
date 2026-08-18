@@ -90,11 +90,17 @@ if (document.querySelector('[data-lume]')) {
 const themeLab = document.querySelector('[data-theme-lab]');
 if (themeLab) {
   const controls = {
+    title: themeLab.querySelector('[data-lab-title]'),
+    text: themeLab.querySelector('[data-lab-text]'),
     theme: themeLab.querySelector('[data-lab-theme]'),
     direction: themeLab.querySelector('[data-lab-direction]'),
     motion: themeLab.querySelector('[data-lab-motion]'),
     offset: themeLab.querySelector('[data-lab-offset]'),
-    text: themeLab.querySelector('[data-lab-text]'),
+    padding: themeLab.querySelector('[data-lab-padding]'),
+    showDelay: themeLab.querySelector('[data-lab-show-delay]'),
+    hideDelay: themeLab.querySelector('[data-lab-hide-delay]'),
+    smart: themeLab.querySelector('[data-lab-smart]'),
+    html: themeLab.querySelector('[data-lab-html]'),
     trigger: themeLab.querySelector('[data-lab-trigger]'),
     output: themeLab.querySelector('[data-lab-output]'),
   };
@@ -105,20 +111,36 @@ if (themeLab) {
     window.requestAnimationFrame(() => instance.show(controls.trigger));
   };
   const updateLab = () => {
+    const instance = window.lumeInstance;
     controls.trigger.dataset.lumeClass = controls.theme.value;
     controls.trigger.dataset.lumeDirection = controls.direction.value;
     controls.trigger.dataset.lumeMotion = controls.motion.value;
     controls.trigger.dataset.lumeOffset = controls.offset.value;
+    controls.trigger.dataset.lumeTitle = controls.title.value;
     controls.trigger.dataset.lume = controls.text.value;
+    if (controls.html.checked) {
+      controls.trigger.dataset.lumeContent = controls.text.value;
+      delete controls.trigger.dataset.lume;
+    } else {
+      delete controls.trigger.dataset.lumeContent;
+    }
+    if (instance) {
+      instance.options.smart = controls.smart.checked;
+      instance.options.padding = Number(controls.padding.value) || 0;
+      instance.options.showDelay = Number(controls.showDelay.value) || 0;
+      instance.options.hideDelay = Number(controls.hideDelay.value) || 0;
+      instance.options.allowHTML = controls.html.checked;
+    }
     controls.output.textContent = `.${controls.theme.value} · ${controls.direction.value} · ${controls.motion.value} · ${controls.offset.value}px`;
     const markup = themeLab.querySelector('[data-lab-markup]');
     if (markup) {
-      markup.textContent = `<button data-lume="${controls.text.value}" data-lume-class="${controls.theme.value}" data-lume-direction="${controls.direction.value}" data-lume-motion="${controls.motion.value}" data-lume-offset="${controls.offset.value}">\n  Hover or focus\n</button>`;
+      const contentAttribute = controls.html.checked ? 'data-lume-content' : 'data-lume';
+      markup.textContent = `<button ${contentAttribute}="${controls.text.value}" data-lume-title="${controls.title.value}" data-lume-class="${controls.theme.value}" data-lume-direction="${controls.direction.value}" data-lume-motion="${controls.motion.value}" data-lume-offset="${controls.offset.value}">\n  Hover or focus\n</button>`;
     }
     refreshPreview();
   };
-  Object.values(controls).slice(0, 5).forEach((control) => {
-    control.addEventListener(control.tagName === 'SELECT' ? 'change' : 'input', updateLab);
+  [controls.title, controls.text, controls.theme, controls.direction, controls.motion, controls.offset, controls.padding, controls.showDelay, controls.hideDelay, controls.smart, controls.html].forEach((control) => {
+    control.addEventListener(control.tagName === 'SELECT' || control.type === 'checkbox' ? 'change' : 'input', updateLab);
   });
   updateLab();
 }
