@@ -1,6 +1,6 @@
 {
   "name": "@staticcanvas/lume",
-  "version": "0.9.0",
+  "version": "0.20.3",
   "description": "Zero-dependency contextual tooltip engine with smart collision detection and DOM mutation awareness.",
   "type": "module",
   "main": "./dist/lume.cjs",

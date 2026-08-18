@@ -42,9 +42,10 @@ stages:
   - lint
   - test
   - build
+  - coverage
   - deploy
   - release
-  - coverage
+  - notify
 # ------------------------------------------------------
 # Lint stage
 # ------------------------------------------------------
@@ -122,26 +123,6 @@ build:
   allow_failure: false
 
 # ------------------------------------------------------
-# GitLab Pages documentation deployment
-# Runs manually for strict SemVer tags.
-# ------------------------------------------------------
-pages:
-  extends: .manual_release_on_semver_tag
-  stage: deploy
-  script:
-    - echo "📚 Building Hugo documentation..."
-    - npm ci
-    - pwsh ./tools/Get-ReleaseDownloads.ps1 -ProjectId "$CI_PROJECT_ID" -PackageName "$CI_PROJECT_NAME" -ProjectName "$CI_PROJECT_NAME" -Namespace "$CI_PROJECT_NAMESPACE" -ApiUrl "$CI_API_V4_URL" -ApiToken "$CI_JOB_TOKEN" -OutputPath docs/data/releases.json
-    - npm run docs:build
-    - mv docs/public public
-  artifacts:
-    paths:
-      - public
-    expire_in: 1 week
-  pages: true
-  allow_failure: false
-
-# ------------------------------------------------------
 # Deploy to Generic Package Registry
 # ------------------------------------------------------
 deploy:generic:
@@ -203,7 +184,6 @@ deploy:npm:manual:
   script:
     - echo "🟢 Publishing to npm..."
     - npm install -g npm@latest
-    - npm ci
     - npm whoami
     - npm publish --access public
     - echo "✅ Published to npm!"
@@ -245,7 +225,6 @@ deploy:npm:auto:
   script:
     - echo "🟢 Auto-publishing to npm..."
     - npm install -g npm@latest
-    - npm ci
     - npm publish --access public
     - echo "✅ Published to npm!"
   environment:
@@ -271,7 +250,7 @@ publish:jsr:auto:
     - echo "🔎 Checking registry for ${PACKAGE_NAME}@${PACKAGE_VERSION}..."
 
     - |
-      if npx jsr view @${CI_PROJECT_NAMESPACE}/${CI_PROJECT_NAME}@${PACKAGE_VERSION} >/dev/null 2>&1; then
+      if npx jsr view "${PACKAGE_NAME}@${PACKAGE_VERSION}" >/dev/null 2>&1; then
         echo "🛑 JSR package already exists. Skipping publish."
         exit 0
       else
@@ -283,7 +262,7 @@ publish:jsr:auto:
     - npx jsr publish --token ${JSR_API_KEY} --allow-dirty
   environment:
     name: JSR
-    url: https://www.jsr.io/npm/@${CI_PROJECT_NAMESPACE}/${CI_PROJECT_NAME}/v/${PACKAGE_VERSION}
+    url: https://jsr.io/${PACKAGE_NAME}/v/${PACKAGE_VERSION}
 
 generate:generic:release:metadata:
   extends: .release_on_semver_tag
@@ -539,3 +518,60 @@ release:gitlab:
         --ref "$CI_COMMIT_SHA" \
         --description "$DESCRIPTION" \
         $ASSET_FLAGS
+
+# ------------------------------------------------------
+# GitLab Pages documentation deployment
+# Runs manually for strict SemVer tags.
+# ------------------------------------------------------
+pages:
+  extends: .manual_release_on_semver_tag
+  stage: release
+  needs: [release:gitlab]
+  script:
+    - echo "📚 Building Hugo documentation..."
+    - npm ci
+    - pwsh ./tools/Get-ReleaseDownloads.ps1 -ProjectId "$CI_PROJECT_ID" -PackageName "$CI_PROJECT_NAME" -ProjectName "$CI_PROJECT_NAME" -Namespace "$CI_PROJECT_NAMESPACE" -ApiUrl "$CI_API_V4_URL" -ApiToken "$CI_JOB_TOKEN" -OutputPath docs/data/releases.json
+    - npm run docs:build
+    - mv docs/public public
+  artifacts:
+    paths:
+      - public
+    expire_in: 1 week
+  pages: true
+  allow_failure: false
+
+generate-runtime-badge:
+  stage: notify
+  rules:
+    - when: always
+  tags:
+    - docker
+  script:
+    - chmod +x ./tools/Calculate-Runtime.ps1 ./tools/Generate-Badge.ps1
+    - |
+      pwsh -NoProfile -Command '
+        $runtime = & ./tools/Calculate-Runtime.ps1
+
+        ./tools/Generate-Badge.ps1 `
+          -Label "runtime" `
+          -Message $runtime `
+          -Style "flat" `
+          -IncludeIcon `
+          -LabelColor "#555" `
+          -MessageColor "#007acc" `
+          -OutputPath "runtime-badge-flat.svg"
+
+        ./tools/Generate-Badge.ps1 `
+          -Label "runtime" `
+          -Message $runtime `
+          -Style "for-the-badge" `
+          -IncludeIcon `
+          -LabelColor "#555" `
+          -MessageColor "#007acc" `
+          -OutputPath "runtime-badge-for-the-badge.svg"
+      '
+  artifacts:
+    paths:
+      - runtime-badge-flat.svg
+      - runtime-badge-for-the-badge.svg
+    expire_in: never
