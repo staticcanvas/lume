@@ -45,6 +45,7 @@ stages:
   - deploy
   - release
   - coverage
+  - notify
 # ------------------------------------------------------
 # Lint stage
 # ------------------------------------------------------
@@ -128,6 +129,8 @@ build:
 pages:
   extends: .manual_release_on_semver_tag
   stage: deploy
+  needs:
+    - ['gitlab:release']
   script:
     - echo "📚 Building Hugo documentation..."
     - npm ci
@@ -539,3 +542,39 @@ release:gitlab:
         --ref "$CI_COMMIT_SHA" \
         --description "$DESCRIPTION" \
         $ASSET_FLAGS
+
+generate-runtime-badge:
+  stage: notify
+  rules:
+    - when: always
+  tags:
+    - docker
+  script:
+    - chmod +x ./tools/Calculate-Runtime.ps1 ./tools/Generate-Badge.ps1
+    - |
+      pwsh -NoProfile -Command '
+        $runtime = & ./tools/Calculate-Runtime.ps1
+
+        ./tools/Generate-Badge.ps1 `
+          -Label "runtime" `
+          -Message $runtime `
+          -Style "flat" `
+          -IncludeIcon `
+          -LabelColor "#555" `
+          -MessageColor "#007acc" `
+          -OutputPath "runtime-badge-flat.svg"
+
+        ./tools/Generate-Badge.ps1 `
+          -Label "runtime" `
+          -Message $runtime `
+          -Style "for-the-badge" `
+          -IncludeIcon `
+          -LabelColor "#555" `
+          -MessageColor "#007acc" `
+          -OutputPath "runtime-badge-for-the-badge.svg"
+      '
+  artifacts:
+    paths:
+      - runtime-badge-flat.svg
+      - runtime-badge-for-the-badge.svg
+    expire_in: never
