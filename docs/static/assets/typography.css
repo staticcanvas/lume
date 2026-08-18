@@ -83,6 +83,13 @@ body {
   font-weight: 600;
 }
 
+/* Keep the primary navigation inside the document row so it cannot cover the footer. */
+.sidebar {
+  height: max-content;
+  max-height: calc(100vh - 128px);
+  overflow: auto;
+}
+
 .edit-link {
   display: inline-block;
   margin-top: 22px;
@@ -141,6 +148,11 @@ body {
 }
 
 @media (max-width: 900px) {
+  .sidebar {
+    height: auto;
+    max-height: none;
+  }
+
   :root {
     --content-size: 1.03rem;
     --code-size: 0.88rem;
@@ -161,6 +173,15 @@ body {
   .doc-body p,
   .doc-body li {
     line-height: 1.7;
+  }
+
+  .site-layout,
+  .main-content,
+  .doc-layout,
+  .doc-page,
+  .doc-body {
+    min-width: 0;
+    max-width: 100%;
   }
 
   .doc-body pre,
