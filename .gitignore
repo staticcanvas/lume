@@ -32,6 +32,11 @@ automation-devops
 # Local task-list backup
 pending-tasks copy.md
 
+# Local devt task tracker state
+devtracker-source.md
+devtracker-pending.md
+devtracker-archive.md
+
 # context source
 context-source/
 
