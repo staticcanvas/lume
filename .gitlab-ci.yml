@@ -123,28 +123,6 @@ build:
   allow_failure: false
 
 # ------------------------------------------------------
-# GitLab Pages documentation deployment
-# Runs manually for strict SemVer tags.
-# ------------------------------------------------------
-pages:
-  extends: .manual_release_on_semver_tag
-  stage: deploy
-  needs:
-    - ['gitlab:release']
-  script:
-    - echo "📚 Building Hugo documentation..."
-    - npm ci
-    - pwsh ./tools/Get-ReleaseDownloads.ps1 -ProjectId "$CI_PROJECT_ID" -PackageName "$CI_PROJECT_NAME" -ProjectName "$CI_PROJECT_NAME" -Namespace "$CI_PROJECT_NAMESPACE" -ApiUrl "$CI_API_V4_URL" -ApiToken "$CI_JOB_TOKEN" -OutputPath docs/data/releases.json
-    - npm run docs:build
-    - mv docs/public public
-  artifacts:
-    paths:
-      - public
-    expire_in: 1 week
-  pages: true
-  allow_failure: false
-
-# ------------------------------------------------------
 # Deploy to Generic Package Registry
 # ------------------------------------------------------
 deploy:generic:
@@ -543,8 +521,30 @@ release:gitlab:
         --description "$DESCRIPTION" \
         $ASSET_FLAGS
 
+# ------------------------------------------------------
+# GitLab Pages documentation deployment
+# Runs manually for strict SemVer tags.
+# ------------------------------------------------------
+pages:
+  extends: .manual_release_on_semver_tag
+  stage: release
+  needs: [release:gitlab]
+  script:
+    - echo "📚 Building Hugo documentation..."
+    - npm ci
+    - pwsh ./tools/Get-ReleaseDownloads.ps1 -ProjectId "$CI_PROJECT_ID" -PackageName "$CI_PROJECT_NAME" -ProjectName "$CI_PROJECT_NAME" -Namespace "$CI_PROJECT_NAMESPACE" -ApiUrl "$CI_API_V4_URL" -ApiToken "$CI_JOB_TOKEN" -OutputPath docs/data/releases.json
+    - npm run docs:build
+    - mv docs/public public
+  artifacts:
+    paths:
+      - public
+    expire_in: 1 week
+  pages: true
+  allow_failure: false
+
 generate-runtime-badge:
   stage: notify
+  needs: [pages]
   rules:
     - when: always
   tags:
