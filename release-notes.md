@@ -11,6 +11,7 @@
 - Added configurable motion intensity and show/hide delays.
 - Added safe rich-text formatting tokens for trusted lightweight content.
 - Added optional application-owned SVG icons before tooltip titles with accessible decorative semantics.
+- Added configurable left, center, or right horizontal alignment for top and bottom tooltip placement.
 - Added representative playground triggers, syntax-highlighted HTML examples, and package endpoint examples for npm, pnpm, Bun, jsDelivr, and JSR.
 - Added npm, JSR, and Codecov Shields.io badges.
 - Added GitLab Pages deployment for manual SemVer-tagged releases.
@@ -25,6 +26,7 @@
 - Documentation layout uses fluid width below 1440px and wider typography for readability.
 - Documentation and playground layouts are responsive from 360px through tablet and desktop widths, with touch-sized controls and reduced-motion support.
 - `npm run docs:serve` rebuilds the current browser bundle before starting Hugo and serves the generated `lume.mjs` runtime with cache-busting URLs.
+- Tooltip entry animations are suppressed after measurement so every activation stays anchored to its trigger.
 
 ### _Fixed_
 
@@ -34,7 +36,7 @@
 
 ### _Validation_
 
-- 32 Vitest tests pass.
-- Source coverage is 93.75% statements and 74.09% branches.
-- Minified bundle size is 13,474 bytes (4,079 bytes gzip).
+- 33 Vitest tests pass.
+- Source coverage is 93.02% statements and 73.63% branches.
+- Minified bundle size is 13,918 bytes (4,165 bytes gzip).
 - ESLint, Hugo docs build, bundle-size validation, and live `docs:serve` runtime verification pass.

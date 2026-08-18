@@ -57,6 +57,7 @@ See the [theme reference]({{< relref "/themes" >}}) for all twenty included vari
 | `data-lume-content` | `string` | `''` | Text content override with optional Lume formatting tokens. |
 | `data-lume-title` | `string` | `''` | Optional header text. |
 | `data-lume-icon` | `string` | `''` | Optional application-owned SVG URL shown before the title. Invalid URL schemes are ignored. |
+| `data-lume-align` | `left \| center \| right` | `center` | Horizontal alignment for top and bottom placement. |
 | `data-lume-direction` | `top \| bottom \| left \| right` | `top` | Preferred placement direction. |
 | `data-lume-offset` | `number` | Instance `offset` | Per-trigger distance override. |
 | `data-lume-class` | `string` | Instance `className` | Additional tooltip class. |

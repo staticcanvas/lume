@@ -358,6 +358,7 @@ Override CSS custom properties on `:root` or `.lume-tooltip`:
 | `offset`    | `number`         | `14`            | Pixel offset distance between the target element and tooltip body.              |
 | `smart`     | `boolean`        | `true`          | Enables boundary collision detection and auto-direction flipping.               |
 | `className` | `string`         | `""`            | Additional CSS class string appended to the tooltip container.                  |
+| `align`     | `left \| center \| right` | `center`         | Horizontal alignment for top and bottom tooltip placement.                       |
 | `action`    | `hover \| click` | `hover`         | Trigger activation model; click supports mouse, touch, and keyboard activation. |
 | `container` | `HTMLElement`    | `document.body` | Parent container to which the tooltip element is appended.                      |
 | `autoInit`  | `boolean`        | `true`          | Executes initial DOM query and registers MutationObserver automatically.        |
@@ -370,6 +371,7 @@ Override CSS custom properties on `:root` or `.lume-tooltip`:
 | `data-lume-content`   | `string`         | `""`    | Explicit content override; rendered as text with optional Lume formatting tokens. |
 | `data-lume-title`     | `string`         | `""`    | Optional header title text rendered inside `.lume-header`.                        |
 | `data-lume-icon`      | `string`         | `""`    | Optional application-owned SVG URL rendered before the title.                     |
+| `data-lume-align`     | `left \| center \| right` | `center` | Horizontal alignment for top and bottom placement.                         |
 | `data-lume-direction` | `string`         | `"top"` | Preferred placement vector: `"top"`, `"bottom"`, `"left"`, or `"right"`.          |
 | `data-lume-offset`    | `number`         | `14`    | Per-element pixel offset distance override.                                       |
 | `data-lume-class`     | `string`         | `""`    | Per-element custom CSS class override.                                            |

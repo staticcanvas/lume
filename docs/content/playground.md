@@ -79,6 +79,7 @@ The same Playground window can be used to inspect the runtime contract below.
 | Tooltip title | `data-lume-title` | Text | Sets the optional heading. |
 | Tooltip text | `data-lume` / `data-lume-content` | Text with Lume formatting tokens | Sets the tooltip body without parsing HTML. |
 | Direction | `data-lume-direction` | `top`, `bottom`, `left`, `right` | Sets the preferred placement. |
+| Alignment | `data-lume-align` / `align` | `left`, `center`, `right` | Aligns top or bottom tooltips with the trigger edge. |
 | Motion | `data-lume-motion` | `fade`, `lift`, `scale`, `slide`, `pop`, `blur`, `bounce`, `swing`, `flip`, `none` | Selects the visual entry behavior. |
 | Offset | `data-lume-offset` | `0`–`64` | Sets the target-to-tooltip distance in pixels. |
 | Motion intensity | `data-lume-intensity` / `motionIntensity` | `0`–`3` | Scales the selected motion strength. |

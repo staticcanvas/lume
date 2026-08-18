@@ -26,6 +26,8 @@ export interface LumeOptions {
   motion?: 'fade' | 'lift' | 'scale' | 'slide' | 'pop' | 'blur' | 'bounce' | 'swing' | 'flip' | 'none';
   /** Optional application-owned SVG URL shown before the tooltip title. */
   icon?: string;
+  /** Horizontal alignment for top and bottom tooltip placement. */
+  align?: 'left' | 'center' | 'right';
   /**
    * Trigger interaction model. Click mode supports mouse, touch, and keyboard activation.
    * @default 'hover'
@@ -81,6 +83,7 @@ export interface LumeOptions {
 export interface LumeElementConfig {
   title: string;
   icon: string;
+  align: 'left' | 'center' | 'right';
   content: string;
   direction: 'top' | 'bottom' | 'left' | 'right';
   offset: number;

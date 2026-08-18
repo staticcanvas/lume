@@ -16,6 +16,7 @@ export class Lume {
    * @param {string} [options.className=''] - Custom CSS class appended to tooltip element.
    * @param {'fade'|'lift'|'scale'|'slide'|'pop'|'blur'|'bounce'|'swing'|'flip'|'none'} [options.motion='fade'] - Visual motion preset.
    * @param {string} [options.icon=''] - Optional application-owned SVG URL shown before the tooltip title.
+   * @param {'left'|'center'|'right'} [options.align='center'] - Horizontal alignment for top and bottom tooltip placement.
    * @param {'hover'|'click'} [options.action='hover'] - Trigger interaction model. Click mode supports mouse, touch, and keyboard activation.
    * @param {number} [options.motionIntensity=1] - Scales the strength of the selected motion preset from 0 to 3.
    * @param {number} [options.showDelay=0] - Delay in milliseconds before showing a tooltip.
@@ -35,6 +36,7 @@ export class Lume {
       className: '',
       motion: 'fade',
       icon: '',
+      align: 'center',
       action: 'hover',
       motionIntensity: 1,
       showDelay: 0,
@@ -108,6 +110,12 @@ export class Lume {
         console.warn(`[Lume] Invalid action; using hover.`);
       }
       this.options.action = 'hover';
+    }
+    if (!['left', 'center', 'right'].includes(this.options.align)) {
+      if (typeof console !== 'undefined' && typeof console.warn === 'function') {
+        console.warn(`[Lume] Invalid align; using center.`);
+      }
+      this.options.align = 'center';
     }
 
     if (typeof this.options.selector !== 'string' || !this.options.selector.trim()) {
@@ -267,11 +275,12 @@ export class Lume {
    * Resolves configuration for a specific trigger element.
    * @param {HTMLElement} el - Trigger element.
    * @private
-   * @returns {{ title: string, content: string, icon: string, direction: string, offset: number, customClass: string, motion: string, motionIntensity: number, action: string }}
+   * @returns {{ title: string, content: string, icon: string, align: string, direction: string, offset: number, customClass: string, motion: string, motionIntensity: number, action: string }}
    */
   _getElementConfig(el) {
     const title = el.getAttribute('data-lume-title') || '';
     const icon = el.getAttribute('data-lume-icon') || this.options.icon || '';
+    const requestedAlign = el.getAttribute('data-lume-align') || this.options.align;
     const content = el.getAttribute('data-lume-content') || el.getAttribute('data-lume') || '';
     const direction = el.getAttribute('data-lume-direction') || 'top';
     const rawOffset = el.getAttribute('data-lume-offset');
@@ -288,6 +297,7 @@ export class Lume {
     return {
       title,
       icon,
+      align: ['left', 'center', 'right'].includes(requestedAlign) ? requestedAlign : 'center',
       content,
       direction: ['top', 'bottom', 'left', 'right'].includes(direction) ? direction : 'top',
       offset: Number.isNaN(offset) ? this.options.offset : offset,
@@ -446,11 +456,11 @@ export class Lume {
     switch (dir) {
       case 'top':
         top = coordinateY - tip.height - offset;
-        left = coordinateX + target.width / 2 - tip.width / 2;
+        left = config.align === 'left' ? coordinateX : config.align === 'right' ? coordinateRight - tip.width : coordinateX + target.width / 2 - tip.width / 2;
         break;
       case 'bottom':
         top = coordinateBottom + offset;
-        left = coordinateX + target.width / 2 - tip.width / 2;
+        left = config.align === 'left' ? coordinateX : config.align === 'right' ? coordinateRight - tip.width : coordinateX + target.width / 2 - tip.width / 2;
         break;
       case 'left':
         top = coordinateY + target.height / 2 - tip.height / 2;
@@ -611,6 +621,7 @@ export class Lume {
       intensity: 'data-lume-intensity',
       action: 'data-lume-action',
       icon: 'data-lume-icon',
+      align: 'data-lume-align',
     };
     for (const [key, attribute] of Object.entries(attributes)) {
       if (values[key] !== undefined) el.setAttribute(attribute, String(values[key]));

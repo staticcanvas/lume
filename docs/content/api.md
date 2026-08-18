@@ -76,6 +76,7 @@ JSR resolves the source export declared in `jsr.jsonc`.
 | `className` | `string` | `''` | Class appended to the generated tooltip. |
 | `motion` | `fade \| lift \| scale \| slide \| pop \| blur \| bounce \| swing \| flip \| none` | `fade` | Visual motion preset. |
 | `icon` | `string` | `''` | Optional application-owned SVG URL shown before the title. |
+| `align` | `left \| center \| right` | `center` | Horizontal alignment for top and bottom placement. |
 | `action` | `hover \| click` | `hover` | Trigger activation model; click supports mouse, touch, and keyboard activation. |
 | `motionIntensity` | `number` | `1` | Motion strength multiplier, clamped from `0` to `3`. |
 | `allowHTML` | `boolean` | `false` | Render trusted `data-lume-content` as HTML when explicitly enabled. |

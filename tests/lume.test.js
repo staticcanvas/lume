@@ -30,6 +30,7 @@ describe('Lume Tooltip Engine', () => {
     expect(lumeInstance.options.offset).toBe(14);
     expect(lumeInstance.options.smart).toBe(true);
     expect(lumeInstance.options.motion).toBe('fade');
+    expect(lumeInstance.options.align).toBe('center');
     expect(lumeInstance.options.action).toBe('hover');
     expect(lumeInstance.options.motionIntensity).toBe(1);
     expect(lumeInstance.options.showDelay).toBe(0);
@@ -215,6 +216,28 @@ describe('Lume Tooltip Engine', () => {
 
     const tooltip = document.querySelector('.lume-tooltip');
     expect(tooltip.classList.contains('lume-dir-right')).toBe(true);
+  });
+
+  it('should align top and bottom tooltips to the trigger edge', () => {
+    const btn = document.createElement('button');
+    btn.setAttribute('data-lume', 'Aligned tooltip');
+    btn.setAttribute('data-lume-direction', 'top');
+    document.body.appendChild(btn);
+    vi.spyOn(btn, 'getBoundingClientRect').mockReturnValue({
+      top: 200, bottom: 240, left: 100, right: 200, width: 100, height: 40,
+    });
+
+    lumeInstance = new Lume({ smart: false, padding: 0 });
+    lumeInstance._create();
+    vi.spyOn(lumeInstance.tooltip, 'getBoundingClientRect').mockReturnValue({
+      top: 0, bottom: 30, left: 0, right: 40, width: 40, height: 30,
+    });
+
+    for (const [align, expected] of [['left', '100px'], ['center', '130px'], ['right', '160px']]) {
+      btn.setAttribute('data-lume-align', align);
+      lumeInstance.show(btn);
+      expect(lumeInstance.tooltip.style.getPropertyValue('--lume-x')).toBe(expected);
+    }
   });
 
   it('should apply a per-element motion preset and aria relationship', () => {
