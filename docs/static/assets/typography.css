@@ -89,7 +89,7 @@ body {
   max-height: calc(100vh - 128px);
   overflow: auto;
   scrollbar-width: thin;
-  scrollbar-color: var(--blue) transparent;
+  scrollbar-color: color-mix(in srgb, var(--blue) 30%, transparent) transparent;
 }
 
 .sidebar::-webkit-scrollbar {
@@ -102,6 +102,16 @@ body {
 
 .sidebar::-webkit-scrollbar-thumb {
   border-radius: 999px;
+  background: color-mix(in srgb, var(--blue) 30%, transparent);
+}
+
+.sidebar:hover,
+.sidebar.sidebar-scrolling {
+  scrollbar-color: var(--blue) transparent;
+}
+
+.sidebar:hover::-webkit-scrollbar-thumb,
+.sidebar.sidebar-scrolling::-webkit-scrollbar-thumb {
   background: var(--blue);
 }
 

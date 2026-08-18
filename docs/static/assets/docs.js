@@ -110,6 +110,12 @@ document.querySelector('[data-theme-toggle]')?.addEventListener('click', () => {
 
 const menuButton = document.querySelector('[data-menu-toggle]');
 const sidebar = document.querySelector('[data-sidebar]');
+let sidebarScrollTimer;
+sidebar?.addEventListener('scroll', () => {
+  sidebar.classList.add('sidebar-scrolling');
+  clearTimeout(sidebarScrollTimer);
+  sidebarScrollTimer = setTimeout(() => sidebar.classList.remove('sidebar-scrolling'), 700);
+}, { passive: true });
 menuButton?.addEventListener('click', () => {
   const expanded = menuButton.getAttribute('aria-expanded') === 'true';
   menuButton.setAttribute('aria-expanded', String(!expanded));
