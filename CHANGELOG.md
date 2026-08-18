@@ -5,10 +5,39 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [0.3.0] - 2026-08-18
+## [Unreleased]
 
 ### Added
 
+- Added the dedicated downloads page with versioned release assets and accessible download links.
+- Added format and HTML-content guides with live tooltip examples.
+- Added optional `lume-metrics.js` and `lume-debug.js` builds for performance and Logcad diagnostics.
+
+### Changed
+
+- Expanded the playground with grouped configuration controls, fullscreen mode, metrics/debug toggles, and formatted code examples.
+- Improved documentation search with relevance ranking, multi-word queries, highlighted matches, contextual snippets, and keyboard navigation.
+- Improved responsive documentation behavior across 360px mobile, tablet, and desktop layouts.
+- Refined the narrow splash preview grid so example labels remain readable and aligned.
+
+### Fixed
+
+- Added an idle fade to the documentation sidebar scrollbar; it becomes fully visible on hover and during scrolling.
+- Kept the splash preview centered while giving its narrow mobile artwork enough width for the example controls.
+
+## [0.9.0] - 2026-08-18
+
+### Added
+
+- Core `Lume` tooltip engine class with zero dependencies.
+- Hardware-accelerated positioning utilizing `translate3d(x, y, 0)`.
+- Smart boundary collision detection for automatic direction flipping (`top`, `bottom`, `left`, `right`).
+- HTML5 data attribute declarative configuration (`data-lume`, `data-lume-title`, `data-lume-content`, `data-lume-direction`, `data-lume-offset`, `data-lume-class`).
+- MutationObserver automation for auto-binding dynamic elements and auto-cleaning removed elements.
+- Reusable DOM tooltip singleton architecture.
+- Modular build configurations for ESM, CJS, UMD, and minified bundles.
+- JSR package configuration (`jsr.jsonc`) and TypeScript typings (`lume.d.ts`).
+- Full CSS styling suite with CSS custom properties and directional arrow mechanics (`lume.css`).
 - Hugo documentation site with getting started, API, guides, theme gallery, playground, FAQ, accessibility, browser support, and comparison pages.
 - Twenty documented themes and ten motion presets with reduced-motion support.
 - Public `update()` and `observeMutations` APIs for changing tooltip content and binding dynamic DOM content.
@@ -22,17 +51,3 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Positioning and observation use scheduled animation-frame and `ResizeObserver` updates to reduce layout work.
 - Runtime option validation, deterministic tooltip IDs, lifecycle cleanup, and first-paint documentation theme restoration improve reliability.
 - Documentation layout and typography are responsive across desktop, tablet, and mobile viewports.
-
-## [0.2.0] - 2026-08-17
-
-### Added
-
-- Core `Lume` tooltip engine class with zero dependencies.
-- Hardware-accelerated positioning utilizing `translate3d(x, y, 0)`.
-- Smart boundary collision detection for automatic direction flipping (`top`, `bottom`, `left`, `right`).
-- HTML5 data attribute declarative configuration (`data-lume`, `data-lume-title`, `data-lume-content`, `data-lume-direction`, `data-lume-offset`, `data-lume-class`).
-- MutationObserver automation for auto-binding dynamic elements and auto-cleaning removed elements.
-- Reusable DOM tooltip singleton architecture.
-- Modular build configurations for ESM, CJS, UMD, and minified bundles.
-- JSR package configuration (`jsr.jsonc`) and TypeScript typings (`lume.d.ts`).
-- Full CSS styling suite with CSS custom properties and directional arrow mechanics (`lume.css`).

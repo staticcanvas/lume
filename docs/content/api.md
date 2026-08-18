@@ -1,6 +1,6 @@
 ---
 title: API reference
-description: Runtime options, HTML attributes, methods, and CSS custom properties for Lume 0.3.0.
+description: Runtime options, HTML attributes, methods, and CSS custom properties for Lume 0.9.0.
 eyebrow: Reference
 ---
 
@@ -39,14 +39,34 @@ The `require` condition resolves to `dist/lume.cjs`. CommonJS usage must run in 
 ### Browser and CDN
 
 ```html {title="index.html"}
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@staticcanvas/lume@0.3.0/src/lume.css">
-<script src="https://cdn.jsdelivr.net/npm/@staticcanvas/lume@0.3.0/dist/lume.js"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@staticcanvas/lume@0.9.0/src/lume.css">
+<script src="https://cdn.jsdelivr.net/npm/@staticcanvas/lume@0.9.0/dist/lume.js"></script>
 <script>
   const lume = new window.Lume();
 </script>
 ```
 
 The browser build attaches `Lume` to `window` and is exposed through the package `browser` condition.
+
+### Optional metrics and debugging
+
+The core bundle remains unchanged. Install or load the optional tools only when you need diagnostics:
+
+```js {title="src/dev-tools.js"}
+import { Lume } from '@staticcanvas/lume';
+import { createLumeMetrics } from '@staticcanvas/lume/metrics';
+import { createLumeDebug } from '@staticcanvas/lume/debug';
+
+const lume = new Lume();
+const metrics = createLumeMetrics(lume);
+const debug = createLumeDebug(lume, { trace: false });
+
+console.table(metrics.snapshot());
+// metrics.dispose();
+// debug.dispose();
+```
+
+`lume-metrics` reports show requests, activations, hides, updates, repositions, average and maximum timing, active state, trigger count, and direction/motion totals. `lume-debug` sends lifecycle messages through [`@staticcanvas/logcad`](https://www.npmjs.com/package/@staticcanvas/logcad) v0.6 or later, including resolved coordinates and tooltip direction. Both controllers can be detached without destroying the Lume instance.
 
 ### JSR
 
@@ -65,19 +85,25 @@ JSR resolves the source export declared in `jsr.jsonc`.
 | `@staticcanvas/lume` | Browser | `dist/lume.js` | UMD browser build and `window.Lume`. |
 | `@staticcanvas/lume/css` | ESM tooling | `src/lume.css` | Base tooltip stylesheet. |
 | `jsr:@staticcanvas/lume` | Deno / JSR | `src/lume.js` | JSR source export. |
+| `@staticcanvas/lume/metrics` | ESM / CommonJS / browser | `dist/lume-metrics.*` | Optional performance and lifecycle measurements. |
+| `@staticcanvas/lume/debug` | ESM / CommonJS / browser | `dist/lume-debug.*` | Optional Logcad-powered lifecycle diagnostics. |
 
 ## Options
 
 | Property | Type | Default | Description |
 | --- | --- | --- | --- |
-| `selector` | `string` | `'[data-lume]'` | Selector used to discover trigger elements. |
-| `offset` | `number` | `12` | Pixel distance between target and tooltip. |
+| `selector` | `string` | `'[data-lume], [data-lume-content]'` | Selector used to discover trigger elements. |
+| `offset` | `number` | `14` | Pixel distance between target and tooltip. |
 | `smart` | `boolean` | `true` | Enable opposite-side collision flipping. |
 | `className` | `string` | `''` | Class appended to the generated tooltip. |
 | `motion` | `fade \| lift \| scale \| slide \| pop \| blur \| bounce \| swing \| flip \| none` | `fade` | Visual motion preset. |
+| `icon` | `string` | `''` | Optional application-owned SVG URL shown before the title. |
+| `align` | `left \| center \| right` | `center` | Horizontal alignment for top and bottom placement. |
+| `action` | `hover \| click` | `hover` | Trigger activation model; click supports mouse, touch, and keyboard activation. |
+| `motionIntensity` | `number` | `1` | Motion strength multiplier, clamped from `0` to `3`. |
+| `allowHTML` | `boolean` | `false` | Render trusted `data-lume-content` as HTML when explicitly enabled. |
 | `showDelay` | `number` | `0` | Milliseconds before showing. |
 | `hideDelay` | `number` | `0` | Milliseconds before hiding. |
-| `allowHTML` | `boolean` | `false` | Render trusted `data-lume-content` as HTML when explicitly enabled. |
 | `container` | `HTMLElement \| null` | `null` | Parent for the tooltip node; `document.body` when null. |
 | `boundary` | `HTMLElement \| null` | `null` | Element whose visible bounds constrain tooltip placement. |
 | `padding` | `number` | `10` | Minimum distance from the positioning boundary. |

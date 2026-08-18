@@ -78,6 +78,43 @@ body {
   color: var(--accent);
 }
 
+.doc-toc a[aria-current="location"] {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+/* Keep the primary navigation inside the document row so it cannot cover the footer. */
+.sidebar {
+  height: max-content;
+  max-height: calc(100vh - 128px);
+  overflow: auto;
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--blue) 30%, transparent) transparent;
+}
+
+.sidebar::-webkit-scrollbar {
+  width: 5px;
+}
+
+.sidebar::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.sidebar::-webkit-scrollbar-thumb {
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--blue) 30%, transparent);
+}
+
+.sidebar:hover,
+.sidebar.sidebar-scrolling {
+  scrollbar-color: var(--blue) transparent;
+}
+
+.sidebar:hover::-webkit-scrollbar-thumb,
+.sidebar.sidebar-scrolling::-webkit-scrollbar-thumb {
+  background: var(--blue);
+}
+
 .edit-link {
   display: inline-block;
   margin-top: 22px;
@@ -116,6 +153,54 @@ body {
   font-size: 0.9rem;
 }
 
+.search-results {
+  max-height: min(70vh, 520px);
+  overflow-y: auto;
+}
+
+.search-results a {
+  display: grid;
+  gap: 2px;
+}
+
+.search-results a[aria-selected="true"] {
+  background: var(--accent-soft);
+  outline: 0;
+}
+
+.search-results strong {
+  color: var(--text);
+  font-size: 0.82rem;
+}
+
+.search-results .search-section {
+  color: var(--accent);
+  font: 0.62rem var(--mono);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.search-results small {
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 0.7rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.search-results mark {
+  padding: 0 2px;
+  border-radius: 2px;
+  background: var(--accent-soft);
+  color: var(--text);
+}
+
+.search-empty {
+  margin: 8px 10px;
+  color: var(--muted);
+  font-size: 0.75rem;
+}
+
 @media (max-width: 1100px) {
   :root {
     --content-size: 1.06rem;
@@ -136,6 +221,11 @@ body {
 }
 
 @media (max-width: 900px) {
+  .sidebar {
+    height: auto;
+    max-height: none;
+  }
+
   :root {
     --content-size: 1.03rem;
     --code-size: 0.88rem;
@@ -156,6 +246,15 @@ body {
   .doc-body p,
   .doc-body li {
     line-height: 1.7;
+  }
+
+  .site-layout,
+  .main-content,
+  .doc-layout,
+  .doc-page,
+  .doc-body {
+    min-width: 0;
+    max-width: 100%;
   }
 
   .doc-body pre,

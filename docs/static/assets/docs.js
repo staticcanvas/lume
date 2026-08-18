@@ -1,4 +1,5 @@
 const root = document.documentElement;
+const packageVersion = document.body?.dataset.packageVersion || '0.9.0';
 const storedTheme = localStorage.getItem('lume-docs-theme');
 if (storedTheme) root.dataset.theme = storedTheme;
 
@@ -7,6 +8,22 @@ const copy = async (value, button) => {
   const original = button.textContent;
   button.textContent = 'Copied';
   window.setTimeout(() => { button.textContent = original; }, 1200);
+};
+
+const escapeCode = (value) => value.replaceAll('<', '&lt;').replaceAll('>', '&gt;');
+const highlightSource = (source) => {
+  const tokens = [];
+  const protect = (value, className) => {
+    const index = tokens.push(`<span class="${className}">${value}</span>`) - 1;
+    return `\u0000${String.fromCharCode(0xe000 + index)}\u0000`;
+  };
+  let output = escapeCode(source)
+    .replace(/(&lt;!--[\s\S]*?--&gt;)/g, (match) => protect(match, 'syntax-comment'))
+    .replace(/(&lt;\/?[a-z][\s\S]*?&gt;)/gi, (match) => protect(match, 'syntax-tag'))
+    .replace(/("(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|`(?:\\.|[^`\\])*`)/g, (match) => protect(match, 'syntax-string'))
+    .replace(/\b(import|from|const|new|true|false|class|type|module)\b/g, '<span class="syntax-keyword">$1</span>')
+    .replace(/\b(\d+)\b/g, '<span class="syntax-number">$1</span>');
+  return output.replace(/\u0000([\ue000-\uf8ff])\u0000/g, (_, marker) => tokens[marker.charCodeAt(0) - 0xe000]);
 };
 
 document.querySelectorAll('[data-copy]').forEach((button) => {
@@ -24,6 +41,68 @@ document.querySelectorAll('pre').forEach((pre) => {
   pre.append(button);
 });
 
+const tocLinks = [...document.querySelectorAll('.doc-toc a[href^="#"]')];
+if (tocLinks.length) {
+  const tocHeadings = tocLinks
+    .map((link) => document.getElementById(link.getAttribute('href').slice(1)))
+    .filter(Boolean);
+  let activeHeading;
+  let scrollFrame;
+  const setActiveHeading = (heading) => {
+    if (!heading || heading === activeHeading) return;
+    activeHeading = heading;
+    tocLinks.forEach((link) => {
+      const active = link.getAttribute('href') === `#${heading.id}`;
+      if (active) link.setAttribute('aria-current', 'location');
+      else link.removeAttribute('aria-current');
+    });
+  };
+  const updateActiveHeading = () => {
+    scrollFrame = undefined;
+    const marker = 132;
+    const current = tocHeadings.reduce((selected, heading) => (
+      heading.getBoundingClientRect().top <= marker ? heading : selected
+    ), tocHeadings[0]);
+    setActiveHeading(current);
+  };
+  const scheduleTocUpdate = () => {
+    if (scrollFrame === undefined) scrollFrame = window.requestAnimationFrame(updateActiveHeading);
+  };
+  window.addEventListener('scroll', scheduleTocUpdate, { passive: true });
+  window.addEventListener('resize', scheduleTocUpdate, { passive: true });
+  window.addEventListener('hashchange', scheduleTocUpdate);
+  updateActiveHeading();
+}
+
+document.querySelectorAll('[data-code-tabs]').forEach((tabset) => {
+  const tabs = [...tabset.querySelectorAll('[data-code-tab]')];
+  const panels = [...tabset.querySelectorAll('[data-code-panel]')];
+  const activate = (tab) => {
+    tabs.forEach((item) => {
+      const selected = item === tab;
+      item.setAttribute('aria-selected', String(selected));
+      item.tabIndex = selected ? 0 : -1;
+    });
+    panels.forEach((panel) => {
+      panel.hidden = panel.dataset.codePanel !== tab.dataset.codeTab;
+    });
+  };
+  tabs.forEach((tab, index) => {
+    tab.addEventListener('click', () => activate(tab));
+    tab.addEventListener('keydown', (event) => {
+      if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
+      event.preventDefault();
+      const nextIndex = event.key === 'Home'
+        ? 0
+        : event.key === 'End'
+          ? tabs.length - 1
+          : (index + (event.key === 'ArrowRight' ? 1 : -1) + tabs.length) % tabs.length;
+      tabs[nextIndex].focus();
+      activate(tabs[nextIndex]);
+    });
+  });
+});
+
 document.querySelector('[data-theme-toggle]')?.addEventListener('click', () => {
   root.dataset.theme = root.dataset.theme === 'light' ? 'dark' : 'light';
   localStorage.setItem('lume-docs-theme', root.dataset.theme);
@@ -31,6 +110,12 @@ document.querySelector('[data-theme-toggle]')?.addEventListener('click', () => {
 
 const menuButton = document.querySelector('[data-menu-toggle]');
 const sidebar = document.querySelector('[data-sidebar]');
+let sidebarScrollTimer;
+sidebar?.addEventListener('scroll', () => {
+  sidebar.classList.add('sidebar-scrolling');
+  clearTimeout(sidebarScrollTimer);
+  sidebarScrollTimer = setTimeout(() => sidebar.classList.remove('sidebar-scrolling'), 700);
+}, { passive: true });
 menuButton?.addEventListener('click', () => {
   const expanded = menuButton.getAttribute('aria-expanded') === 'true';
   menuButton.setAttribute('aria-expanded', String(!expanded));
@@ -40,33 +125,155 @@ menuButton?.addEventListener('click', () => {
 const searchInput = document.querySelector('#site-search');
 const searchResults = document.querySelector('#search-results');
 let searchIndex;
-const showResults = (items) => {
-  searchResults.replaceChildren(...items.slice(0, 6).map((item) => {
+let searchMatches = [];
+let activeSearchIndex = -1;
+const normalizeSearch = (value) => String(value || '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+const escapeRegExp = (value) => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const highlightSearchText = (value, terms) => {
+  const fragment = document.createDocumentFragment();
+  const pattern = terms.filter(Boolean).map(escapeRegExp).join('|');
+  if (!pattern) { fragment.append(document.createTextNode(value)); return fragment; }
+  const matcher = new RegExp(`(${pattern})`, 'gi');
+  value.split(matcher).forEach((part) => {
+    if (part.match(matcher)) {
+      const mark = document.createElement('mark');
+      mark.textContent = part;
+      fragment.append(mark);
+    } else fragment.append(document.createTextNode(part));
+  });
+  return fragment;
+};
+const scoreSearchItem = (item, query, terms) => {
+  const title = normalizeSearch(item.title);
+  const description = normalizeSearch(item.description);
+  const keywords = normalizeSearch((item.keywords || []).join(' '));
+  const content = normalizeSearch(item.content);
+  const url = normalizeSearch(item.url);
+  const haystack = `${title} ${description} ${keywords} ${content} ${url}`;
+  if (!terms.every((term) => haystack.includes(term))) return 0;
+  let score = 0;
+  if (title === query) score += 1000;
+  if (title.startsWith(query)) score += 500;
+  if (title.includes(query)) score += 300;
+  if (url.includes(query)) score += 150;
+  terms.forEach((term) => {
+    if (title.includes(term)) score += 120;
+    if (keywords.includes(term)) score += 90;
+    if (description.includes(term)) score += 50;
+    if (content.includes(term)) score += 10;
+  });
+  return score;
+};
+const searchSnippet = (item, terms) => {
+  const source = item.description || item.content || 'Documentation reference';
+  const lower = source.toLowerCase();
+  const position = terms.map((term) => lower.indexOf(term)).filter((index) => index >= 0).sort((a, b) => a - b)[0] ?? 0;
+  const start = Math.max(0, position - 42);
+  const end = Math.min(source.length, start + 150);
+  return `${start ? '…' : ''}${source.slice(start, end)}${end < source.length ? '…' : ''}`;
+};
+const showResults = (items, terms) => {
+  searchMatches = items.slice(0, 8);
+  activeSearchIndex = -1;
+  searchInput?.removeAttribute('aria-activedescendant');
+  const resultNodes = searchMatches.map((item, index) => {
     const link = document.createElement('a');
     link.href = item.url;
+    link.id = `search-result-${index}`;
     link.setAttribute('role', 'option');
-    link.innerHTML = `${item.title}<small>${item.description || 'Documentation reference'}</small>`;
+    link.setAttribute('aria-selected', 'false');
+    const title = document.createElement('strong');
+    title.append(highlightSearchText(item.title, terms));
+    const section = document.createElement('span');
+    section.className = 'search-section';
+    section.textContent = item.section ? item.section : 'Documentation';
+    const snippet = document.createElement('small');
+    snippet.append(highlightSearchText(searchSnippet(item, terms), terms));
+    link.append(title, section, snippet);
     return link;
-  }));
-  searchResults.hidden = items.length === 0;
+  });
+  if (!searchMatches.length) {
+    const empty = document.createElement('p');
+    empty.className = 'search-empty';
+    empty.textContent = 'No matching documentation. Try an API name, option, or guide topic.';
+    resultNodes.push(empty);
+  }
+  searchResults.replaceChildren(...resultNodes);
+  searchResults.hidden = false;
+  searchInput?.setAttribute('aria-expanded', 'true');
 };
 searchInput?.addEventListener('input', async () => {
-  const query = searchInput.value.trim().toLowerCase();
-  if (!query) { searchResults.hidden = true; return; }
+  const query = normalizeSearch(searchInput.value);
+  const terms = query.split(' ').filter(Boolean);
+  if (!terms.length) { searchResults.hidden = true; searchInput.setAttribute('aria-expanded', 'false'); return; }
   searchIndex ||= (await fetch(document.body.dataset.searchIndex).then((response) => response.json())).items;
-  showResults(searchIndex.filter((item) => `${item.title} ${item.description} ${item.content}`.toLowerCase().includes(query)));
+  showResults(searchIndex.map((item) => ({ item, score: scoreSearchItem(item, query, terms) }))
+    .filter(({ score }) => score > 0)
+    .sort((a, b) => b.score - a.score)
+    .map(({ item }) => item), terms);
+});
+searchInput?.addEventListener('keydown', (event) => {
+  if (!['ArrowDown', 'ArrowUp', 'Enter'].includes(event.key) || searchResults?.hidden) return;
+  if (event.key === 'Enter' && activeSearchIndex >= 0) { window.location.href = searchMatches[activeSearchIndex].url; return; }
+  if (event.key === 'Enter') return;
+  if (!searchMatches.length) return;
+  event.preventDefault();
+  activeSearchIndex = (activeSearchIndex + (event.key === 'ArrowDown' ? 1 : -1) + searchMatches.length) % searchMatches.length;
+  [...searchResults.querySelectorAll('[role="option"]')].forEach((result, index) => {
+    const active = index === activeSearchIndex;
+    result.setAttribute('aria-selected', String(active));
+    if (active) searchInput.setAttribute('aria-activedescendant', result.id);
+  });
 });
 document.addEventListener('keydown', (event) => {
-  if (event.key === '/' && document.activeElement !== searchInput) { event.preventDefault(); searchInput?.focus(); }
-  if (event.key === 'Escape' && searchInput) { searchInput.value = ''; searchResults.hidden = true; searchInput.blur(); }
+  if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
+    event.preventDefault();
+    searchInput?.focus();
+    searchInput?.select();
+  }
+  if (event.key === 'Escape' && searchInput) { searchInput.value = ''; searchResults.hidden = true; searchInput.setAttribute('aria-expanded', 'false'); searchInput.removeAttribute('aria-activedescendant'); searchInput.blur(); }
 });
 document.addEventListener('click', (event) => {
-  if (searchResults && !searchResults.parentElement.contains(event.target)) searchResults.hidden = true;
+  if (searchResults && !searchResults.parentElement.contains(event.target)) { searchResults.hidden = true; searchInput?.setAttribute('aria-expanded', 'false'); }
+});
+
+document.querySelectorAll('[data-lab-info]').forEach((button) => {
+  const source = document.getElementById(button.dataset.labInfo);
+  if (!source) return;
+
+  const controlLabel = button.closest('label')?.querySelector('.control-label')?.firstChild?.textContent?.trim()
+    || button.closest('.control-check')?.querySelector('label')?.textContent?.trim()
+    || 'this setting';
+  button.dataset.lume = source.textContent.trim();
+  button.dataset.lumeTitle = 'Help';
+  button.dataset.lumeAction = 'click';
+  button.dataset.lumeDirection = 'right';
+  button.dataset.lumeOffset = '8';
+  button.dataset.lumeSmart = 'true';
+  button.dataset.lumeClass = 'lume-slate';
+  button.setAttribute('aria-label', `Help for ${controlLabel}`);
+  button.removeAttribute('aria-expanded');
+  button.removeAttribute('aria-controls');
+  source.remove();
 });
 
 if (document.querySelector('[data-lume]')) {
   import(document.body.dataset.runtimeSrc).then(({ Lume }) => {
-    window.lumeInstance = new Lume({ smart: true, offset: 12 });
+    window.lumeInstance = new Lume({ smart: true, offset: 14 });
+    window.dispatchEvent(new Event('lume:ready'));
+    const formatDemos = [...document.querySelectorAll('[data-format-html]')];
+    if (formatDemos.length) {
+      formatDemos.forEach((trigger) => {
+        trigger.dataset.lumeContent = trigger.dataset.formatHtmlContent || '';
+      });
+      window.formatHtmlInstance = new Lume({
+        selector: '[data-format-html]',
+        action: 'click',
+        allowHTML: true,
+        smart: true,
+        offset: 14,
+      });
+    }
     const demo = document.querySelector('[data-demo-runtime]');
     if (!demo) return;
     let counter = 1;
@@ -86,33 +293,181 @@ if (document.querySelector('[data-lume]')) {
 const themeLab = document.querySelector('[data-theme-lab]');
 if (themeLab) {
   const controls = {
+    sourceType: themeLab.querySelector('[data-lab-source-type]'),
+    action: themeLab.querySelector('[data-lab-action]'),
+    align: themeLab.querySelector('[data-lab-align]'),
+    title: themeLab.querySelector('[data-lab-title]'),
+    text: themeLab.querySelector('[data-lab-text]'),
     theme: themeLab.querySelector('[data-lab-theme]'),
     direction: themeLab.querySelector('[data-lab-direction]'),
     motion: themeLab.querySelector('[data-lab-motion]'),
     offset: themeLab.querySelector('[data-lab-offset]'),
+    intensity: themeLab.querySelector('[data-lab-intensity]'),
+    padding: themeLab.querySelector('[data-lab-padding]'),
+    showDelay: themeLab.querySelector('[data-lab-show-delay]'),
+    hideDelay: themeLab.querySelector('[data-lab-hide-delay]'),
+    icon: themeLab.querySelector('[data-lab-icon]'),
+    className: themeLab.querySelector('[data-lab-class]'),
+    selector: themeLab.querySelector('[data-lab-selector]'),
+    container: themeLab.querySelector('[data-lab-container]'),
+    boundary: themeLab.querySelector('[data-lab-boundary]'),
+    smart: themeLab.querySelector('[data-lab-smart]'),
+    autoInit: themeLab.querySelector('[data-lab-auto-init]'),
+    observeMutations: themeLab.querySelector('[data-lab-observe]'),
+    metrics: themeLab.querySelector('[data-lab-metrics]'),
+    debug: themeLab.querySelector('[data-lab-debug]'),
+    html: themeLab.querySelector('[data-lab-html]'),
     trigger: themeLab.querySelector('[data-lab-trigger]'),
+    triggers: [...themeLab.querySelectorAll('[data-lab-trigger]')],
     output: themeLab.querySelector('[data-lab-output]'),
+    metricsOutput: themeLab.querySelector('[data-lab-metrics-output]'),
+    fullscreen: themeLab.querySelector('[data-lab-fullscreen]'),
+    reset: themeLab.querySelector('[data-lab-reset]'),
   };
+  const inputControls = [controls.sourceType, controls.action, controls.align, controls.title, controls.text, controls.theme, controls.direction, controls.motion, controls.offset, controls.intensity, controls.padding, controls.showDelay, controls.hideDelay, controls.icon, controls.className, controls.selector, controls.container, controls.boundary, controls.smart, controls.autoInit, controls.observeMutations, controls.metrics, controls.debug, controls.html];
+  let metricsController;
+  let debugController;
+  let metricsModulePromise;
+  let debugModulePromise;
+  let metricsTimer;
+  const sourceCode = themeLab.querySelector('[data-lab-source]');
   const refreshPreview = () => {
     const instance = window.lumeInstance;
     if (!instance || instance.activeEl !== controls.trigger) return;
+    const hideDelay = Math.max(0, Number(controls.hideDelay.value) || 0);
     instance.hide();
-    window.requestAnimationFrame(() => instance.show(controls.trigger));
+    window.setTimeout(() => instance.show(controls.trigger), hideDelay + 1);
+  };
+  const resetLab = () => {
+    inputControls.forEach((control) => {
+      if (control.type === 'checkbox') control.checked = control.defaultChecked;
+      else control.value = control.defaultValue;
+    });
+    updateLab();
+  };
+  const updateFullscreenButton = () => {
+    const active = document.fullscreenElement === themeLab;
+    if (!controls.fullscreen) return;
+    controls.fullscreen.textContent = active ? 'Exit fullscreen' : 'Fullscreen';
+    controls.fullscreen.setAttribute('aria-pressed', String(active));
+  };
+  const renderMetrics = () => {
+    if (!metricsController || !controls.metrics.checked) {
+      if (controls.metricsOutput) controls.metricsOutput.hidden = true;
+      return;
+    }
+    controls.metricsOutput.hidden = false;
+    controls.metricsOutput.textContent = JSON.stringify(metricsController.snapshot(), null, 2);
+  };
+  const syncOptionalTools = async () => {
+    const instance = window.lumeInstance;
+    if (!instance) return;
+    if (controls.metrics.checked && !metricsController) {
+      metricsModulePromise ||= import(document.body.dataset.runtimeSrc.replace('lume.mjs', 'lume-metrics.mjs'));
+      try {
+        const { createLumeMetrics } = await metricsModulePromise;
+        if (controls.metrics.checked && instance === window.lumeInstance) {
+          metricsController = createLumeMetrics(instance);
+          metricsTimer ||= window.setInterval(renderMetrics, 500);
+          renderMetrics();
+        }
+      } catch (error) {
+        console.error('Lume metrics failed to load.', error);
+      }
+    } else if (!controls.metrics.checked && metricsController) {
+      metricsController.dispose();
+      metricsController = undefined;
+      if (metricsTimer) window.clearInterval(metricsTimer);
+      metricsTimer = undefined;
+      renderMetrics();
+    }
+    if (controls.debug.checked && !debugController) {
+      debugModulePromise ||= import(document.body.dataset.runtimeSrc.replace('lume.mjs', 'lume-debug.mjs'));
+      try {
+        const { createLumeDebug } = await debugModulePromise;
+        if (controls.debug.checked && instance === window.lumeInstance) debugController = createLumeDebug(instance, { label: 'Playground', trace: true });
+      } catch (error) {
+        console.error('Lume debug failed to load.', error);
+      }
+    } else if (!controls.debug.checked && debugController) {
+      debugController.dispose();
+      debugController = undefined;
+    }
   };
   const updateLab = () => {
-    controls.trigger.dataset.lumeClass = controls.theme.value;
-    controls.trigger.dataset.lumeDirection = controls.direction.value;
-    controls.trigger.dataset.lumeMotion = controls.motion.value;
-    controls.trigger.dataset.lumeOffset = controls.offset.value;
-    controls.output.textContent = `.${controls.theme.value} · ${controls.direction.value} · ${controls.motion.value} · ${controls.offset.value}px`;
-    const markup = themeLab.querySelector('[data-lab-markup]');
-    if (markup) {
-      markup.textContent = `<button data-lume data-lume-class="${controls.theme.value}" data-lume-direction="${controls.direction.value}" data-lume-motion="${controls.motion.value}" data-lume-offset="${controls.offset.value}">\n  Hover or focus\n</button>`;
+    const instance = window.lumeInstance;
+    controls.triggers.forEach((trigger) => {
+      trigger.dataset.lumeDirection = controls.direction.value;
+      trigger.dataset.lumeAlign = controls.align.value;
+      trigger.dataset.lumeMotion = controls.motion.value;
+      trigger.dataset.lumeOffset = controls.offset.value;
+      trigger.dataset.lumeIntensity = controls.intensity.value;
+      trigger.dataset.lumeAction = controls.action.value;
+      trigger.dataset.lumeClass = `${controls.theme.value}${controls.className.value.trim() ? ` ${controls.className.value.trim()}` : ''}`;
+      if (controls.icon.value.trim()) trigger.dataset.lumeIcon = controls.icon.value.trim();
+      else delete trigger.dataset.lumeIcon;
+    });
+    controls.trigger.dataset.lumeTitle = controls.title.value;
+    controls.trigger.dataset.lume = controls.text.value;
+    if (controls.html.checked) {
+      controls.trigger.dataset.lumeContent = controls.text.value;
+      delete controls.trigger.dataset.lume;
+    } else {
+      delete controls.trigger.dataset.lumeContent;
     }
+    if (instance) {
+      instance.options.smart = controls.smart.checked;
+      instance.options.selector = controls.selector.value.trim() || '[data-lume], [data-lume-content]';
+      instance.options.className = controls.className.value.trim();
+      instance.options.icon = controls.icon.value.trim();
+      instance.options.align = controls.align.value;
+      instance.options.autoInit = controls.autoInit.checked;
+      instance.options.observeMutations = controls.observeMutations.checked;
+      instance.options.padding = Number(controls.padding.value) || 0;
+      instance.options.showDelay = Number(controls.showDelay.value) || 0;
+      instance.options.hideDelay = Number(controls.hideDelay.value) || 0;
+      instance.options.motionIntensity = Number(controls.intensity.value) || 0;
+      instance.options.allowHTML = controls.html.checked;
+      const container = controls.container.value === 'preview' ? themeLab.querySelector('.playground-preview') : null;
+      const boundary = controls.boundary.value === 'preview' ? themeLab.querySelector('.playground-preview') : null;
+      instance.options.container = container;
+      instance.options.boundary = boundary;
+      if (instance.tooltip) (container || document.body).append(instance.tooltip);
+    }
+    controls.output.textContent = `.${controls.theme.value} · ${controls.direction.value}/${controls.align.value} · ${controls.motion.value} · ${controls.action.value} · ${controls.offset.value}px · intensity ${controls.intensity.value}`;
+    if (sourceCode) {
+      const attributeName = controls.html.checked ? 'data-lume-content' : 'data-lume';
+      const attributeValue = controls.text.value.replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
+      const titleValue = controls.title.value.replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
+      const escapedIcon = controls.icon.value.trim().replaceAll('&', '&amp;').replaceAll('"', '&quot;');
+      const trigger = `<button\n  ${attributeName}="${attributeValue}"\n  data-lume-title="${titleValue}"\n  data-lume-action="${controls.action.value}"\n  data-lume-align="${controls.align.value}"\n  data-lume-class="${controls.theme.value}${controls.className.value.trim() ? ` ${controls.className.value.trim()}` : ''}"\n  data-lume-direction="${controls.direction.value}"\n  data-lume-motion="${controls.motion.value}"\n  data-lume-offset="${controls.offset.value}"\n  data-lume-intensity="${controls.intensity.value}"\n${escapedIcon ? `  data-lume-icon="${escapedIcon}"\n` : ''}>\n  ${controls.action.value === 'click' ? 'Click or tap' : 'Hover or focus'}\n</button>`;
+      const containerCode = controls.container.value === 'preview' ? "document.querySelector('.playground-preview')" : 'document.body';
+      const boundaryCode = controls.boundary.value === 'preview' ? "document.querySelector('.playground-preview')" : 'null';
+      const options = `  selector: '${controls.selector.value.trim() || '[data-lume], [data-lume-content]'}',\n  offset: ${Number(controls.offset.value) || 0},\n  smart: ${controls.smart.checked},\n  className: '${controls.className.value.trim()}',\n  motion: '${controls.motion.value}',\n  icon: '${controls.icon.value.trim()}',\n  align: '${controls.align.value}',\n  action: '${controls.action.value}',\n  motionIntensity: ${Number(controls.intensity.value) || 0},\n  showDelay: ${Number(controls.showDelay.value) || 0},\n  hideDelay: ${Number(controls.hideDelay.value) || 0},\n  allowHTML: ${controls.html.checked},\n  container: ${containerCode},\n  boundary: ${boundaryCode},\n  padding: ${Number(controls.padding.value) || 0},\n  autoInit: ${controls.autoInit.checked},\n  observeMutations: ${controls.observeMutations.checked},`;
+      const sources = {
+        browser: `<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@staticcanvas/lume@${packageVersion}/src/lume.css">\n${trigger}\n<script src="https://cdn.jsdelivr.net/npm/@staticcanvas/lume@${packageVersion}/dist/lume.js"></script>\n<script>\n  new Lume({\n${options}\n  });\n</script>`,
+        esm: `<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@staticcanvas/lume@${packageVersion}/src/lume.css">\n${trigger}\n<script type="module">\n  import Lume from 'https://cdn.jsdelivr.net/npm/@staticcanvas/lume@${packageVersion}/dist/lume.mjs';\n  new Lume({\n${options}\n  });\n</script>`,
+        npm: `npm install @staticcanvas/lume\n\nimport Lume from '@staticcanvas/lume';\nimport '@staticcanvas/lume/css';\n\n${trigger}\n\nnew Lume({\n${options}\n});`,
+        jsr: `import { Lume } from 'jsr:@staticcanvas/lume';\nimport 'jsr:@staticcanvas/lume/css';\n\n${trigger}\n\nnew Lume({\n${options}\n});`,
+      };
+      const source = sources[controls.sourceType.value] || sources.browser;
+      sourceCode.className = controls.sourceType.value === 'npm' || controls.sourceType.value === 'jsr' ? 'language-javascript' : 'language-html';
+      sourceCode.textContent = source;
+      sourceCode.innerHTML = highlightSource(source);
+    }
+    void syncOptionalTools();
     refreshPreview();
   };
-  Object.values(controls).slice(0, 4).forEach((control) => {
-    control.addEventListener(control.tagName === 'SELECT' ? 'change' : 'input', updateLab);
+  inputControls.forEach((control) => {
+    control.addEventListener(control.tagName === 'SELECT' || control.type === 'checkbox' ? 'change' : 'input', updateLab);
   });
+  controls.reset?.addEventListener('click', resetLab);
+  controls.fullscreen?.addEventListener('click', async () => {
+    if (!document.fullscreenElement) await themeLab.requestFullscreen?.();
+    else if (document.fullscreenElement === themeLab) await document.exitFullscreen?.();
+  });
+  document.addEventListener('fullscreenchange', updateFullscreenButton);
+  updateFullscreenButton();
+  window.addEventListener('lume:ready', updateLab, { once: true });
   updateLab();
 }

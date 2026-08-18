@@ -10,14 +10,18 @@ export class Lume {
   /**
    * Initializes a new Lume tooltip instance.
    * @param {Object} [options={}] - Configuration options for Lume.
-   * @param {string} [options.selector='[data-lume]'] - Target attribute or selector for auto-initialization.
-   * @param {number} [options.offset=12] - Distance in pixels between target element and tooltip.
+   * @param {string} [options.selector='[data-lume], [data-lume-content]'] - Target attribute or selector for auto-initialization.
+   * @param {number} [options.offset=14] - Distance in pixels between target element and tooltip.
    * @param {boolean} [options.smart=true] - Enables auto-flip collision detection against viewport boundaries.
    * @param {string} [options.className=''] - Custom CSS class appended to tooltip element.
    * @param {'fade'|'lift'|'scale'|'slide'|'pop'|'blur'|'bounce'|'swing'|'flip'|'none'} [options.motion='fade'] - Visual motion preset.
+   * @param {string} [options.icon=''] - Optional application-owned SVG URL shown before the tooltip title.
+   * @param {'left'|'center'|'right'} [options.align='center'] - Horizontal alignment for top and bottom tooltip placement.
+   * @param {'hover'|'click'} [options.action='hover'] - Trigger interaction model. Click mode supports mouse, touch, and keyboard activation.
+   * @param {number} [options.motionIntensity=1] - Scales the strength of the selected motion preset from 0 to 3.
    * @param {number} [options.showDelay=0] - Delay in milliseconds before showing a tooltip.
    * @param {number} [options.hideDelay=0] - Delay in milliseconds before hiding a tooltip.
-   * @param {boolean} [options.allowHTML=false] - Render data-lume-content as trusted HTML when true.
+   * @param {boolean} [options.allowHTML=false] - Render trusted data-lume-content as HTML when explicitly enabled.
    * @param {HTMLElement} [options.container] - DOM element to append tooltip to (defaults to document.body).
    * @param {HTMLElement} [options.boundary] - Element whose visible bounds constrain the tooltip.
    * @param {number} [options.padding=10] - Minimum distance from the positioning boundary.
@@ -26,11 +30,15 @@ export class Lume {
    */
   constructor(options = {}) {
     this.options = {
-      selector: '[data-lume]',
-      offset: 12,
+      selector: '[data-lume], [data-lume-content]',
+      offset: 14,
       smart: true,
       className: '',
       motion: 'fade',
+      icon: '',
+      align: 'center',
+      action: 'hover',
+      motionIntensity: 1,
       showDelay: 0,
       hideDelay: 0,
       allowHTML: false,
@@ -60,6 +68,11 @@ export class Lume {
     this._resizeObserver = null;
 
     this._scrollRef = () => this.requestReposition();
+    this._clickRef = (event) => {
+      if (!this.activeEl || this._getElementConfig(this.activeEl).action !== 'click') return;
+      if (event.target === this.activeEl || this.activeEl.contains(event.target)) return;
+      this.hide();
+    };
     this._keyRef = (event) => {
       if (event.key === 'Escape') this.hide();
     };
@@ -70,6 +83,7 @@ export class Lume {
     }
     if (typeof document !== 'undefined') {
       document.addEventListener('keydown', this._keyRef);
+      document.addEventListener('click', this._clickRef);
     }
   }
 
@@ -78,7 +92,7 @@ export class Lume {
    * @private
    */
   _validateOptions() {
-    const numericDefaults = { offset: 12, padding: 10, showDelay: 0, hideDelay: 0 };
+    const numericDefaults = { offset: 14, padding: 10, showDelay: 0, hideDelay: 0, motionIntensity: 1 };
     for (const [key, fallback] of Object.entries(numericDefaults)) {
       const value = Number(this.options[key]);
       if (!Number.isFinite(value) || value < 0) {
@@ -90,11 +104,24 @@ export class Lume {
         this.options[key] = value;
       }
     }
+    this.options.motionIntensity = Math.max(0, Math.min(3, this.options.motionIntensity));
+    if (!['hover', 'click'].includes(this.options.action)) {
+      if (typeof console !== 'undefined' && typeof console.warn === 'function') {
+        console.warn(`[Lume] Invalid action; using hover.`);
+      }
+      this.options.action = 'hover';
+    }
+    if (!['left', 'center', 'right'].includes(this.options.align)) {
+      if (typeof console !== 'undefined' && typeof console.warn === 'function') {
+        console.warn(`[Lume] Invalid align; using center.`);
+      }
+      this.options.align = 'center';
+    }
 
     if (typeof this.options.selector !== 'string' || !this.options.selector.trim()) {
-      this.options.selector = '[data-lume]';
+      this.options.selector = '[data-lume], [data-lume-content]';
       if (typeof console !== 'undefined' && typeof console.warn === 'function') {
-        console.warn('[Lume] Invalid selector; using [data-lume].');
+        console.warn('[Lume] Invalid selector; using [data-lume], [data-lume-content].');
       }
       return;
     }
@@ -103,9 +130,9 @@ export class Lume {
       try {
         document.querySelector(this.options.selector);
       } catch {
-        this.options.selector = '[data-lume]';
+        this.options.selector = '[data-lume], [data-lume-content]';
         if (typeof console !== 'undefined' && typeof console.warn === 'function') {
-          console.warn('[Lume] Invalid selector; using [data-lume].');
+          console.warn('[Lume] Invalid selector; using [data-lume], [data-lume-content].');
         }
       }
     }
@@ -136,20 +163,34 @@ export class Lume {
     const state = { pointer: false, focus: false };
     const handlers = {
       mouseenter: () => {
+        if (this._getElementConfig(el).action !== 'hover') return;
         state.pointer = true;
         this.show(el);
       },
       mouseleave: () => {
+        if (this._getElementConfig(el).action !== 'hover') return;
         state.pointer = false;
         if (!state.focus) this.hide();
       },
       focus: () => {
+        if (this._getElementConfig(el).action !== 'hover') return;
         state.focus = true;
         this.show(el);
       },
       blur: () => {
+        if (this._getElementConfig(el).action !== 'hover') return;
         state.focus = false;
         if (!state.pointer) this.hide();
+      },
+      click: () => {
+        if (this._getElementConfig(el).action !== 'click') return;
+        if (this.activeEl === el) this.hide();
+        else this.show(el);
+      },
+      keydown: (event) => {
+        if (this._getElementConfig(el).action !== 'click' || !['Enter', ' '].includes(event.key)) return;
+        event.preventDefault();
+        el.click();
       },
     };
 
@@ -157,6 +198,8 @@ export class Lume {
     el.addEventListener('mouseleave', handlers.mouseleave);
     el.addEventListener('focus', handlers.focus);
     el.addEventListener('blur', handlers.blur);
+    el.addEventListener('click', handlers.click);
+    el.addEventListener('keydown', handlers.keydown);
 
     this.interactionState.set(el, state);
     this.elementHandlers.set(el, handlers);
@@ -217,6 +260,8 @@ export class Lume {
     div.className = 'lume-tooltip';
     div.setAttribute('role', 'tooltip');
     div.setAttribute('aria-hidden', 'true');
+    // Keep the newly-created node out of layout until its first position is ready.
+    div.style.display = 'none';
     div.innerHTML =
       '<div class="lume-header"></div><div class="lume-content"></div><div class="lume-arrow"></div>';
 
@@ -230,28 +275,94 @@ export class Lume {
    * Resolves configuration for a specific trigger element.
    * @param {HTMLElement} el - Trigger element.
    * @private
-   * @returns {{ title: string, content: string, direction: string, offset: number, customClass: string, motion: string }}
+   * @returns {{ title: string, content: string, icon: string, align: string, direction: string, offset: number, customClass: string, motion: string, motionIntensity: number, action: string, smart: boolean }}
    */
   _getElementConfig(el) {
     const title = el.getAttribute('data-lume-title') || '';
+    const icon = el.getAttribute('data-lume-icon') || this.options.icon || '';
+    const requestedAlign = el.getAttribute('data-lume-align') || this.options.align;
     const content = el.getAttribute('data-lume-content') || el.getAttribute('data-lume') || '';
     const direction = el.getAttribute('data-lume-direction') || 'top';
     const rawOffset = el.getAttribute('data-lume-offset');
     const offset = rawOffset !== null ? Number.parseInt(rawOffset, 10) : this.options.offset;
     const customClass = el.getAttribute('data-lume-class') || this.options.className;
     const requestedMotion = el.getAttribute('data-lume-motion') || this.options.motion;
+    const requestedAction = el.getAttribute('data-lume-action') || this.options.action;
+    const rawSmart = el.getAttribute('data-lume-smart');
+    const rawMotionIntensity = el.getAttribute('data-lume-intensity');
+    const motionIntensity = rawMotionIntensity !== null ? Number.parseFloat(rawMotionIntensity) : this.options.motionIntensity;
     const motion = ['fade', 'lift', 'scale', 'slide', 'pop', 'blur', 'bounce', 'swing', 'flip', 'none'].includes(requestedMotion)
       ? requestedMotion
       : 'fade';
 
     return {
       title,
+      icon,
+      align: ['left', 'center', 'right'].includes(requestedAlign) ? requestedAlign : 'center',
       content,
       direction: ['top', 'bottom', 'left', 'right'].includes(direction) ? direction : 'top',
       offset: Number.isNaN(offset) ? this.options.offset : offset,
       customClass,
       motion,
+      motionIntensity: Number.isFinite(motionIntensity) ? Math.max(0, Math.min(3, motionIntensity)) : this.options.motionIntensity,
+      action: ['hover', 'click'].includes(requestedAction) ? requestedAction : 'hover',
+      smart: rawSmart === null ? this.options.smart : rawSmart !== 'false',
     };
+  }
+
+  /**
+   * Converts the small Lume formatting vocabulary into DOM nodes without parsing HTML.
+   * @param {string} value - Plain text with optional Lume formatting tokens.
+   * @returns {DocumentFragment}
+   * @private
+   */
+  _parseContent(value) {
+    const fragment = document.createDocumentFragment();
+    const stack = [{ name: null, node: fragment }];
+    const tokenPattern = /\{(\/)?(b|i|c|s|l|u|mark|kbd|ol|li|br)\}/gi;
+    const elements = {
+      b: 'strong',
+      i: 'em',
+      c: 'code',
+      s: 'small',
+      l: 'span',
+      u: 'u',
+      mark: 'mark',
+      kbd: 'kbd',
+      ol: 'ol',
+      li: 'li',
+    };
+    let cursor = 0;
+    let match;
+
+    const appendText = (text) => {
+      if (text) stack[stack.length - 1].node.appendChild(document.createTextNode(text));
+    };
+
+    while ((match = tokenPattern.exec(value)) !== null) {
+      appendText(value.slice(cursor, match.index));
+      const closing = Boolean(match[1]);
+      const token = match[2].toLowerCase();
+
+      if (token === 'br' && !closing) {
+        stack[stack.length - 1].node.appendChild(document.createElement('br'));
+      } else if (closing) {
+        if (stack.length > 1 && stack[stack.length - 1].name === token) {
+          stack.pop();
+        } else {
+          appendText(match[0]);
+        }
+      } else {
+        const element = document.createElement(elements[token]);
+        if (token === 'l') element.className = 'lume-large';
+        stack[stack.length - 1].node.appendChild(element);
+        stack.push({ name: token, node: element });
+      }
+      cursor = tokenPattern.lastIndex;
+    }
+
+    appendText(value.slice(cursor));
+    return fragment;
   }
 
   /**
@@ -266,11 +377,16 @@ export class Lume {
     });
   }
 
-  reposition() {
+  reposition(activate = true) {
     if (!this.activeEl || !this.tooltip) return;
 
     const config = this._getElementConfig(this.activeEl);
-    const classNames = ['lume-tooltip', 'lume-active', `lume-dir-${config.direction}`, `lume-motion-${config.motion}`];
+    const classNames = [
+      'lume-tooltip',
+      ...(activate ? ['lume-active'] : ['lume-positioning']),
+      `lume-dir-${config.direction}`,
+      `lume-motion-${config.motion}`,
+    ];
     if (config.customClass) {
       classNames.push(config.customClass);
     }
@@ -308,7 +424,7 @@ export class Lume {
       : scrollY;
 
     // Boundary collision flipping logic
-    if (this.options.smart) {
+    if (config.smart) {
       const spaceTop = coordinateY - boundaryTop;
       const spaceBottom = boundaryTop + boundaryHeight - coordinateBottom;
       const spaceLeft = coordinateX - boundaryLeft;
@@ -325,7 +441,12 @@ export class Lume {
       }
     }
 
-    const activeClassNames = ['lume-tooltip', 'lume-active', `lume-dir-${dir}`, `lume-motion-${config.motion}`];
+    const activeClassNames = [
+      'lume-tooltip',
+      ...(activate ? ['lume-active'] : ['lume-positioning']),
+      `lume-dir-${dir}`,
+      `lume-motion-${config.motion}`,
+    ];
     if (config.customClass) {
       activeClassNames.push(config.customClass);
     }
@@ -337,11 +458,11 @@ export class Lume {
     switch (dir) {
       case 'top':
         top = coordinateY - tip.height - offset;
-        left = coordinateX + target.width / 2 - tip.width / 2;
+        left = config.align === 'left' ? coordinateX : config.align === 'right' ? coordinateRight - tip.width : coordinateX + target.width / 2 - tip.width / 2;
         break;
       case 'bottom':
         top = coordinateBottom + offset;
-        left = coordinateX + target.width / 2 - tip.width / 2;
+        left = config.align === 'left' ? coordinateX : config.align === 'right' ? coordinateRight - tip.width : coordinateX + target.width / 2 - tip.width / 2;
         break;
       case 'left':
         top = coordinateY + target.height / 2 - tip.height / 2;
@@ -372,6 +493,7 @@ export class Lume {
     this.tooltip.style.setProperty('--lume-y', `${Math.round(top)}px`);
     this.tooltip.style.setProperty('--lume-from-x', motionX);
     this.tooltip.style.setProperty('--lume-from-y', motionY);
+    this.tooltip.style.setProperty('--lume-motion-intensity', String(config.motionIntensity));
     this.tooltip.style.setProperty('--lume-arrow-x', `${Math.round(arrowX)}px`);
     this.tooltip.style.setProperty('--lume-arrow-y', `${Math.round(arrowY)}px`);
   }
@@ -401,6 +523,9 @@ export class Lume {
       this._create();
     }
 
+    // Prevent a reused node from animating out of its previous position.
+    this.tooltip.style.display = 'none';
+
     const previousEl = this.activeEl;
     this.activeEl = el;
     const config = this._getElementConfig(el);
@@ -409,15 +534,33 @@ export class Lume {
     const content = this.tooltip.querySelector('.lume-content');
 
     if (header) {
-      header.textContent = config.title;
-      header.style.display = config.title ? 'block' : 'none';
+      header.replaceChildren();
+      let hasIcon = false;
+      if (config.icon) {
+        try {
+          const iconUrl = new URL(config.icon, document.baseURI);
+          if (['http:', 'https:'].includes(iconUrl.protocol)) {
+            const icon = document.createElement('img');
+            icon.className = 'lume-title-icon';
+            icon.src = iconUrl.href;
+            icon.alt = '';
+            icon.setAttribute('aria-hidden', 'true');
+            header.appendChild(icon);
+            hasIcon = true;
+          }
+        } catch {
+          // Ignore invalid icon URLs and keep the title text available.
+        }
+      }
+      if (config.title) header.appendChild(this._parseContent(config.title));
+      header.style.display = config.title || hasIcon ? 'flex' : 'none';
     }
 
     if (content) {
       if (this.options.allowHTML) {
         content.innerHTML = config.content;
       } else {
-        content.textContent = config.content;
+        content.replaceChildren(this._parseContent(config.content));
       }
     }
 
@@ -428,7 +571,13 @@ export class Lume {
     }
     el.setAttribute('aria-describedby', this.tooltip.id);
     this.tooltip.setAttribute('aria-hidden', 'false');
-    this.reposition();
+    this.tooltip.style.display = 'flex';
+    this.reposition(false);
+    this.tooltip.classList.add('lume-no-entry');
+    this.tooltip.classList.add('lume-active');
+    window.setTimeout(() => {
+      if (this.tooltip && this.activeEl === el) this.tooltip.classList.remove('lume-positioning');
+    }, 0);
 
     if (typeof ResizeObserver !== 'undefined') {
       this._resizeObserver?.disconnect();
@@ -471,6 +620,11 @@ export class Lume {
       direction: 'data-lume-direction',
       offset: 'data-lume-offset',
       motion: 'data-lume-motion',
+      intensity: 'data-lume-intensity',
+      action: 'data-lume-action',
+      icon: 'data-lume-icon',
+      align: 'data-lume-align',
+      smart: 'data-lume-smart',
     };
     for (const [key, attribute] of Object.entries(attributes)) {
       if (values[key] !== undefined) el.setAttribute(attribute, String(values[key]));
@@ -510,10 +664,13 @@ export class Lume {
       element.removeEventListener('mouseleave', handlers.mouseleave);
       element.removeEventListener('focus', handlers.focus);
       element.removeEventListener('blur', handlers.blur);
+      element.removeEventListener('click', handlers.click);
+      element.removeEventListener('keydown', handlers.keydown);
     }
     this.elementHandlers.clear();
     if (typeof document !== 'undefined') {
       document.removeEventListener('keydown', this._keyRef);
+      document.removeEventListener('click', this._clickRef);
     }
     if (this.observer) {
       this.observer.disconnect();

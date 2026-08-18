@@ -16,7 +16,7 @@ Set `data-lume-direction` to `top`, `bottom`, `left`, or `right`. The runtime ap
 
 ## Smart collision detection
 
-With `smart: true`, Lume compares the target rectangle and tooltip dimensions against available viewport space. If the preferred side cannot contain the tooltip and the opposite side has more room, the direction flips.
+With `smart: true`, Lume compares the target rectangle and tooltip dimensions against available viewport space. If the preferred side cannot contain the tooltip and the opposite side has more room, the direction flips. Use `data-lume-smart="false"` to keep one trigger on its preferred side.
 
 ```js {title="src/main.js"}
 const lume = new Lume({

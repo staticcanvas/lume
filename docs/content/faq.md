@@ -12,9 +12,11 @@ No. Lume reads content from attributes or values assigned by application code. U
 
 Yes. Update `data-lume`, `data-lume-content`, or `data-lume-title` on the trigger, then call `show(trigger)`. `MutationObserver` also binds newly added triggers automatically when `autoInit` is enabled.
 
-## Does Lume support HTML content?
+## Does Lume support formatted content?
 
-Yes, through `data-lume-content` when `allowHTML` is `true`. Disable HTML parsing for untrusted content.
+Yes. `data-lume` and `data-lume-content` support fixed tokens such as `{b}`, `{i}`, `{c}`, `{s}`, `{l}`, `{u}`, `{mark}`, `{kbd}`, and `{br}`. Raw HTML is not parsed.
+
+Trusted application-owned HTML can be enabled with `allowHTML: true`; Lume does not sanitize it. Interactive content should use a popover or dialog.
 
 ## How does positioning work?
 

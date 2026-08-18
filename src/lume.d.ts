@@ -1,12 +1,12 @@
 export interface LumeOptions {
   /**
    * Target attribute or CSS selector for auto-initialization.
-   * @default '[data-lume]'
+   * @default '[data-lume], [data-lume-content]'
    */
   selector?: string;
   /**
    * Distance in pixels between target element and tooltip.
-   * @default 12
+   * @default 14
    */
   offset?: number;
   /**
@@ -24,6 +24,20 @@ export interface LumeOptions {
    * @default 'fade'
    */
   motion?: 'fade' | 'lift' | 'scale' | 'slide' | 'pop' | 'blur' | 'bounce' | 'swing' | 'flip' | 'none';
+  /** Optional application-owned SVG URL shown before the tooltip title. */
+  icon?: string;
+  /** Horizontal alignment for top and bottom tooltip placement. */
+  align?: 'left' | 'center' | 'right';
+  /**
+   * Trigger interaction model. Click mode supports mouse, touch, and keyboard activation.
+   * @default 'hover'
+   */
+  action?: 'hover' | 'click';
+  /**
+   * Strength multiplier for the selected motion preset, clamped from 0 to 3.
+   * @default 1
+   */
+  motionIntensity?: number;
   /**
    * Delay in milliseconds before showing a tooltip.
    * @default 0
@@ -35,7 +49,7 @@ export interface LumeOptions {
    */
   hideDelay?: number;
   /**
-   * Render trusted data-lume-content as HTML.
+   * Render trusted data-lume-content as HTML when explicitly enabled.
    * @default false
    */
   allowHTML?: boolean;
@@ -68,11 +82,16 @@ export interface LumeOptions {
 
 export interface LumeElementConfig {
   title: string;
+  icon: string;
+  align: 'left' | 'center' | 'right';
   content: string;
   direction: 'top' | 'bottom' | 'left' | 'right';
   offset: number;
   customClass: string;
   motion: 'fade' | 'lift' | 'scale' | 'slide' | 'pop' | 'blur' | 'bounce' | 'swing' | 'flip' | 'none';
+  motionIntensity: number;
+  action: 'hover' | 'click';
+  smart: boolean;
 }
 
 export class Lume {

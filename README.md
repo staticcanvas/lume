@@ -1,10 +1,14 @@
-![Lume — Contextual Tooltip Engine](branding/lume-banner.svg)
+![Lume Banner](https://r2os.staticcanvas.me/logos/lume/lume-banner.svg)
 
-<div align="center">
-  <img src="./dist/lume-logo.svg" alt="Lume Logo" width="128" height="128">
-</div>
-
-[![gitlab-license](https://img.shields.io/gitlab/license/staticcanvas/lume?style=flat-square&logo=gitlab&labelColor=%231c1c1c&color=%230087af&logoColor=%23ffffff)](https://gitlab.com/staticcanvas/lume) [![gitlab-pipeline](https://img.shields.io/gitlab/pipeline-status/staticcanvas/lume?style=flat-square&logo=gitlab&labelColor=%231c1c1c&color=%230087af&logoColor=%23ffffff)](https://gitlab.com/staticcanvas/lume) [![gitlab-issues](https://img.shields.io/gitlab/issues/open/staticcanvas/lume?style=flat-square&logo=gitlab&labelColor=%231c1c1c&color=%230087af&logoColor=%23ffffff)](https://gitlab.com/staticcanvas/lume) [![npm-version](https://img.shields.io/npm/v/@staticcanvas/lume?style=flat-square&logo=npm&labelColor=%231c1c1c&color=%230087af&logoColor=%23ffffff)](https://www.npmjs.com/package/@staticcanvas/lume) [![jsr-version](https://img.shields.io/jsr/v/%40staticcanvas/lume?style=flat-square&logo=jsr&labelColor=%231c1c1c&color=%230087af&logoColor=%23ffffff)](https://jsr.io/%40staticcanvas/lume) [![codecov](https://img.shields.io/codecov/c/gl/staticcanvas/lume?branch=develop&style=flat-square&logo=codecov&labelColor=%231c1c1c&color=%230087af&logoColor=%23ffffff)](https://codecov.io/gl/staticcanvas/lume) [![jsdelivr-hitsperweek](https://img.shields.io/jsdelivr/npm/hw/@staticcanvas/lume?style=flat-square&logo=jsdelivr&labelColor=%231c1c1c&color=%230087af&logoColor=%23ffffff)](https://cdn.jsdelivr.net/package/npm/@staticcanvas/lume) [![npm-sizeMin](https://img.shields.io/bundlephobia/min/@staticcanvas/lume?style=flat-square&logo=npm&labelColor=%231c1c1c&color=%230087af&logoColor=%23ffffff)](https://www.npmjs.com/package/@staticcanvas/lume) [![npm-sizeZipped](https://img.shields.io/bundlephobia/minzip/@staticcanvas/lume?style=flat-square&logo=npm&labelColor=%231c1c1c&color=%230087af&logoColor=%23ffffff)](https://www.npmjs.com/package/@staticcanvas/lume)
+[![gitlab-license](https://img.shields.io/gitlab/license/staticcanvas/lume?style=flat-square&logo=gitlab&labelColor=%231c1c1c&color=%230087af&logoColor=%23ffffff)](https://gitlab.com/staticcanvas/lume)
+[![gitlab-pipeline](https://img.shields.io/gitlab/pipeline-status/staticcanvas/lume?style=flat-square&logo=gitlab&labelColor=%231c1c1c&color=%230087af&logoColor=%23ffffff)](https://gitlab.com/staticcanvas/lume)
+[![gitlab-issues](https://img.shields.io/gitlab/issues/open/staticcanvas/lume?style=flat-square&logo=gitlab&labelColor=%231c1c1c&color=%230087af&logoColor=%23ffffff)](https://gitlab.com/staticcanvas/lume)
+[![npm-version](https://img.shields.io/npm/v/@staticcanvas/lume?style=flat-square&logo=npm&labelColor=%231c1c1c&color=%230087af&logoColor=%23ffffff)](https://www.npmjs.com/package/@staticcanvas/lume)
+[![jsr-version](https://img.shields.io/jsr/v/%40staticcanvas/lume?style=flat-square&logo=jsr&labelColor=%231c1c1c&color=%230087af&logoColor=%23ffffff)](https://jsr.io/%40staticcanvas/lume)
+[![codecov](https://img.shields.io/codecov/c/gl/staticcanvas/lume?branch=develop&style=flat-square&logo=codecov&labelColor=%231c1c1c&color=%230087af&logoColor=%23ffffff)](https://codecov.io/gl/staticcanvas/lume)
+[![jsdelivr-hitsperweek](https://img.shields.io/jsdelivr/npm/hw/@staticcanvas/lume?style=flat-square&logo=jsdelivr&labelColor=%231c1c1c&color=%230087af&logoColor=%23ffffff)](https://cdn.jsdelivr.net/package/npm/@staticcanvas/lume)
+[![npm-sizeMin](https://img.shields.io/bundlephobia/min/@staticcanvas/lume?style=flat-square&logo=npm&labelColor=%231c1c1c&color=%230087af&logoColor=%23ffffff)](https://www.npmjs.com/package/@staticcanvas/lume)
+[![npm-sizeZipped](https://img.shields.io/bundlephobia/minzip/@staticcanvas/lume?style=flat-square&logo=npm&labelColor=%231c1c1c&color=%230087af&logoColor=%23ffffff)](https://www.npmjs.com/package/@staticcanvas/lume)
 
 > **Lume** is a lightweight, zero-dependency JavaScript tooltip engine providing mutation-aware DOM lifecycle management, collision detection, and hardware-accelerated positioning.
 
@@ -67,12 +71,36 @@ deno add jsr:@staticcanvas/lume
 ### Direct Browser Import (ESM / CDN)
 
 ```html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@staticcanvas/lume@0.3.0/src/lume.css" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@staticcanvas/lume@0.9.0/src/lume.css" />
 <script type="module">
-  import { Lume } from 'https://cdn.jsdelivr.net/npm/@staticcanvas/lume@0.3.0/dist/lume.mjs';
+  import { Lume } from 'https://cdn.jsdelivr.net/npm/@staticcanvas/lume@0.9.0/dist/lume.mjs';
   new Lume();
 </script>
 ```
+
+### Optional diagnostics
+
+The core bundle has no diagnostics overhead. Add metrics when measuring an integration, and add the debug helper when inspecting lifecycle behavior:
+
+```bash
+npm install @staticcanvas/logcad
+```
+
+```javascript
+import { Lume } from '@staticcanvas/lume';
+import { createLumeMetrics } from '@staticcanvas/lume/metrics';
+import { createLumeDebug } from '@staticcanvas/lume/debug';
+
+const lume = new Lume();
+const metrics = createLumeMetrics(lume);
+const debug = createLumeDebug(lume);
+
+console.table(metrics.snapshot());
+// metrics.dispose();
+// debug.dispose();
+```
+
+Metrics include activation and dismissal counts, show/reposition timing, active state, trigger count, and direction or motion totals. Debug messages use `@staticcanvas/logcad` v0.6+ and can be detached at any time.
 
 ---
 
@@ -126,25 +154,29 @@ Or via HTML:
 #### Custom Offset Distance
 
 ```html
-<!-- Position tooltip 24px away from target instead of default 12px -->
+<!-- Position tooltip 24px away from target instead of default 14px -->
 <button data-lume="Notifications and alerts" data-lume-direction="right" data-lume-offset="24">
   Alerts
 </button>
 ```
 
-#### Rich HTML Content (`data-lume-content`)
+#### Lightweight Formatting (`data-lume-content`)
 
-HTML rendering is opt-in. Construct the instance with `allowHTML: true` only when the string is trusted or has been sanitized by the application.
+Lume parses a small formatting vocabulary into DOM nodes without parsing HTML. Supported tokens are `{b}`, `{i}`, `{c}`, `{s}`, `{l}`, `{u}`, `{mark}`, `{kbd}`, `{ol}`, `{li}`, and `{br}`.
 
 ```html
 <button
   data-lume-title="User Status"
-  data-lume-content="Status: <strong style='color:#10b981'>Online</strong><br><small>Last active 2m ago</small>"
+  data-lume-content="Status: {b}Online{/b}{br}{s}Last active 2m ago{/s}"
   data-lume-direction="top"
 >
   Profile
 </button>
 ```
+
+Use `{ol}` with `{li}` for a numbered list: `{ol}{li}First{/li}{li}Second{/li}{/ol}`.
+
+For application-owned markup such as a trusted user card, pass `allowHTML: true` when creating the instance. This is an explicit trusted-content mode, not an HTML sanitizer; never pass user-supplied or unsanitized server content. Interactive cards with links or controls belong in a popover or dialog rather than a tooltip.
 
 #### Inline Help Trigger (`lume-inline`)
 
@@ -344,25 +376,30 @@ Override CSS custom properties on `:root` or `.lume-tooltip`:
 
 ### Constructor Options
 
-| Key         | Type          | Default         | Description                                                              |
-| :---------- | :------------ | :-------------- | :----------------------------------------------------------------------- |
-| `selector`  | `string`      | `"[data-lume]"` | CSS selector used to discover and bind trigger elements.                 |
-| `offset`    | `number`      | `12`            | Pixel offset distance between the target element and tooltip body.       |
-| `smart`     | `boolean`     | `true`          | Enables boundary collision detection and auto-direction flipping.        |
-| `className` | `string`      | `""`            | Additional CSS class string appended to the tooltip container.           |
-| `container` | `HTMLElement` | `document.body` | Parent container to which the tooltip element is appended.               |
-| `autoInit`  | `boolean`     | `true`          | Executes initial DOM query and registers MutationObserver automatically. |
+| Key         | Type             | Default         | Description                                                                     |
+| :---------- | :--------------- | :-------------- | :------------------------------------------------------------------------------ |
+| `selector`  | `string`         | `"[data-lume]"` | CSS selector used to discover and bind trigger elements.                        |
+| `offset`    | `number`         | `14`            | Pixel offset distance between the target element and tooltip body.              |
+| `smart`     | `boolean`        | `true`          | Enables boundary collision detection and auto-direction flipping.               |
+| `className` | `string`         | `""`            | Additional CSS class string appended to the tooltip container.                  |
+| `align`     | `left \| center \| right` | `center`         | Horizontal alignment for top and bottom tooltip placement.                       |
+| `action`    | `hover \| click` | `hover`         | Trigger activation model; click supports mouse, touch, and keyboard activation. |
+| `container` | `HTMLElement`    | `document.body` | Parent container to which the tooltip element is appended.                      |
+| `autoInit`  | `boolean`        | `true`          | Executes initial DOM query and registers MutationObserver automatically.        |
 
 ### Data Attributes
 
-| Attribute             | Type     | Default | Description                                                                |
-| :-------------------- | :------- | :------ | :------------------------------------------------------------------------- |
-| `data-lume`           | `string` | `""`    | Primary plain-text tooltip content.                                        |
-| `data-lume-content`   | `string` | `""`    | Explicit content override; rendered as text unless `allowHTML` is enabled. |
-| `data-lume-title`     | `string` | `""`    | Optional header title text rendered inside `.lume-header`.                 |
-| `data-lume-direction` | `string` | `"top"` | Preferred placement vector: `"top"`, `"bottom"`, `"left"`, or `"right"`.   |
-| `data-lume-offset`    | `number` | `12`    | Per-element pixel offset distance override.                                |
-| `data-lume-class`     | `string` | `""`    | Per-element custom CSS class override.                                     |
+| Attribute             | Type             | Default | Description                                                                       |
+| :-------------------- | :--------------- | :------ | :-------------------------------------------------------------------------------- |
+| `data-lume`           | `string`         | `""`    | Primary plain-text tooltip content.                                               |
+| `data-lume-content`   | `string`         | `""`    | Explicit content override; rendered as text with optional Lume formatting tokens. |
+| `data-lume-title`     | `string`         | `""`    | Optional header title text rendered inside `.lume-header`.                        |
+| `data-lume-icon`      | `string`         | `""`    | Optional application-owned SVG URL rendered before the title.                     |
+| `data-lume-align`     | `left \| center \| right` | `center` | Horizontal alignment for top and bottom placement.                         |
+| `data-lume-direction` | `string`         | `"top"` | Preferred placement vector: `"top"`, `"bottom"`, `"left"`, or `"right"`.          |
+| `data-lume-offset`    | `number`         | `14`    | Per-element pixel offset distance override.                                       |
+| `data-lume-class`     | `string`         | `""`    | Per-element custom CSS class override.                                            |
+| `data-lume-action`    | `hover \| click` | `hover` | Per-element hover/focus or click/tap activation.                                  |
 
 ### Instance Methods
 
