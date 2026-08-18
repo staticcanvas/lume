@@ -125,21 +125,105 @@ menuButton?.addEventListener('click', () => {
 const searchInput = document.querySelector('#site-search');
 const searchResults = document.querySelector('#search-results');
 let searchIndex;
-const showResults = (items) => {
-  searchResults.replaceChildren(...items.slice(0, 6).map((item) => {
+let searchMatches = [];
+let activeSearchIndex = -1;
+const normalizeSearch = (value) => String(value || '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+const escapeRegExp = (value) => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const highlightSearchText = (value, terms) => {
+  const fragment = document.createDocumentFragment();
+  const pattern = terms.filter(Boolean).map(escapeRegExp).join('|');
+  if (!pattern) { fragment.append(document.createTextNode(value)); return fragment; }
+  const matcher = new RegExp(`(${pattern})`, 'gi');
+  value.split(matcher).forEach((part) => {
+    if (part.match(matcher)) {
+      const mark = document.createElement('mark');
+      mark.textContent = part;
+      fragment.append(mark);
+    } else fragment.append(document.createTextNode(part));
+  });
+  return fragment;
+};
+const scoreSearchItem = (item, query, terms) => {
+  const title = normalizeSearch(item.title);
+  const description = normalizeSearch(item.description);
+  const keywords = normalizeSearch((item.keywords || []).join(' '));
+  const content = normalizeSearch(item.content);
+  const url = normalizeSearch(item.url);
+  const haystack = `${title} ${description} ${keywords} ${content} ${url}`;
+  if (!terms.every((term) => haystack.includes(term))) return 0;
+  let score = 0;
+  if (title === query) score += 1000;
+  if (title.startsWith(query)) score += 500;
+  if (title.includes(query)) score += 300;
+  if (url.includes(query)) score += 150;
+  terms.forEach((term) => {
+    if (title.includes(term)) score += 120;
+    if (keywords.includes(term)) score += 90;
+    if (description.includes(term)) score += 50;
+    if (content.includes(term)) score += 10;
+  });
+  return score;
+};
+const searchSnippet = (item, terms) => {
+  const source = item.description || item.content || 'Documentation reference';
+  const lower = source.toLowerCase();
+  const position = terms.map((term) => lower.indexOf(term)).filter((index) => index >= 0).sort((a, b) => a - b)[0] ?? 0;
+  const start = Math.max(0, position - 42);
+  const end = Math.min(source.length, start + 150);
+  return `${start ? '…' : ''}${source.slice(start, end)}${end < source.length ? '…' : ''}`;
+};
+const showResults = (items, terms) => {
+  searchMatches = items.slice(0, 8);
+  activeSearchIndex = -1;
+  searchInput?.removeAttribute('aria-activedescendant');
+  const resultNodes = searchMatches.map((item, index) => {
     const link = document.createElement('a');
     link.href = item.url;
+    link.id = `search-result-${index}`;
     link.setAttribute('role', 'option');
-    link.innerHTML = `${item.title}<small>${item.description || 'Documentation reference'}</small>`;
+    link.setAttribute('aria-selected', 'false');
+    const title = document.createElement('strong');
+    title.append(highlightSearchText(item.title, terms));
+    const section = document.createElement('span');
+    section.className = 'search-section';
+    section.textContent = item.section ? item.section : 'Documentation';
+    const snippet = document.createElement('small');
+    snippet.append(highlightSearchText(searchSnippet(item, terms), terms));
+    link.append(title, section, snippet);
     return link;
-  }));
-  searchResults.hidden = items.length === 0;
+  });
+  if (!searchMatches.length) {
+    const empty = document.createElement('p');
+    empty.className = 'search-empty';
+    empty.textContent = 'No matching documentation. Try an API name, option, or guide topic.';
+    resultNodes.push(empty);
+  }
+  searchResults.replaceChildren(...resultNodes);
+  searchResults.hidden = false;
+  searchInput?.setAttribute('aria-expanded', 'true');
 };
 searchInput?.addEventListener('input', async () => {
-  const query = searchInput.value.trim().toLowerCase();
-  if (!query) { searchResults.hidden = true; return; }
+  const query = normalizeSearch(searchInput.value);
+  const terms = query.split(' ').filter(Boolean);
+  if (!terms.length) { searchResults.hidden = true; searchInput.setAttribute('aria-expanded', 'false'); return; }
   searchIndex ||= (await fetch(document.body.dataset.searchIndex).then((response) => response.json())).items;
-  showResults(searchIndex.filter((item) => `${item.title} ${item.description} ${item.content}`.toLowerCase().includes(query)));
+  showResults(searchIndex.map((item) => ({ item, score: scoreSearchItem(item, query, terms) }))
+    .filter(({ score }) => score > 0)
+    .sort((a, b) => b.score - a.score)
+    .map(({ item }) => item), terms);
+});
+searchInput?.addEventListener('keydown', (event) => {
+  if (!['ArrowDown', 'ArrowUp', 'Enter'].includes(event.key) || searchResults?.hidden) return;
+  if (event.key === 'Enter' && activeSearchIndex >= 0) { window.location.href = searchMatches[activeSearchIndex].url; return; }
+  if (event.key === 'Enter') return;
+  if (!searchMatches.length) return;
+  event.preventDefault();
+  activeSearchIndex = (activeSearchIndex + (event.key === 'ArrowDown' ? 1 : -1) + searchMatches.length) % searchMatches.length;
+  [...searchResults.querySelectorAll('[role="option"]')].forEach((result, index) => {
+    const active = index === activeSearchIndex;
+    result.setAttribute('aria-selected', String(active));
+    if (active) searchInput.setAttribute('aria-activedescendant', result.id);
+  });
 });
 document.addEventListener('keydown', (event) => {
   if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
@@ -147,10 +231,10 @@ document.addEventListener('keydown', (event) => {
     searchInput?.focus();
     searchInput?.select();
   }
-  if (event.key === 'Escape' && searchInput) { searchInput.value = ''; searchResults.hidden = true; searchInput.blur(); }
+  if (event.key === 'Escape' && searchInput) { searchInput.value = ''; searchResults.hidden = true; searchInput.setAttribute('aria-expanded', 'false'); searchInput.removeAttribute('aria-activedescendant'); searchInput.blur(); }
 });
 document.addEventListener('click', (event) => {
-  if (searchResults && !searchResults.parentElement.contains(event.target)) searchResults.hidden = true;
+  if (searchResults && !searchResults.parentElement.contains(event.target)) { searchResults.hidden = true; searchInput?.setAttribute('aria-expanded', 'false'); }
 });
 
 document.querySelectorAll('[data-lab-info]').forEach((button) => {
