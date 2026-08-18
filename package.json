@@ -30,7 +30,7 @@
     "dist",
     "src",
     "branding",
-    "README.md",
+    "README-npm.md",
     "LICENSE",
     "jsr.jsonc"
   ],
