@@ -78,6 +78,11 @@ body {
   color: var(--accent);
 }
 
+.doc-toc a[aria-current="location"] {
+  color: var(--accent);
+  font-weight: 600;
+}
+
 .edit-link {
   display: inline-block;
   margin-top: 22px;

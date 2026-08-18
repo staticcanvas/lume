@@ -41,6 +41,39 @@ document.querySelectorAll('pre').forEach((pre) => {
   pre.append(button);
 });
 
+const tocLinks = [...document.querySelectorAll('.doc-toc a[href^="#"]')];
+if (tocLinks.length) {
+  const tocHeadings = tocLinks
+    .map((link) => document.getElementById(link.getAttribute('href').slice(1)))
+    .filter(Boolean);
+  let activeHeading;
+  let scrollFrame;
+  const setActiveHeading = (heading) => {
+    if (!heading || heading === activeHeading) return;
+    activeHeading = heading;
+    tocLinks.forEach((link) => {
+      const active = link.getAttribute('href') === `#${heading.id}`;
+      if (active) link.setAttribute('aria-current', 'location');
+      else link.removeAttribute('aria-current');
+    });
+  };
+  const updateActiveHeading = () => {
+    scrollFrame = undefined;
+    const marker = 132;
+    const current = tocHeadings.reduce((selected, heading) => (
+      heading.getBoundingClientRect().top <= marker ? heading : selected
+    ), tocHeadings[0]);
+    setActiveHeading(current);
+  };
+  const scheduleTocUpdate = () => {
+    if (scrollFrame === undefined) scrollFrame = window.requestAnimationFrame(updateActiveHeading);
+  };
+  window.addEventListener('scroll', scheduleTocUpdate, { passive: true });
+  window.addEventListener('resize', scheduleTocUpdate, { passive: true });
+  window.addEventListener('hashchange', scheduleTocUpdate);
+  updateActiveHeading();
+}
+
 document.querySelectorAll('[data-code-tabs]').forEach((tabset) => {
   const tabs = [...tabset.querySelectorAll('[data-code-tab]')];
   const panels = [...tabset.querySelectorAll('[data-code-panel]')];
