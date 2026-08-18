@@ -111,6 +111,7 @@ Known Issues:
 - [x] 🟠💡✅3️⃣ **Features/Content** - Evaluate a separate interactive popover primitive for detailed application content instead of expanding role=tooltip.
   > **Note!** Keep interactive popovers outside Lume's non-interactive tooltip core; use a dialog or popover component with focus management.
 
+- [ ] 🟠🌟3️⃣ **Features/Content** - Define and support safe lightweight rich tooltip formatting for bold, italic, small text, and ordered lists.
 ### **Accessibility/Interaction**
 
 - [x] 🟠🩹✅0️⃣ **Accessibility/Interaction** - Preserve aria-describedby, Escape dismissal, focus behavior, and non-interactive tooltip semantics across pointer and keyboard use.

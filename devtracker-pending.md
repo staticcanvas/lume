@@ -82,6 +82,7 @@ Known Issues:
 
 ### **Features/Content**
 
+- [ ] 🟠🌟3️⃣ **Features/Content** - Define and support safe lightweight rich tooltip formatting for bold, italic, small text, and ordered lists.
 ### **Accessibility/Interaction**
 
 ### **DX/Configuration**

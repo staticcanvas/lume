@@ -57,7 +57,11 @@ searchInput?.addEventListener('input', async () => {
   showResults(searchIndex.filter((item) => `${item.title} ${item.description} ${item.content}`.toLowerCase().includes(query)));
 });
 document.addEventListener('keydown', (event) => {
-  if (event.key === '/' && document.activeElement !== searchInput) { event.preventDefault(); searchInput?.focus(); }
+  if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
+    event.preventDefault();
+    searchInput?.focus();
+    searchInput?.select();
+  }
   if (event.key === 'Escape' && searchInput) { searchInput.value = ''; searchResults.hidden = true; searchInput.blur(); }
 });
 document.addEventListener('click', (event) => {
