@@ -340,6 +340,8 @@ if (themeLab) {
     htmlNote: themeLab.querySelector('[data-lab-html-note]'),
     htmlHighlight: themeLab.querySelector('[data-lab-html-highlight]'),
     cssHighlight: themeLab.querySelector('[data-lab-css-highlight]'),
+    contentLabel: themeLab.querySelector('[data-lab-content-label]'),
+    listToolbar: themeLab.querySelector('.format-toolbar-list'),
     contentModeButtons: [...themeLab.querySelectorAll('[data-lab-content-mode]')],
     trigger: themeLab.querySelector('[data-lab-trigger]'),
     triggers: [...themeLab.querySelectorAll('[data-lab-trigger]')],
@@ -364,6 +366,7 @@ if (themeLab) {
     controls.contentModeButtons.forEach((button) => button.setAttribute('aria-pressed', String(button.dataset.labContentMode === (htmlMode ? 'html' : 'text'))));
     if (controls.htmlCssPane) controls.htmlCssPane.hidden = !htmlMode;
     if (controls.htmlNote) controls.htmlNote.hidden = !htmlMode;
+    if (controls.contentLabel) controls.contentLabel.textContent = htmlMode ? 'HTML content' : 'Text content';
     if (controls.titleField) controls.titleField.hidden = htmlMode;
     if (controls.title) controls.title.disabled = htmlMode;
   };
@@ -479,6 +482,10 @@ if (themeLab) {
     if (controls.cssHighlight) controls.cssHighlight.innerHTML = highlightCss(controls.htmlCss?.value || '');
     if (controls.formatExample && window.lumeInstance?._parseContent) {
       controls.formatExample.replaceChildren(window.lumeInstance._parseContent('{b}Toolbar output{/lme}{br}{ul}{li}Compact item{/lme}{/lme}'));
+    }
+    const contentGrid = themeLab.querySelector('.content-editor-grid');
+    if (contentGrid && controls.listToolbar && controls.formatExample) {
+      contentGrid.after(controls.listToolbar, controls.formatExample);
     }
     let htmlStyle = themeLab.querySelector('[data-lab-html-style]');
     if (!htmlStyle) { htmlStyle = document.createElement('style'); htmlStyle.dataset.labHtmlStyle = ''; themeLab.append(htmlStyle); }

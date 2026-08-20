@@ -31,6 +31,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Changed the Playground formatting toolbar to emit LIRL groups with the shared `{/lme}` terminator, including single-style groups.
 - Added Playground controls for line breaks, unordered and ordered lists, list items, and a live formatting example with compact themed markers.
 - Added compact unordered-list dots and subtle numbered-list orbs using theme-aware CSS variables.
+- Changed Playground formatting layout so list controls precede the live example and Text mode labels the editor as Text content.
 - Added JSDoc coverage for the authored runtime, optional modules, build configuration, release scripts, and documentation helpers.
 - Added release artifact validation for bundle files, archives, PowerShell helper syntax, Hugo output, and generated release metadata.
 - Expanded the playground with grouped configuration controls, fullscreen mode, metrics/debug toggles, and formatted code examples.
