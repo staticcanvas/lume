@@ -1,14 +1,19 @@
+<div align="center">
+
 ![Lume Banner](https://r2os.staticcanvas.me/logos/lume/lume-banner.svg)
 
 [![gitlab-license](https://img.shields.io/gitlab/license/staticcanvas/lume?style=flat-square&logo=gitlab&labelColor=%231c1c1c&color=%230087af&logoColor=%23ffffff)](https://gitlab.com/staticcanvas/lume)
 [![gitlab-pipeline](https://img.shields.io/gitlab/pipeline-status/staticcanvas/lume?style=flat-square&logo=gitlab&labelColor=%231c1c1c&color=%230087af&logoColor=%23ffffff)](https://gitlab.com/staticcanvas/lume)
+[![codecov](https://codecov.io/gl/staticcanvas/lume/branch/v0.20.3/graph/badge.svg?token=RSEZ733CSB)](https://codecov.io/gl/staticcanvas/lume)
 [![gitlab-issues](https://img.shields.io/gitlab/issues/open/staticcanvas/lume?style=flat-square&logo=gitlab&labelColor=%231c1c1c&color=%230087af&logoColor=%23ffffff)](https://gitlab.com/staticcanvas/lume)
+
 [![npm-version](https://img.shields.io/npm/v/@staticcanvas/lume?style=flat-square&logo=npm&labelColor=%231c1c1c&color=%230087af&logoColor=%23ffffff)](https://www.npmjs.com/package/@staticcanvas/lume)
 [![jsr-version](https://img.shields.io/jsr/v/%40staticcanvas/lume?style=flat-square&logo=jsr&labelColor=%231c1c1c&color=%230087af&logoColor=%23ffffff)](https://jsr.io/%40staticcanvas/lume)
-[![codecov](https://img.shields.io/codecov/c/gl/staticcanvas/lume?branch=develop&style=flat-square&logo=codecov&labelColor=%231c1c1c&color=%230087af&logoColor=%23ffffff)](https://codecov.io/gl/staticcanvas/lume)
 [![jsdelivr-hitsperweek](https://img.shields.io/jsdelivr/npm/hw/@staticcanvas/lume?style=flat-square&logo=jsdelivr&labelColor=%231c1c1c&color=%230087af&logoColor=%23ffffff)](https://cdn.jsdelivr.net/package/npm/@staticcanvas/lume)
 
 > **Lume** is a lightweight, zero-dependency JavaScript tooltip engine providing mutation-aware DOM lifecycle management, collision detection, and hardware-accelerated positioning.
+
+</div>
 
 ---
 
@@ -450,46 +455,46 @@ Override CSS custom properties on `:root` or `.lume-tooltip`:
 
 ### Constructor Options
 
-| Key         | Type                      | Default         | Description                                                                     |
-| :---------- | :------------------------ | :-------------- | :------------------------------------------------------------------------------ |
-| `selector`  | `string`                  | `"[data-lume], [data-lume-content]"` | CSS selector used to discover and bind trigger elements.                        |
-| `offset`    | `number`                  | `14`            | Pixel offset distance between the target element and tooltip body.              |
-| `smart`     | `boolean`                 | `true`          | Enables boundary collision detection and auto-direction flipping.               |
-| `priority`  | `Array<top \| bottom \| left \| right>` | `top,bottom,right,left` | Ordered sides used by automatic placement and smart fallback selection. |
-| `className` | `string`                  | `""`            | Additional CSS class string appended to the tooltip container.                  |
-| `align`     | `left \| center \| right` | `center`        | Horizontal alignment for top and bottom tooltip placement.                      |
-| `action`    | `hover \| click`          | `hover`         | Trigger activation model; click supports mouse, touch, and keyboard activation. |
-| `motion`    | Preset                    | `fade`          | Entry motion: `fade`, `lift`, `scale`, `slide`, `pop`, `blur`, `bounce`, `swing`, `flip`, or `none`. |
-| `icon`      | `string`                  | `""`            | Application-owned SVG URL or `info` for the outlined info icon.                 |
-| `dot`       | `string`                  | `""`            | Optional custom-color status dot rendered as a softened pastel indicator.       |
-| `dotPosition` | `left \| right \| top \| bottom` | `left` | Status-dot position around the tooltip shell.                              |
-| `motionIntensity` | `number`             | `1`             | Motion strength clamped from `0` through `3`.                                   |
-| `showDelay` | `number`                  | `0`             | Delay before showing, in milliseconds.                                           |
-| `hideDelay` | `number`                  | `0`             | Delay before hiding, in milliseconds.                                            |
-| `allowHTML` | `boolean`                 | `false`         | Renders trusted `data-lume-content` as HTML.                                     |
-| `container` | `HTMLElement`             | `document.body` | Parent container to which the tooltip element is appended.                      |
-| `boundary`  | `HTMLElement`             | `null`          | Element whose visible bounds constrain placement.                               |
-| `padding`   | `number`                  | `10`            | Minimum distance from the positioning boundary.                                  |
-| `autoInit`  | `boolean`                 | `true`          | Executes initial DOM query and registers MutationObserver automatically.        |
-| `observeMutations` | `boolean`           | `true`          | Binds matching elements added after initialization.                              |
+| Key                | Type                                    | Default                              | Description                                                                                          |
+| :----------------- | :-------------------------------------- | :----------------------------------- | :--------------------------------------------------------------------------------------------------- |
+| `selector`         | `string`                                | `"[data-lume], [data-lume-content]"` | CSS selector used to discover and bind trigger elements.                                             |
+| `offset`           | `number`                                | `14`                                 | Pixel offset distance between the target element and tooltip body.                                   |
+| `smart`            | `boolean`                               | `true`                               | Enables boundary collision detection and auto-direction flipping.                                    |
+| `priority`         | `Array<top \| bottom \| left \| right>` | `top,bottom,right,left`              | Ordered sides used by automatic placement and smart fallback selection.                              |
+| `className`        | `string`                                | `""`                                 | Additional CSS class string appended to the tooltip container.                                       |
+| `align`            | `left \| center \| right`               | `center`                             | Horizontal alignment for top and bottom tooltip placement.                                           |
+| `action`           | `hover \| click`                        | `hover`                              | Trigger activation model; click supports mouse, touch, and keyboard activation.                      |
+| `motion`           | Preset                                  | `fade`                               | Entry motion: `fade`, `lift`, `scale`, `slide`, `pop`, `blur`, `bounce`, `swing`, `flip`, or `none`. |
+| `icon`             | `string`                                | `""`                                 | Application-owned SVG URL or `info` for the outlined info icon.                                      |
+| `dot`              | `string`                                | `""`                                 | Optional custom-color status dot rendered as a softened pastel indicator.                            |
+| `dotPosition`      | `left \| right \| top \| bottom`        | `left`                               | Status-dot position around the tooltip shell.                                                        |
+| `motionIntensity`  | `number`                                | `1`                                  | Motion strength clamped from `0` through `3`.                                                        |
+| `showDelay`        | `number`                                | `0`                                  | Delay before showing, in milliseconds.                                                               |
+| `hideDelay`        | `number`                                | `0`                                  | Delay before hiding, in milliseconds.                                                                |
+| `allowHTML`        | `boolean`                               | `false`                              | Renders trusted `data-lume-content` as HTML.                                                         |
+| `container`        | `HTMLElement`                           | `document.body`                      | Parent container to which the tooltip element is appended.                                           |
+| `boundary`         | `HTMLElement`                           | `null`                               | Element whose visible bounds constrain placement.                                                    |
+| `padding`          | `number`                                | `10`                                 | Minimum distance from the positioning boundary.                                                      |
+| `autoInit`         | `boolean`                               | `true`                               | Executes initial DOM query and registers MutationObserver automatically.                             |
+| `observeMutations` | `boolean`                               | `true`                               | Binds matching elements added after initialization.                                                  |
 
 ### Data Attributes
 
-| Attribute             | Type                      | Default  | Description                                                                       |
-| :-------------------- | :------------------------ | :------- | :-------------------------------------------------------------------------------- |
-| `data-lume`           | `string`                  | `""`     | Primary plain-text tooltip content.                                               |
-| `data-lume-content`   | `string`                  | `""`     | Explicit content source; rendered as text with tokens unless `allowHTML` is enabled. |
-| `data-lume-title`     | `string`                  | `""`     | Optional header title text rendered inside `.lume-header`.                        |
-| `data-lume-icon`      | `string`                  | `""`     | Optional application-owned SVG URL rendered before the title.                     |
-| `data-lume-align`     | `left \| center \| right` | `center` | Horizontal alignment for top and bottom placement.                                |
-| `data-lume-direction` | `string`                  | `"top"`  | Preferred placement: `"auto"`, `"top"`, `"bottom"`, `"left"`, or `"right"`.          |
-| `data-lume-priority` | `string`                  | `"top,bottom,right,left"` | Comma-separated fallback order used by `auto` and smart collision handling. |
-| `data-lume-offset`    | `number`                  | `14`     | Per-element pixel offset distance override.                                       |
-| `data-lume-class`     | `string`                  | `""`     | Per-element custom CSS class override.                                            |
-| `data-lume-action`    | `hover \| click`          | `hover`  | Per-element hover/focus or click/tap activation.                                  |
-| `data-lume-motion`    | Preset                    | `fade`   | Per-element motion override.                                                      |
-| `data-lume-intensity` | `number`                  | `1`      | Per-element motion intensity from `0` through `3`.                                |
-| `data-lume-smart`     | `boolean`                 | `true`   | Per-element collision detection override.                                         |
+| Attribute             | Type                      | Default                   | Description                                                                          |
+| :-------------------- | :------------------------ | :------------------------ | :----------------------------------------------------------------------------------- |
+| `data-lume`           | `string`                  | `""`                      | Primary plain-text tooltip content.                                                  |
+| `data-lume-content`   | `string`                  | `""`                      | Explicit content source; rendered as text with tokens unless `allowHTML` is enabled. |
+| `data-lume-title`     | `string`                  | `""`                      | Optional header title text rendered inside `.lume-header`.                           |
+| `data-lume-icon`      | `string`                  | `""`                      | Optional application-owned SVG URL rendered before the title.                        |
+| `data-lume-align`     | `left \| center \| right` | `center`                  | Horizontal alignment for top and bottom placement.                                   |
+| `data-lume-direction` | `string`                  | `"top"`                   | Preferred placement: `"auto"`, `"top"`, `"bottom"`, `"left"`, or `"right"`.          |
+| `data-lume-priority`  | `string`                  | `"top,bottom,right,left"` | Comma-separated fallback order used by `auto` and smart collision handling.          |
+| `data-lume-offset`    | `number`                  | `14`                      | Per-element pixel offset distance override.                                          |
+| `data-lume-class`     | `string`                  | `""`                      | Per-element custom CSS class override.                                               |
+| `data-lume-action`    | `hover \| click`          | `hover`                   | Per-element hover/focus or click/tap activation.                                     |
+| `data-lume-motion`    | Preset                    | `fade`                    | Per-element motion override.                                                         |
+| `data-lume-intensity` | `number`                  | `1`                       | Per-element motion intensity from `0` through `3`.                                   |
+| `data-lume-smart`     | `boolean`                 | `true`                    | Per-element collision detection override.                                            |
 
 ### Instance Methods
 
