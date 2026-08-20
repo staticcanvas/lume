@@ -349,6 +349,7 @@ if (themeLab) {
     output: themeLab.querySelector('[data-lab-output]'),
     preview: themeLab.querySelector('.playground-preview'),
     previewStatus: themeLab.querySelector('[data-lab-preview-status]'),
+    persistent: themeLab.querySelector('[data-lab-persistent]'),
     formatExample: themeLab.querySelector('[data-lab-format-example]'),
     metricsOutput: themeLab.querySelector('[data-lab-metrics-output]'),
     fullscreen: themeLab.querySelector('[data-lab-fullscreen]'),
@@ -360,6 +361,8 @@ if (themeLab) {
   let metricsModulePromise;
   let debugModulePromise;
   let metricsTimer;
+  let persistentPreview = false;
+  let persistentTimer;
   const sourceCode = themeLab.querySelector('[data-lab-source]');
   const syncContentMode = () => {
     const htmlMode = controls.html.checked;
@@ -414,10 +417,34 @@ if (themeLab) {
   });
   const refreshPreview = () => {
     const instance = window.lumeInstance;
-    if (!instance || instance.activeEl !== controls.trigger) return;
+    if (!instance) return;
+    if (persistentPreview) {
+      instance.hide();
+      window.setTimeout(() => instance.show(controls.trigger), 0);
+      return;
+    }
+    if (instance.activeEl !== controls.trigger) return;
     const hideDelay = Math.max(0, Number(controls.hideDelay.value) || 0);
     instance.hide();
     window.setTimeout(() => instance.show(controls.trigger), hideDelay + 1);
+  };
+  const syncPersistentPreview = () => {
+    const instance = window.lumeInstance;
+    if (controls.persistent) {
+      controls.persistent.setAttribute('aria-pressed', String(persistentPreview));
+      controls.persistent.textContent = persistentPreview ? 'Hide tooltip' : 'Show tooltip';
+    }
+    if (!instance) return;
+    if (persistentPreview) {
+      instance.show(controls.trigger);
+      persistentTimer ||= window.setInterval(() => {
+        if (persistentPreview && instance.activeEl !== controls.trigger) instance.show(controls.trigger);
+      }, 250);
+    } else {
+      instance.hide();
+      if (persistentTimer) window.clearInterval(persistentTimer);
+      persistentTimer = undefined;
+    }
   };
   const resetLab = () => {
     inputControls.forEach((control) => {
@@ -573,11 +600,16 @@ if (themeLab) {
     }
     void syncOptionalTools();
     refreshPreview();
+    if (persistentPreview) syncPersistentPreview();
   };
   inputControls.forEach((control) => {
     control.addEventListener(control.tagName === 'SELECT' || control.type === 'checkbox' ? 'change' : 'input', updateLab);
   });
   controls.reset?.addEventListener('click', resetLab);
+  controls.persistent?.addEventListener('click', () => {
+    persistentPreview = !persistentPreview;
+    syncPersistentPreview();
+  });
   controls.fullscreen?.addEventListener('click', async () => {
     if (!document.fullscreenElement) await themeLab.requestFullscreen?.();
     else if (document.fullscreenElement === themeLab) await document.exitFullscreen?.();

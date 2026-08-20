@@ -50,11 +50,11 @@ Use the controls to change the generated tooltip without editing markup. The pre
 }</textarea></div></div></div></div>
     <div class="control-note" data-format-notes>Formatting tokens: `{b}bold{/lme}`, `{i}italic{/lme}`, `{c}code{/lme}`, `{s}small{/lme}`, `{l}large{/lme}`, `{u}underline{/lme}`, `{mark}highlight{/lme}`, `{kbd}Ctrl+K{/lme}`, `{ul}{li}first{/lme}{/lme}`, `{ol}{li}first{/lme}{/lme}`, and `{br}`. Combine inline styles with `{sp-blue:b:u:i}pastel emphasis{/lme}`.</div><div class="control-note" data-format-notes><strong>LIRL</strong> (Lume Intermediate Representation Language) uses a shared <code>{/lme}</code> terminator for toolbar formatting groups. Lists support LIRL `{ol}{li}item{/lme}{/lme}` and legacy `{ol}{li}item{/li}{/ol}` forms. The toolbar writes the current LIRL syntax; legacy matching closers remain supported for existing content.</div>
     <div class="format-toolbar format-toolbar-list" role="toolbar" aria-label="Insert list and line-break tokens"><span class="format-toolbar-label">Lists and breaks</span><button type="button" data-format-wrap="br" aria-label="Insert line break token">Br</button><button type="button" data-format-wrap="ul" aria-label="Wrap with unordered list token">UL</button><button type="button" data-format-wrap="ol" aria-label="Wrap with ordered list token">OL</button><button type="button" data-format-wrap="li" aria-label="Wrap with list item token">LI</button></div>
-    <div class="format-example"><span class="editor-label">Formatting example</span><div class="format-example-preview" data-lab-format-example aria-live="polite">Toolbar output · Compact item</div></div>
+    <div class="format-example"><span class="editor-label">Current content preview</span><div class="format-example-preview" data-lab-format-example aria-live="polite">The selected configuration is applied to this tooltip.</div></div>
     </fieldset>
   </aside>
   <section class="playground-preview" aria-label="Live tooltip preview">
-    <div class="preview-header"><span>Preview</span><span class="preview-status"><i></i> <span data-lab-preview-status>Lume instance · text</span></span><button class="playground-fullscreen" type="button" data-lab-fullscreen aria-pressed="false">Fullscreen</button></div>
+    <div class="preview-header"><span>Preview</span><span class="preview-status"><i></i> <span data-lab-preview-status>Lume instance · text</span></span><button class="playground-pin" type="button" data-lab-persistent aria-pressed="false">Show tooltip</button><button class="playground-fullscreen" type="button" data-lab-fullscreen aria-pressed="false">Fullscreen</button></div>
     <div class="lab-stage preview-gallery" aria-label="Tooltip trigger gallery">
       <button class="theme-trigger" data-lab-trigger data-lume="The selected configuration is applied to this tooltip." data-lume-title="Button trigger" data-lume-class="lume-slate" data-lume-direction="top" data-lume-motion="fade" data-lume-offset="14" data-lume-intensity="1">Button</button>
       <button class="preview-info-trigger" data-lab-trigger data-lume="Compact informational trigger." data-lume-title="Info trigger" aria-label="Information">i</button>
@@ -99,6 +99,7 @@ The same Playground window can be used to inspect the runtime contract below.
 - Source type changes generate a complete setup snippet for browser/CDN, ESM/CDN, npm, or JSR usage.
 - HTML mode enables `allowHTML`, uses `data-lume-content`, and exposes the authored CSS in the live preview and generated source.
 - The preview status reports whether the live tooltip is using text content or trusted HTML with `allowHTML` enabled.
+- Use Show tooltip to pin the current tooltip to the preview while editing; Hide tooltip releases the pinned state.
 - HTML mode hides the title editor, omits `data-lume-title`, and resets the tooltip container padding before applying authored CSS.
 - Runtime controls are applied to the live instance; selector changes are validated before rebinding, and mutation observation is started or stopped with its checkbox.
 - Metrics loads `lume-metrics` on demand and shows counters, timings, active state, and trigger counts below the status line.
