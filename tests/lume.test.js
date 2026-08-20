@@ -108,6 +108,32 @@ describe('Lume Tooltip Engine', () => {
     expect(header.querySelector('code')?.textContent).toBe('title');
   });
 
+  it('should parse composite formatting tokens with the lme terminator', () => {
+    const btn = document.createElement('button');
+    btn.setAttribute('data-lume', '{b:i:u}Formatted{/lme} {sp-blue:b}pastel{/lme}');
+    document.body.appendChild(btn);
+
+    lumeInstance = new Lume();
+    lumeInstance.show(btn);
+
+    const content = document.querySelector('.lume-content');
+    expect(content.querySelector('strong em u')?.textContent).toBe('Formatted');
+    expect(content.querySelector('.lume-sp-blue strong')?.textContent).toBe('pastel');
+  });
+
+  it('should preserve invalid composite tokens as text', () => {
+    const btn = document.createElement('button');
+    btn.setAttribute('data-lume', '{b:unknown}literal{/lme}');
+    document.body.appendChild(btn);
+
+    lumeInstance = new Lume();
+    lumeInstance.show(btn);
+
+    const content = document.querySelector('.lume-content');
+    expect(content.textContent).toBe('{b:unknown}literal{/lme}');
+    expect(content.querySelector('strong')).toBeNull();
+  });
+
   it('should position each tooltip before activating its motion', () => {
     const btn = document.createElement('button');
     btn.setAttribute('data-lume', 'Help text');

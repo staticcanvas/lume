@@ -50,6 +50,18 @@ Supported tokens are:
 | `{li}...{/li}` | `li` | List item inside `{ol}`. |
 | `{br}` | `br` | Line break. |
 
+### Composite tokens
+
+Combine compatible inline styles with colon-separated names and close the group with `{/lme}`. Lume nests the generated DOM elements in the order listed while retaining safe text-node rendering.
+
+```html {title="composite-formatting.html"}
+<button data-lume="{sp-blue:b:u:i}Pastel emphasis{/lme}{br}{c}npm test{/c} then press {kbd}Enter{/kbd}">
+  Composite formatting
+</button>
+```
+
+Supported composite styles are `b`, `i`, `c`, `s`, `l`, `u`, `mark`, `kbd`, and the eight pastel colors `sp-blue`, `sp-mint`, `sp-peach`, `sp-lavender`, `sp-coral`, `sp-lemon`, `sp-sky`, and `sp-rose`. `ol`, `li`, and `br` remain standalone tokens. Unknown styles, malformed groups, and unmatched terminators remain literal text.
+
 Unsupported or unmatched tokens remain text. Lume does not provide a runtime registration API for arbitrary new brace names. If an application needs a custom token, transform its application-owned value before assigning it, or add a separate class to the generated tooltip.
 
 ## HTML content
@@ -123,4 +135,6 @@ The [Playground]({{< relref "/playground" >}}) exposes title, description, trust
 | `data-lume-content` | `''` | Safe body override; becomes HTML only with `allowHTML: true`. |
 | `data-lume-title` | `''` | Optional safe heading with brace-token parsing. |
 | `allowHTML` | `false` | Renders trusted `data-lume-content` as HTML without sanitizing. |
+| Composite syntax | `{b:i:u}...{/lme}` | Nests compatible inline styles in declaration order. |
+| Pastel color syntax | `{sp-blue:b}...{/lme}` | Applies a documented CSS class and pastel color. |
 | Unsupported tokens | Text | Preserved literally. |

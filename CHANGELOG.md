@@ -11,10 +11,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Added the dedicated downloads page with versioned release assets and accessible download links.
 - Added format and HTML-content guides with live tooltip examples.
+- Added composite formatting tokens with the `{/lme}` terminator and eight safe pastel text-color classes.
+- Added a selection-aware Playground formatting toolbar for wrapping title and description text with supported tokens.
+- Added Playground text/HTML description modes with a trusted-HTML advisory, syntax-highlighted HTML/CSS editors, and generated CSS preview support.
 - Added optional `lume-metrics.js` and `lume-debug.js` builds for performance and Logcad diagnostics.
 
 ### Changed
 
+- Improved release download semantics with version-specific release-note names, asset-group labels, and stronger keyboard focus styling.
+- Updated the playground so all preview triggers receive the active title, description, formatting, and configuration values.
+- Changed the Playground content editors to full-width rows for title and description editing.
+- Changed the Playground HTML mode to show HTML and CSS editors side by side for application-owned tooltip design.
+- Added release artifact validation for bundle files, archives, PowerShell helper syntax, Hugo output, and generated release metadata.
 - Expanded the playground with grouped configuration controls, fullscreen mode, metrics/debug toggles, and formatted code examples.
 - Improved documentation search with relevance ranking, multi-word queries, highlighted matches, contextual snippets, and keyboard navigation.
 - Improved responsive documentation behavior across 360px mobile, tablet, and desktop layouts.

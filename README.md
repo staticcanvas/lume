@@ -162,7 +162,7 @@ Or via HTML:
 
 #### Lightweight Formatting (`data-lume-content`)
 
-Lume parses a small formatting vocabulary into DOM nodes without parsing HTML. Supported tokens are `{b}`, `{i}`, `{c}`, `{s}`, `{l}`, `{u}`, `{mark}`, `{kbd}`, `{ol}`, `{li}`, and `{br}`.
+Lume parses a small formatting vocabulary into DOM nodes without parsing HTML. Supported tokens include `{b}`, `{i}`, `{c}`, `{s}`, `{l}`, `{u}`, `{mark}`, `{kbd}`, `{ol}`, `{li}`, and `{br}`. Compatible inline styles can be combined with colon-separated names, for example `{sp-blue:b:u:i}Pastel emphasis{/lme}`. Composite styles use the safe `{/lme}` terminator; unsupported styles and malformed tokens remain text.
 
 ```html
 <button
