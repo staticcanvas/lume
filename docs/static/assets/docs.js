@@ -351,6 +351,7 @@ if (themeLab) {
     previewStatus: themeLab.querySelector('[data-lab-preview-status]'),
     persistent: themeLab.querySelector('[data-lab-persistent]'),
     formatExample: themeLab.querySelector('[data-lab-format-example]'),
+    formatExampleContainer: themeLab.querySelector('[data-lab-format-example-container]'),
     metricsOutput: themeLab.querySelector('[data-lab-metrics-output]'),
     fullscreen: themeLab.querySelector('[data-lab-fullscreen]'),
     reset: themeLab.querySelector('[data-lab-reset]'),
@@ -518,8 +519,8 @@ if (themeLab) {
     const formatToolbar = themeLab.querySelector('.format-toolbar:not(.format-toolbar-list)');
     if (formatToolbar && controls.listToolbar) formatToolbar.after(controls.listToolbar);
     if (controls.listToolbar && controls.formatNotes.length) controls.listToolbar.after(...controls.formatNotes);
-    if (contentGrid && controls.formatExample) {
-      contentGrid.after(controls.formatExample);
+    if (contentGrid && controls.formatExampleContainer) {
+      contentGrid.after(controls.formatExampleContainer);
     }
     let htmlStyle = themeLab.querySelector('[data-lab-html-style]');
     if (!htmlStyle) { htmlStyle = document.createElement('style'); htmlStyle.dataset.labHtmlStyle = ''; themeLab.append(htmlStyle); }

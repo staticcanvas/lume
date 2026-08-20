@@ -34,6 +34,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Changed Playground formatting layout so list controls precede the live example and Text mode labels the editor as Text content.
 - Added a current-content preview and a persistent Show tooltip/Hide tooltip interaction for inspecting the active theme and settings while editing.
 - Refined Playground preview-header spacing and the current-content formatting preview layout.
+- Fixed the current-content preview so its label and preview remain inside the `.format-example` container below the editor.
 - Changed the Lists and breaks toolbar placement to sit directly below Wrap selection.
 - Changed Playground syntax notes to follow Lists and breaks and made the formatting example render the current Text or HTML description.
 - Added JSDoc coverage for the authored runtime, optional modules, build configuration, release scripts, and documentation helpers.
