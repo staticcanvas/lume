@@ -8,6 +8,7 @@ eyebrow: Project history
 
 - Consolidates page descriptions so front matter is the single source for the visible lead and generated metadata.
 - Documents the current priority-aware placement, viewport-safe content, and polished tooltip presentation updates.
+- Fixes explicit tooltip direction updates before trigger layout has produced measurable geometry.
 
 - Groups the local release-candidate work for formatting, trusted HTML, Playground tooling, diagnostics, themes, and placement improvements.
 - `v0.25.0` is the current released version; these changes are not included in that release.
