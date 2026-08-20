@@ -346,6 +346,7 @@ if (themeLab) {
     output: themeLab.querySelector('[data-lab-output]'),
     preview: themeLab.querySelector('.playground-preview'),
     previewStatus: themeLab.querySelector('[data-lab-preview-status]'),
+    formatExample: themeLab.querySelector('[data-lab-format-example]'),
     metricsOutput: themeLab.querySelector('[data-lab-metrics-output]'),
     fullscreen: themeLab.querySelector('[data-lab-fullscreen]'),
     reset: themeLab.querySelector('[data-lab-reset]'),
@@ -389,11 +390,17 @@ if (themeLab) {
     button.addEventListener('click', () => {
       const target = formatTarget || controls.text;
       const token = button.dataset.formatWrap;
+      const start = target.selectionStart ?? target.value.length;
+      const end = target.selectionEnd ?? start;
+      if (token === 'br') {
+        target.setRangeText('{br}', start, end, 'end');
+        target.focus();
+        target.dispatchEvent(new Event('input', { bubbles: true }));
+        return;
+      }
       const closeToken = button.dataset.formatClose || 'lme';
       const opening = `{${token}}`;
       const closing = `{/${closeToken}}`;
-      const start = target.selectionStart ?? target.value.length;
-      const end = target.selectionEnd ?? start;
       const selected = target.value.slice(start, end);
       target.setRangeText(`${opening}${selected}${closing}`, start, end, 'select');
       target.focus();
@@ -470,6 +477,9 @@ if (themeLab) {
     if (controls.previewStatus) controls.previewStatus.textContent = htmlMode ? 'Lume instance · HTML · allowHTML' : 'Lume instance · text';
     if (controls.htmlHighlight) controls.htmlHighlight.innerHTML = highlightSource(controls.text.value);
     if (controls.cssHighlight) controls.cssHighlight.innerHTML = highlightCss(controls.htmlCss?.value || '');
+    if (controls.formatExample && window.lumeInstance?._parseContent) {
+      controls.formatExample.replaceChildren(window.lumeInstance._parseContent('{b}Toolbar output{/lme}{br}{ul}{li}Compact item{/lme}{/lme}'));
+    }
     let htmlStyle = themeLab.querySelector('[data-lab-html-style]');
     if (!htmlStyle) { htmlStyle = document.createElement('style'); htmlStyle.dataset.labHtmlStyle = ''; themeLab.append(htmlStyle); }
     htmlStyle.textContent = htmlMode ? `.lume-playground-html { padding: 0; }\n${controls.htmlCss.value}` : '';

@@ -392,6 +392,7 @@ export class Lume {
       mark: 'mark',
       kbd: 'kbd',
       ol: 'ol',
+      ul: 'ul',
       li: 'li',
     };
     const compositeElements = new Set(['b', 'i', 'c', 's', 'l', 'u', 'mark', 'kbd']);

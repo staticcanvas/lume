@@ -26,6 +26,9 @@
   --lume-sp-lemon: #e8dc85;
   --lume-sp-sky: #91d8e8;
   --lume-sp-rose: #f5a9c4;
+  --lume-list-dot: var(--lume-accent);
+  --lume-list-number-bg: var(--lume-accent);
+  --lume-list-number-text: var(--lume-text);
 }
 
 .lume-sp-blue {
@@ -173,9 +176,62 @@
   font-weight: 600;
 }
 
-.lume-content ol {
+.lume-content ol,
+.lume-content ul {
   margin: 4px 0 0;
-  padding-left: 20px;
+  padding-left: 0;
+  display: grid;
+  gap: 2px;
+}
+
+.lume-content ul {
+  list-style: none;
+}
+
+.lume-content ul > li,
+.lume-content ol > li {
+  position: relative;
+}
+
+.lume-content ul > li {
+  padding-left: 14px;
+}
+
+.lume-content ul > li::before {
+  background: var(--lume-list-dot);
+  border-radius: 50%;
+  content: '';
+  height: 4px;
+  left: 2px;
+  position: absolute;
+  top: 0.65em;
+  width: 4px;
+}
+
+.lume-content ol {
+  counter-reset: lume-list;
+  list-style: none;
+  padding-left: 22px;
+}
+
+.lume-content ol > li {
+  counter-increment: lume-list;
+}
+
+.lume-content ol > li::before {
+  align-items: center;
+  background: var(--lume-list-number-bg);
+  border-radius: 50%;
+  color: var(--lume-list-number-text);
+  content: counter(lume-list);
+  display: inline-flex;
+  font-size: 0.72em;
+  height: 16px;
+  justify-content: center;
+  left: -21px;
+  position: absolute;
+  top: 0.15em;
+  width: 16px;
 }
 
 .lume-content li + li {

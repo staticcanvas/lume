@@ -47,6 +47,7 @@ Supported tokens are:
 | `{mark}...{/mark}` | `mark` | Highlighted text. |
 | `{kbd}...{/kbd}` | `kbd` | Keyboard input. |
 | `{ol}...{/ol}` | `ol` | Numbered list container. |
+| `{ul}...{/ul}` | `ul` | Compact unordered list container. |
 | `{li}...{/li}` | `li` | List item inside `{ol}`. |
 | `{br}` | `br` | Line break. |
 
@@ -139,5 +140,7 @@ The [Playground]({{< relref "/playground" >}}) exposes title, description, trust
 | `allowHTML` | `false` | Renders trusted `data-lume-content` as HTML without sanitizing. |
 | Composite syntax | `{b:i:u}...{/lme}` | Nests compatible inline styles in declaration order. |
 | Toolbar single-style syntax | `{b}...{/lme}` | Applies one compatible style using the shared LIRL terminator. |
+| LIRL ordered list | `{ol}{li}...{/lme}{/lme}` | Creates an ordered list with compact numbered markers. |
+| Legacy ordered list | `{ol}{li}...{/li}{/ol}` | Backwards-compatible ordered-list form. |
 | Pastel color syntax | `{sp-blue:b}...{/lme}` | Applies a documented CSS class and pastel color. |
 | Unsupported tokens | Text | Preserved literally. |

@@ -133,6 +133,19 @@ describe('Lume Tooltip Engine', () => {
     expect(content.querySelector('strong')?.textContent).toBe('Toolbar format');
   });
 
+  it('should render compact unordered and ordered lists with LIRL and legacy closers', () => {
+    const btn = document.createElement('button');
+    btn.setAttribute('data-lume', '{ul}{li}Dot{/lme}{/lme}{ol}{li}One{/li}{/ol}');
+    document.body.appendChild(btn);
+
+    lumeInstance = new Lume();
+    lumeInstance.show(btn);
+
+    const content = document.querySelector('.lume-content');
+    expect(content.querySelector('ul li')?.textContent).toBe('Dot');
+    expect(content.querySelector('ol li')?.textContent).toBe('One');
+  });
+
   it('should preserve invalid composite tokens as text', () => {
     const btn = document.createElement('button');
     btn.setAttribute('data-lume', '{b:unknown}literal{/lme}');
