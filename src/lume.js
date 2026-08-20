@@ -319,7 +319,7 @@ export class Lume {
   _parseContent(value) {
     const fragment = document.createDocumentFragment();
     const stack = [{ name: null, node: fragment }];
-    const tokenPattern = /\{([^{}]+)\}/g;
+    const tokenPattern = /\{(\/)?(b|i|c|s|l|u|mark|kbd|ol|li|br)\}/gi;
     const elements = {
       b: 'strong',
       i: 'em',
@@ -332,8 +332,6 @@ export class Lume {
       ol: 'ol',
       li: 'li',
     };
-    const compositeElements = new Set(['b', 'i', 'c', 's', 'l', 'u', 'mark', 'kbd']);
-    const paletteNames = new Set(['blue', 'mint', 'peach', 'lavender', 'coral', 'lemon', 'sky', 'rose']);
     let cursor = 0;
     let match;
 
@@ -343,41 +341,22 @@ export class Lume {
 
     while ((match = tokenPattern.exec(value)) !== null) {
       appendText(value.slice(cursor, match.index));
-      const rawToken = match[1].trim();
-      const token = rawToken.toLowerCase();
+      const closing = Boolean(match[1]);
+      const token = match[2].toLowerCase();
 
-      if (token === 'br') {
+      if (token === 'br' && !closing) {
         stack[stack.length - 1].node.appendChild(document.createElement('br'));
-      } else if (token.startsWith('/')) {
-        const closingToken = token.slice(1);
-        if (stack.length > 1 && stack[stack.length - 1].name === closingToken) {
+      } else if (closing) {
+        if (stack.length > 1 && stack[stack.length - 1].name === token) {
           stack.pop();
         } else {
           appendText(match[0]);
         }
-      } else if (token.includes(':')) {
-        const styles = token.split(':').map((style) => style.trim()).filter(Boolean);
-        const validStyles = styles.length > 1 && styles.every((style) => compositeElements.has(style) || (style.startsWith('sp-') && paletteNames.has(style.slice(3))));
-        if (!validStyles) {
-          appendText(match[0]);
-        } else {
-          let parent = stack[stack.length - 1].node;
-          styles.forEach((style) => {
-            const element = document.createElement(style.startsWith('sp-') ? 'span' : elements[style]);
-            if (style === 'l') element.className = 'lume-large';
-            if (style.startsWith('sp-')) element.className = `lume-sp-${style.slice(3)}`;
-            parent.appendChild(element);
-            parent = element;
-          });
-          stack.push({ name: 'lme', node: parent });
-        }
-      } else if (elements[token]) {
+      } else {
         const element = document.createElement(elements[token]);
         if (token === 'l') element.className = 'lume-large';
         stack[stack.length - 1].node.appendChild(element);
         stack.push({ name: token, node: element });
-      } else {
-        appendText(match[0]);
       }
       cursor = tokenPattern.lastIndex;
     }

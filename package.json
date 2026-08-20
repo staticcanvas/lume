@@ -46,7 +46,6 @@
     "test": "vitest run",
     "test:coverage": "vitest run --coverage",
     "check:size": "node scripts/check-bundle-size.mjs",
-    "validate:release": "node scripts/validate-release.mjs",
     "check:quality": "npm run build && npm run check:size && npm test"
   },
   "keywords": [

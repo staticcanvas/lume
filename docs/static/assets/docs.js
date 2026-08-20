@@ -25,11 +25,6 @@ const highlightSource = (source) => {
     .replace(/\b(\d+)\b/g, '<span class="syntax-number">$1</span>');
   return output.replace(/\u0000([\ue000-\uf8ff])\u0000/g, (_, marker) => tokens[marker.charCodeAt(0) - 0xe000]);
 };
-const highlightCss = (source) => escapeCode(source)
-  .replace(/(\/\*[\s\S]*?\*\/)/g, '<span class="syntax-comment">$1</span>')
-  .replace(/([.#]?[a-z][\w-]*|--[\w-]+)(?=\s*\{)/gi, '<span class="syntax-selector">$1</span>')
-  .replace(/([\w-]+)(?=\s*:)/g, '<span class="syntax-property">$1</span>')
-  .replace(/(#[0-9a-f]{3,8}|\b\d+(?:\.\d+)?(?:px|rem|em|%|s)?\b)/gi, '<span class="syntax-number">$1</span>');
 
 document.querySelectorAll('[data-copy]').forEach((button) => {
   button.addEventListener('click', () => copy(button.dataset.copy, button));
@@ -322,12 +317,6 @@ if (themeLab) {
     metrics: themeLab.querySelector('[data-lab-metrics]'),
     debug: themeLab.querySelector('[data-lab-debug]'),
     html: themeLab.querySelector('[data-lab-html]'),
-    htmlCss: themeLab.querySelector('[data-lab-html-css]'),
-    htmlCssPane: themeLab.querySelector('[data-lab-html-css-pane]'),
-    htmlNote: themeLab.querySelector('[data-lab-html-note]'),
-    htmlHighlight: themeLab.querySelector('[data-lab-html-highlight]'),
-    cssHighlight: themeLab.querySelector('[data-lab-css-highlight]'),
-    contentModeButtons: [...themeLab.querySelectorAll('[data-lab-content-mode]')],
     trigger: themeLab.querySelector('[data-lab-trigger]'),
     triggers: [...themeLab.querySelectorAll('[data-lab-trigger]')],
     output: themeLab.querySelector('[data-lab-output]'),
@@ -335,54 +324,13 @@ if (themeLab) {
     fullscreen: themeLab.querySelector('[data-lab-fullscreen]'),
     reset: themeLab.querySelector('[data-lab-reset]'),
   };
-  const inputControls = [controls.sourceType, controls.action, controls.align, controls.title, controls.text, controls.htmlCss, controls.theme, controls.direction, controls.motion, controls.offset, controls.intensity, controls.padding, controls.showDelay, controls.hideDelay, controls.icon, controls.className, controls.selector, controls.container, controls.boundary, controls.smart, controls.autoInit, controls.observeMutations, controls.metrics, controls.debug, controls.html];
+  const inputControls = [controls.sourceType, controls.action, controls.align, controls.title, controls.text, controls.theme, controls.direction, controls.motion, controls.offset, controls.intensity, controls.padding, controls.showDelay, controls.hideDelay, controls.icon, controls.className, controls.selector, controls.container, controls.boundary, controls.smart, controls.autoInit, controls.observeMutations, controls.metrics, controls.debug, controls.html];
   let metricsController;
   let debugController;
   let metricsModulePromise;
   let debugModulePromise;
   let metricsTimer;
   const sourceCode = themeLab.querySelector('[data-lab-source]');
-  const syncContentMode = () => {
-    const htmlMode = controls.html.checked;
-    themeLab.classList.toggle('html-mode', htmlMode);
-    controls.contentModeButtons.forEach((button) => button.setAttribute('aria-pressed', String(button.dataset.labContentMode === (htmlMode ? 'html' : 'text'))));
-    if (controls.htmlCssPane) controls.htmlCssPane.hidden = !htmlMode;
-    if (controls.htmlNote) controls.htmlNote.hidden = !htmlMode;
-  };
-  controls.contentModeButtons.forEach((button) => {
-    button.addEventListener('click', () => {
-      controls.html.checked = button.dataset.labContentMode === 'html';
-      updateLab();
-    });
-  });
-  themeLab.querySelectorAll('[data-syntax-editor] textarea').forEach((textarea) => {
-    textarea.addEventListener('scroll', () => {
-      const preview = textarea.parentElement.querySelector('pre');
-      if (preview) { preview.scrollTop = textarea.scrollTop; preview.scrollLeft = textarea.scrollLeft; }
-    });
-  });
-  let formatTarget = controls.text;
-  const rememberFormatTarget = (event) => { formatTarget = event.currentTarget; };
-  [controls.title, controls.text].forEach((textarea) => {
-    textarea.addEventListener('focus', rememberFormatTarget);
-    textarea.addEventListener('select', rememberFormatTarget);
-  });
-  themeLab.querySelectorAll('[data-format-wrap]').forEach((button) => {
-    button.addEventListener('mousedown', (event) => event.preventDefault());
-    button.addEventListener('click', () => {
-      const target = formatTarget || controls.text;
-      const token = button.dataset.formatWrap;
-      const closeToken = button.dataset.formatClose || token;
-      const opening = `{${token}}`;
-      const closing = `{/${closeToken}}`;
-      const start = target.selectionStart ?? target.value.length;
-      const end = target.selectionEnd ?? start;
-      const selected = target.value.slice(start, end);
-      target.setRangeText(`${opening}${selected}${closing}`, start, end, 'select');
-      target.focus();
-      target.dispatchEvent(new Event('input', { bubbles: true }));
-    });
-  });
   const refreshPreview = () => {
     const instance = window.lumeInstance;
     if (!instance || instance.activeEl !== controls.trigger) return;
@@ -447,22 +395,8 @@ if (themeLab) {
     }
   };
   const updateLab = () => {
-    syncContentMode();
-    if (controls.htmlHighlight) controls.htmlHighlight.innerHTML = highlightSource(controls.text.value);
-    if (controls.cssHighlight) controls.cssHighlight.innerHTML = highlightCss(controls.htmlCss?.value || '');
-    let htmlStyle = themeLab.querySelector('[data-lab-html-style]');
-    if (!htmlStyle) { htmlStyle = document.createElement('style'); htmlStyle.dataset.labHtmlStyle = ''; themeLab.append(htmlStyle); }
-    htmlStyle.textContent = controls.html.checked ? controls.htmlCss.value : '';
     const instance = window.lumeInstance;
     controls.triggers.forEach((trigger) => {
-      trigger.dataset.lumeTitle = controls.title.value;
-      if (controls.html.checked) {
-        trigger.dataset.lumeContent = controls.text.value;
-        delete trigger.dataset.lume;
-      } else {
-        trigger.dataset.lume = controls.text.value;
-        delete trigger.dataset.lumeContent;
-      }
       trigger.dataset.lumeDirection = controls.direction.value;
       trigger.dataset.lumeAlign = controls.align.value;
       trigger.dataset.lumeMotion = controls.motion.value;
@@ -473,6 +407,14 @@ if (themeLab) {
       if (controls.icon.value.trim()) trigger.dataset.lumeIcon = controls.icon.value.trim();
       else delete trigger.dataset.lumeIcon;
     });
+    controls.trigger.dataset.lumeTitle = controls.title.value;
+    controls.trigger.dataset.lume = controls.text.value;
+    if (controls.html.checked) {
+      controls.trigger.dataset.lumeContent = controls.text.value;
+      delete controls.trigger.dataset.lume;
+    } else {
+      delete controls.trigger.dataset.lumeContent;
+    }
     if (instance) {
       instance.options.smart = controls.smart.checked;
       instance.options.selector = controls.selector.value.trim() || '[data-lume], [data-lume-content]';
@@ -502,12 +444,11 @@ if (themeLab) {
       const containerCode = controls.container.value === 'preview' ? "document.querySelector('.playground-preview')" : 'document.body';
       const boundaryCode = controls.boundary.value === 'preview' ? "document.querySelector('.playground-preview')" : 'null';
       const options = `  selector: '${controls.selector.value.trim() || '[data-lume], [data-lume-content]'}',\n  offset: ${Number(controls.offset.value) || 0},\n  smart: ${controls.smart.checked},\n  className: '${controls.className.value.trim()}',\n  motion: '${controls.motion.value}',\n  icon: '${controls.icon.value.trim()}',\n  align: '${controls.align.value}',\n  action: '${controls.action.value}',\n  motionIntensity: ${Number(controls.intensity.value) || 0},\n  showDelay: ${Number(controls.showDelay.value) || 0},\n  hideDelay: ${Number(controls.hideDelay.value) || 0},\n  allowHTML: ${controls.html.checked},\n  container: ${containerCode},\n  boundary: ${boundaryCode},\n  padding: ${Number(controls.padding.value) || 0},\n  autoInit: ${controls.autoInit.checked},\n  observeMutations: ${controls.observeMutations.checked},`;
-      const htmlStyles = controls.html.checked && controls.htmlCss.value.trim() ? `<style>\n${controls.htmlCss.value}\n</style>\n` : '';
       const sources = {
-        browser: `<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@staticcanvas/lume@${packageVersion}/src/lume.css">\n${htmlStyles}${trigger}\n<script src="https://cdn.jsdelivr.net/npm/@staticcanvas/lume@${packageVersion}/dist/lume.js"></script>\n<script>\n  new Lume({\n${options}\n  });\n</script>`,
-        esm: `<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@staticcanvas/lume@${packageVersion}/src/lume.css">\n${htmlStyles}${trigger}\n<script type="module">\n  import Lume from 'https://cdn.jsdelivr.net/npm/@staticcanvas/lume@${packageVersion}/dist/lume.mjs';\n  new Lume({\n${options}\n  });\n</script>`,
-        npm: `npm install @staticcanvas/lume\n\nimport Lume from '@staticcanvas/lume';\nimport '@staticcanvas/lume/css';\n\n${htmlStyles}${trigger}\n\nnew Lume({\n${options}\n});`,
-        jsr: `import { Lume } from 'jsr:@staticcanvas/lume';\nimport 'jsr:@staticcanvas/lume/css';\n\n${htmlStyles}${trigger}\n\nnew Lume({\n${options}\n});`,
+        browser: `<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@staticcanvas/lume@${packageVersion}/src/lume.css">\n${trigger}\n<script src="https://cdn.jsdelivr.net/npm/@staticcanvas/lume@${packageVersion}/dist/lume.js"></script>\n<script>\n  new Lume({\n${options}\n  });\n</script>`,
+        esm: `<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@staticcanvas/lume@${packageVersion}/src/lume.css">\n${trigger}\n<script type="module">\n  import Lume from 'https://cdn.jsdelivr.net/npm/@staticcanvas/lume@${packageVersion}/dist/lume.mjs';\n  new Lume({\n${options}\n  });\n</script>`,
+        npm: `npm install @staticcanvas/lume\n\nimport Lume from '@staticcanvas/lume';\nimport '@staticcanvas/lume/css';\n\n${trigger}\n\nnew Lume({\n${options}\n});`,
+        jsr: `import { Lume } from 'jsr:@staticcanvas/lume';\nimport 'jsr:@staticcanvas/lume/css';\n\n${trigger}\n\nnew Lume({\n${options}\n});`,
       };
       const source = sources[controls.sourceType.value] || sources.browser;
       sourceCode.className = controls.sourceType.value === 'npm' || controls.sourceType.value === 'jsr' ? 'language-javascript' : 'language-html';

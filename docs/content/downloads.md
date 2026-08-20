@@ -14,7 +14,7 @@ This page lists the release assets published by the GitLab CI pipeline. Source a
 
 {{ with site.Data.releases }}
   {{ if .versions }}
-    <div class="download-list">
+    <div class="download-list" aria-label="Lume releases">
       {{ range .versions }}
         {{ $version := .version }}
         <section class="download-version" aria-labelledby="release-{{ .version }}">
@@ -23,9 +23,9 @@ This page lists the release assets published by the GitLab CI pipeline. Source a
               <p class="eyebrow">Release</p>
               <h2 id="release-{{ .version }}">Lume {{ .version }}</h2>
             </div>
-            <a class="text-link" href="{{ .release_url }}" target="_blank" rel="noopener noreferrer">Release notes for Lume {{ .version }} ↗</a>
+            <a class="text-link" href="{{ .release_url }}" target="_blank" rel="noreferrer">Release notes ↗</a>
           </div>
-          <div class="download-grid" role="group" aria-label="Download assets for Lume {{ .version }}">
+          <div class="download-grid">
             {{ range .assets }}
               <a class="download-card" href="{{ .url }}" aria-label="Download {{ .name }} for Lume {{ $version }}">
                 <strong>{{ .name }}</strong>

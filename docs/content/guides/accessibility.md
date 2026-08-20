@@ -45,12 +45,6 @@ Lume does not replace trigger focus styles. Keep a visible `:focus-visible` styl
 }
 ```
 
-## Release downloads
-
-The Downloads page groups assets under a heading for each release. Release-note links include the version in their accessible name, and each asset link includes both the file name and release version. The page uses native links so keyboard users can tab through every asset without an additional interaction model.
-
-Download cards retain a visible focus outline and a contrast change on focus. Release metadata that is unavailable during a preview build is exposed as a status message and includes a link to the GitLab releases page.
-
 ## Reference
 
 | Behavior | Lume implementation | Configuration |

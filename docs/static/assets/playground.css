@@ -52,3 +52,4 @@
 @media(max-width:900px){.control-group{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(max-width:600px){.playground-code,.playground-actions{padding:16px}.playground-actions{justify-content:stretch}.playground-actions button{width:100%}.control-group{grid-template-columns:1fr}.control-group>label,.control-group>.control-check,.control-group-content>label{grid-column:1/-1}}
 @media(max-width:380px){.playground-controls-header small{display:none}.playground-controls,.playground-preview{padding:12px}.playground-controls{gap:12px}.playground-controls select,.playground-controls input,.playground-controls textarea{padding:10px 8px;font-size:11px}.preview-gallery{gap:8px;padding:16px 6px}.preview-gallery [data-lab-trigger]{min-width:48px;min-height:48px}.preview-text-trigger{padding-inline:5px;font-size:.75rem}.preview-reference{font-size:9px}}
+.syntax-editor pre{display:none}.html-mode .syntax-editor pre{display:block}

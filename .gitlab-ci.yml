@@ -42,7 +42,6 @@ stages:
   - lint
   - test
   - build
-  - validate
   - coverage
   - deploy
   - release
@@ -121,30 +120,6 @@ build:
     expire_in: 1 week
     reports:
       dotenv: build.env
-  allow_failure: false
-
-# ------------------------------------------------------
-# Release artifact and documentation validation
-# ------------------------------------------------------
-validate:release:
-  stage: validate
-  needs:
-    - job: build
-      artifacts: true
-  script:
-    - npm ci
-    - npm run validate:release -- "dist/${CI_PROJECT_NAME}"
-    - |
-      pwsh -NoProfile -Command '
-        $files = @("tools/Get-ReleaseDownloads.ps1", "tools/Request-GenericPackage.ps1")
-        foreach ($file in $files) {
-          $tokens = $null
-          $errors = $null
-          [System.Management.Automation.Language.Parser]::ParseFile((Resolve-Path $file), [ref]$tokens, [ref]$errors) | Out-Null
-          if ($errors.Count -gt 0) { throw "PowerShell syntax validation failed for $file" }
-        }
-      '
-    - hugo --source docs --gc --minify
   allow_failure: false
 
 # ------------------------------------------------------
