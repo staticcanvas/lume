@@ -1,7 +1,7 @@
 /** @fileoverview Documentation-site interactions, search, and Playground controls. */
 
 const root = document.documentElement;
-const packageVersion = document.body?.dataset.packageVersion || '0.9.0';
+const packageVersion = document.body?.dataset.packageVersion || '0.25.0';
 const storedTheme = localStorage.getItem('lume-docs-theme');
 if (storedTheme) root.dataset.theme = storedTheme;
 
@@ -275,6 +275,11 @@ document.querySelectorAll('[data-lab-info]').forEach((button) => {
 });
 
 if (document.querySelector('[data-lume]')) {
+  document.querySelectorAll('.splash-reference-matrix .matrix-trigger').forEach((trigger) => {
+    trigger.dataset.lumeDirection = 'auto';
+    trigger.dataset.lumePriority = 'top,left,bottom,right';
+    trigger.dataset.lumeSmart = 'true';
+  });
   import(document.body.dataset.runtimeSrc).then(({ Lume }) => {
     window.lumeInstance = new Lume({ smart: true, offset: 14 });
     window.dispatchEvent(new Event('lume:ready'));
@@ -313,11 +318,13 @@ if (themeLab) {
     sourceType: themeLab.querySelector('[data-lab-source-type]'),
     action: themeLab.querySelector('[data-lab-action]'),
     align: themeLab.querySelector('[data-lab-align]'),
+    tier: themeLab.querySelector('[data-lab-tier]'),
     title: themeLab.querySelector('[data-lab-title]'),
     titleField: themeLab.querySelector('[data-lab-title-field]'),
     text: themeLab.querySelector('[data-lab-text]'),
     theme: themeLab.querySelector('[data-lab-theme]'),
     direction: themeLab.querySelector('[data-lab-direction]'),
+    priority: themeLab.querySelector('[data-lab-priority]'),
     motion: themeLab.querySelector('[data-lab-motion]'),
     offset: themeLab.querySelector('[data-lab-offset]'),
     intensity: themeLab.querySelector('[data-lab-intensity]'),
@@ -356,7 +363,21 @@ if (themeLab) {
     fullscreen: themeLab.querySelector('[data-lab-fullscreen]'),
     reset: themeLab.querySelector('[data-lab-reset]'),
   };
-  const inputControls = [controls.sourceType, controls.action, controls.align, controls.title, controls.text, controls.htmlCss, controls.theme, controls.direction, controls.motion, controls.offset, controls.intensity, controls.padding, controls.showDelay, controls.hideDelay, controls.icon, controls.className, controls.selector, controls.container, controls.boundary, controls.smart, controls.autoInit, controls.observeMutations, controls.metrics, controls.debug, controls.html];
+  const defaultDescription = `{l}Features{/lme}
+{ul}{li}{b}Motion{/lme}{/lme}{li}{b}Positioning{/lme}{/lme}{li}{b}Triggering{/lme}{/lme}{li}{b}Reusable instance nodes{/lme}{/lme}{/lme}
+{l}Formatting Tokens{/lme}
+{ul}{li}{b}Bold{/lme}, {i}italic{/lme}, {c}code{/lme}, {s}small{/lme}, {l}large{/lme}, and {u}underline{/lme}{/lme}{li}{mark}Highlight{/lme} and {kbd}Ctrl+K{/lme}{/lme}{li}Line breaks use {br} and lists use compact LIRL groups.{/lme}{/lme}{li}Combine inline styles with {sp-blue:b:u:i}pastel emphasis{/lme}{/lme}{/lme}
+{l}LIRL{/lme}
+{ul}{li}Lume Intermediate Representation Language uses a shared {c}lme{/lme} terminator for formatting groups.{/lme}{li}The toolbar writes compact list groups such as an ordered list with list items.{/lme}{li}Legacy matching closers remain supported for existing content.{/lme}{/lme}
+{l}Motion{/lme}
+{ul}{li}{c}fade{/lme}{/lme}{li}{c}bounce{/lme}{/lme}{li}{c}...{/lme}{/lme}{/lme}
+{l}Positioning{/lme}
+{ul}{li}{c}left{/lme}, {c}right{/lme}, {c}top{/lme}, and {c}bottom{/lme}{/lme}{li}Alignment: {c}center{/lme}, {c}left{/lme}, or {c}right{/lme}{/lme}{/lme}`;
+  if (controls.text.value === 'The selected configuration is applied to this tooltip.') {
+    controls.text.value = defaultDescription;
+    controls.text.defaultValue = defaultDescription;
+  }
+  const inputControls = [controls.sourceType, controls.action, controls.align, controls.tier, controls.title, controls.text, controls.htmlCss, controls.theme, controls.direction, controls.priority, controls.motion, controls.offset, controls.intensity, controls.padding, controls.showDelay, controls.hideDelay, controls.icon, controls.className, controls.selector, controls.container, controls.boundary, controls.smart, controls.autoInit, controls.observeMutations, controls.metrics, controls.debug, controls.html];
   let metricsController;
   let debugController;
   let metricsModulePromise;
@@ -537,6 +558,8 @@ if (themeLab) {
         delete trigger.dataset.lumeContent;
       }
       trigger.dataset.lumeDirection = controls.direction.value;
+      trigger.dataset.lumePriority = controls.priority.value.trim();
+      trigger.dataset.lumeTier = controls.tier.value;
       trigger.dataset.lumeAlign = controls.align.value;
       trigger.dataset.lumeMotion = controls.motion.value;
       trigger.dataset.lumeOffset = controls.offset.value;
@@ -556,6 +579,7 @@ if (themeLab) {
         instance.options.selector = '[data-lume], [data-lume-content]';
       }
       instance.options.className = controls.className.value.trim();
+      instance.options.tier = controls.tier.value;
       instance.options.icon = controls.icon.value.trim();
       instance.options.align = controls.align.value;
       instance.options.autoInit = controls.autoInit.checked;
@@ -577,16 +601,16 @@ if (themeLab) {
       }
       if (instance.tooltip) (container || document.body).append(instance.tooltip);
     }
-    controls.output.textContent = `.${controls.theme.value} · ${controls.direction.value}/${controls.align.value} · ${controls.motion.value} · ${controls.action.value} · ${controls.offset.value}px · intensity ${controls.intensity.value}`;
+    controls.output.textContent = `.${controls.theme.value} · ${controls.tier.value} · ${controls.direction.value}/${controls.align.value} · ${controls.priority.value.trim()} · ${controls.motion.value} · ${controls.action.value} · ${controls.offset.value}px · intensity ${controls.intensity.value}`;
     if (sourceCode) {
-      const attributeName = controls.html.checked ? 'data-lume-content' : 'data-lume';
+  const attributeName = controls.html.checked ? 'data-lume-content' : 'data-lume';
       const attributeValue = controls.text.value.replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
       const titleValue = controls.title.value.replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
       const escapedIcon = controls.icon.value.trim().replaceAll('&', '&amp;').replaceAll('"', '&quot;');
-      const trigger = `<button\n  ${attributeName}="${attributeValue}"\n${htmlMode ? '' : `  data-lume-title="${titleValue}"\n`}  data-lume-action="${controls.action.value}"\n  data-lume-align="${controls.align.value}"\n  data-lume-class="${controls.theme.value}${controls.className.value.trim() ? ` ${controls.className.value.trim()}` : ''}${htmlMode ? ' lume-playground-html' : ''}"\n  data-lume-direction="${controls.direction.value}"\n  data-lume-motion="${controls.motion.value}"\n  data-lume-offset="${controls.offset.value}"\n  data-lume-intensity="${controls.intensity.value}"\n${escapedIcon ? `  data-lume-icon="${escapedIcon}"\n` : ''}>\n  ${controls.action.value === 'click' ? 'Click or tap' : 'Hover or focus'}\n</button>`;
+      const trigger = `<button\n  ${attributeName}="${attributeValue}"\n${htmlMode ? '' : `  data-lume-title="${titleValue}"\n`}  data-lume-action="${controls.action.value}"\n  data-lume-align="${controls.align.value}"\n  data-lume-tier="${controls.tier.value}"\n  data-lume-class="${controls.theme.value}${controls.className.value.trim() ? ` ${controls.className.value.trim()}` : ''}${htmlMode ? ' lume-playground-html' : ''}"\n  data-lume-direction="${controls.direction.value}"\n  data-lume-priority="${controls.priority.value.trim()}"\n  data-lume-motion="${controls.motion.value}"\n  data-lume-offset="${controls.offset.value}"\n  data-lume-intensity="${controls.intensity.value}"\n${escapedIcon ? `  data-lume-icon="${escapedIcon}"\n` : ''}>\n  ${controls.action.value === 'click' ? 'Click or tap' : 'Hover or focus'}\n</button>`;
       const containerCode = controls.container.value === 'preview' ? "document.querySelector('.playground-preview')" : 'document.body';
       const boundaryCode = controls.boundary.value === 'preview' ? "document.querySelector('.playground-preview')" : 'null';
-      const options = `  selector: '${controls.selector.value.trim() || '[data-lume], [data-lume-content]'}',\n  offset: ${Number(controls.offset.value) || 0},\n  smart: ${controls.smart.checked},\n  className: '${controls.className.value.trim()}',\n  motion: '${controls.motion.value}',\n  icon: '${controls.icon.value.trim()}',\n  align: '${controls.align.value}',\n  action: '${controls.action.value}',\n  motionIntensity: ${Number(controls.intensity.value) || 0},\n  showDelay: ${Number(controls.showDelay.value) || 0},\n  hideDelay: ${Number(controls.hideDelay.value) || 0},\n  allowHTML: ${controls.html.checked},\n  container: ${containerCode},\n  boundary: ${boundaryCode},\n  padding: ${Number(controls.padding.value) || 0},\n  autoInit: ${controls.autoInit.checked},\n  observeMutations: ${controls.observeMutations.checked},`;
+      const options = `  selector: '${controls.selector.value.trim() || '[data-lume], [data-lume-content]'}',\n  offset: ${Number(controls.offset.value) || 0},\n  smart: ${controls.smart.checked},\n  className: '${controls.className.value.trim()}',\n  motion: '${controls.motion.value}',\n  priority: '${controls.priority.value.trim()}',\n  icon: '${controls.icon.value.trim()}',\n  align: '${controls.align.value}',\n  action: '${controls.action.value}',\n  motionIntensity: ${Number(controls.intensity.value) || 0},\n  showDelay: ${Number(controls.showDelay.value) || 0},\n  hideDelay: ${Number(controls.hideDelay.value) || 0},\n  allowHTML: ${controls.html.checked},\n  container: ${containerCode},\n  boundary: ${boundaryCode},\n  padding: ${Number(controls.padding.value) || 0},\n  autoInit: ${controls.autoInit.checked},\n  observeMutations: ${controls.observeMutations.checked},`;
       const htmlStyles = controls.html.checked && controls.htmlCss.value.trim() ? `<style>\n${controls.htmlCss.value}\n</style>\n` : '';
       const sources = {
         browser: `<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@staticcanvas/lume@${packageVersion}/src/lume.css">\n${htmlStyles}${trigger}\n<script src="https://cdn.jsdelivr.net/npm/@staticcanvas/lume@${packageVersion}/dist/lume.js"></script>\n<script>\n  new Lume({\n${options}\n  });\n</script>`,

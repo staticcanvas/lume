@@ -14,11 +14,15 @@ export interface LumeOptions {
    * @default true
    */
   smart?: boolean;
+  /** Ordered sides preferred by automatic placement. @default ['top', 'bottom', 'right', 'left'] */
+  priority?: Array<'top' | 'bottom' | 'left' | 'right'>;
   /**
    * Custom CSS class appended to tooltip element.
    * @default ''
    */
   className?: string;
+  /** Tooltip density tier. @default 'simple' */
+  tier?: 'minimal' | 'simple' | 'advanced';
   /**
    * Visual motion preset.
    * @default 'fade'
@@ -27,6 +31,10 @@ export interface LumeOptions {
     'fade' | 'lift' | 'scale' | 'slide' | 'pop' | 'blur' | 'bounce' | 'swing' | 'flip' | 'none';
   /** Optional application-owned SVG URL shown before the tooltip title. */
   icon?: string;
+  /** Optional CSS color for a circular status dot. */
+  dot?: string;
+  /** Position of the status dot. @default 'left' */
+  dotPosition?: 'left' | 'right' | 'top' | 'bottom';
   /** Horizontal alignment for top and bottom tooltip placement. */
   align?: 'left' | 'center' | 'right';
   /**
@@ -84,11 +92,15 @@ export interface LumeOptions {
 export interface LumeElementConfig {
   title: string;
   icon: string;
+  dot: string;
+  dotPosition: 'left' | 'right' | 'top' | 'bottom';
   align: 'left' | 'center' | 'right';
   content: string;
-  direction: 'top' | 'bottom' | 'left' | 'right';
+  direction: 'auto' | 'top' | 'bottom' | 'left' | 'right';
+  priority: Array<'top' | 'bottom' | 'left' | 'right'>;
   offset: number;
   customClass: string;
+  tier: 'minimal' | 'simple' | 'advanced';
   motion:
     'fade' | 'lift' | 'scale' | 'slide' | 'pop' | 'blur' | 'bounce' | 'swing' | 'flip' | 'none';
   motionIntensity: number;

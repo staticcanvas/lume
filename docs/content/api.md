@@ -1,6 +1,6 @@
 ---
 title: API reference
-description: Runtime options, HTML attributes, methods, and CSS custom properties for Lume 0.9.0.
+description: Runtime options, HTML attributes, methods, and CSS custom properties for the current Lume release.
 eyebrow: Reference
 ---
 
@@ -39,8 +39,8 @@ The `require` condition resolves to `dist/lume.cjs`. CommonJS usage must run in 
 ### Browser and CDN
 
 ```html {title="index.html"}
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@staticcanvas/lume@0.9.0/src/lume.css">
-<script src="https://cdn.jsdelivr.net/npm/@staticcanvas/lume@0.9.0/dist/lume.js"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@staticcanvas/lume@0.25.0/src/lume.css">
+<script src="https://cdn.jsdelivr.net/npm/@staticcanvas/lume@0.25.0/dist/lume.js"></script>
 <script>
   const lume = new window.Lume();
 </script>
@@ -94,10 +94,14 @@ JSR resolves the source export declared in `jsr.jsonc`.
 | --- | --- | --- | --- |
 | `selector` | `string` | `'[data-lume], [data-lume-content]'` | Selector used to discover trigger elements. |
 | `offset` | `number` | `14` | Pixel distance between target and tooltip. |
-| `smart` | `boolean` | `true` | Enable opposite-side collision flipping. |
+| `smart` | `boolean` | `true` | Select a fitting fallback before clamping coordinates to the boundary. |
+| `priority` | `Array<top \| bottom \| left \| right>` | `top,bottom,right,left` | Ordered sides used by automatic placement and smart fallback selection. |
 | `className` | `string` | `''` | Class appended to the generated tooltip. |
+| `tier` | `minimal \| simple \| advanced` | `simple` | Tooltip density and semantic layout tier. |
 | `motion` | `fade \| lift \| scale \| slide \| pop \| blur \| bounce \| swing \| flip \| none` | `fade` | Visual motion preset. |
-| `icon` | `string` | `''` | Optional application-owned SVG URL shown before the title. |
+| `icon` | `string` | `''` | Optional application-owned SVG URL or `info` for the outlined circular info icon. |
+| `dot` | `string` | `''` | Optional CSS color for a circular status dot. |
+| `dotPosition` | `left \| right \| top \| bottom` | `left` | Position of the status dot. |
 | `align` | `left \| center \| right` | `center` | Horizontal alignment for top and bottom placement. |
 | `action` | `hover \| click` | `hover` | Trigger activation model; click supports mouse, touch, and keyboard activation. |
 | `motionIntensity` | `number` | `1` | Motion strength multiplier, clamped from `0` to `3`. |

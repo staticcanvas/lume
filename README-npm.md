@@ -16,10 +16,13 @@
 - **Zero Dependencies** — Pure vanilla ESM/CJS build with a small production bundle checked against a 5 KB gzip budget.
 - **Single-Node DOM Recycling** — Reuses a single `.lume-tooltip` element to eliminate DOM bloat and thrashing.
 - **Hardware-Accelerated Positioning** — 60fps positioning powered by `translate3d(x, y, 0)`.
-- **Smart Collision Detection** — Automatically inverts direction vectors (`top`, `bottom`, `left`, `right`) when encountering viewport edges.
+- **Priority-Aware Collision Detection** — Evaluates the complete tooltip rectangle, follows ordered fallback sides, and clamps only as a final safeguard near viewport edges.
 - **Mutation-Aware Lifecycle** — Automatically discovers newly inserted DOM elements and purges orphan tooltips without re-binding.
 - **Formatting Tokens** — Supports safe text formatting tokens, lists, line breaks, and composite pastel styles using the `{/lme}` terminator.
 - **Trusted HTML Mode** — Renders application-owned `data-lume-content` only with `allowHTML: true`; untrusted content must remain in text mode.
+- **Reference Presentation Tiers** — Minimal, simple, and advanced layouts support structured LIRL content.
+- **Visual Decorations** — Includes a CSS-only outlined `info` icon and custom-color pastel status dots.
+- **Viewport-Safe Content** — Constrains width and keeps unusually tall content inside the tooltip content region.
 - **Configurable Interaction** — Supports hover/focus or click/tap activation, motion presets, intensity, delays, alignment, boundaries, custom containers, and per-trigger overrides.
 - **Optional Diagnostics** — Metrics and debug modules can be loaded separately when needed.
 - **Accessible** — First-class keyboard focus/blur support and WAI-ARIA roles (`role="tooltip"`, `aria-hidden`).
@@ -96,9 +99,13 @@ HTML content can be styled with `.lume-tooltip` and custom classes. Omit `data-l
 | :-------------------- | :------- | :------ | :------------------------------------------------------------- |
 | `data-lume`           | `string` | `""`    | Plain-text tooltip content with optional Lume formatting tokens. |
 | `data-lume-title`     | `string` | `""`    | Optional header title rendered in `.lume-header`.              |
-| `data-lume-direction` | `string` | `"top"` | Preferred direction: `"top"`, `"bottom"`, `"left"`, `"right"`. |
+| `data-lume-direction` | `string` | `"top"` | Preferred direction: `"auto"`, `"top"`, `"bottom"`, `"left"`, or `"right"`. |
+| `data-lume-priority` | `string` | `"top,bottom,right,left"` | Comma-separated fallback order for automatic and smart placement. |
 | `data-lume-offset`    | `number` | `14`    | Distance in pixels between target element and tooltip.         |
 | `data-lume-content`   | `string` | `""`    | Explicit content source; rendered as HTML only with `allowHTML`. |
+| `data-lume-icon`      | `string` | `""`    | Application-owned SVG URL or `info` for the outlined info icon. |
+| `data-lume-dot`       | CSS color | `""`   | Optional single-color status dot with pastel presentation. |
+| `data-lume-dot-position` | direction | `left` | Position of the status dot. |
 | `data-lume-class`     | `string` | `""`    | Custom CSS class modifier for per-element styling.             |
 | `data-lume-action`    | `hover \| click` | `hover` | Per-element interaction model.                       |
 | `data-lume-motion`    | preset   | `fade`  | Per-element motion preset.                                    |

@@ -560,7 +560,6 @@ pages:
     - npm ci
     - pwsh ./tools/Get-ReleaseDownloads.ps1 -ProjectId "$CI_PROJECT_ID" -PackageName "$CI_PROJECT_NAME" -ProjectName "$CI_PROJECT_NAME" -Namespace "$CI_PROJECT_NAMESPACE" -ApiUrl "$CI_API_V4_URL" -ApiToken "$CI_JOB_TOKEN" -OutputPath docs/data/releases.json
     - npm run docs:build
-    - mv docs/public public
   artifacts:
     paths:
       - public

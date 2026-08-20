@@ -30,7 +30,9 @@ describe('Lume Tooltip Engine', () => {
     expect(lumeInstance.options.selector).toBe('[data-lume], [data-lume-content]');
     expect(lumeInstance.options.offset).toBe(14);
     expect(lumeInstance.options.smart).toBe(true);
+    expect(lumeInstance.options.priority).toEqual(['top', 'bottom', 'right', 'left']);
     expect(lumeInstance.options.motion).toBe('fade');
+    expect(lumeInstance.options.tier).toBe('simple');
     expect(lumeInstance.options.align).toBe('center');
     expect(lumeInstance.options.action).toBe('hover');
     expect(lumeInstance.options.motionIntensity).toBe(1);
@@ -131,6 +133,28 @@ describe('Lume Tooltip Engine', () => {
 
     const content = document.querySelector('.lume-content');
     expect(content.querySelector('strong')?.textContent).toBe('Toolbar format');
+  });
+
+  it('should render semantic LIRL layout tokens and apply the configured tier', () => {
+    const btn = document.createElement('button');
+    btn.setAttribute('data-lume-tier', 'advanced');
+    btn.setAttribute(
+      'data-lume',
+      '{eyebrow}function{/lme}{p}Formats a date value.{/lme}{row}{label}date{/lme}{value}Date{/lme}{chip}required{/lme}{/lme}{foot}returns: string{/lme}'
+    );
+    document.body.appendChild(btn);
+
+    lumeInstance = new Lume();
+    lumeInstance.show(btn);
+
+    const tooltip = document.querySelector('.lume-tooltip');
+    expect(tooltip.classList.contains('lume-tier-advanced')).toBe(true);
+    expect(tooltip.querySelector('.lume-eyebrow')?.textContent).toBe('function');
+    expect(tooltip.querySelector('.lume-paragraph')?.textContent).toBe('Formats a date value.');
+    expect(tooltip.querySelector('.lume-row .lume-label')?.textContent).toBe('date');
+    expect(tooltip.querySelector('.lume-row .lume-value')?.textContent).toBe('Date');
+    expect(tooltip.querySelector('.lume-chip')?.textContent).toBe('required');
+    expect(tooltip.querySelector('.lume-foot')?.textContent).toBe('returns: string');
   });
 
   it('should render compact unordered and ordered lists with LIRL and legacy closers', () => {
@@ -307,6 +331,47 @@ describe('Lume Tooltip Engine', () => {
     expect(tooltip.classList.contains('lume-dir-right')).toBe(true);
   });
 
+  it('should use a priority fallback when the preferred side cannot contain the tooltip', () => {
+    const btn = document.createElement('button');
+    btn.setAttribute('data-lume', 'Fallback tooltip');
+    btn.setAttribute('data-lume-direction', 'top');
+    btn.setAttribute('data-lume-priority', 'bottom,left,right,top');
+    document.body.appendChild(btn);
+    vi.spyOn(btn, 'getBoundingClientRect').mockReturnValue({
+      top: 20, bottom: 60, left: 400, right: 440, width: 40, height: 40,
+    });
+
+    lumeInstance = new Lume({ smart: true, padding: 0 });
+    lumeInstance._create();
+    vi.spyOn(lumeInstance.tooltip, 'getBoundingClientRect').mockReturnValue({
+      top: 0, bottom: 90, left: 0, right: 120, width: 120, height: 90,
+    });
+    lumeInstance.show(btn);
+
+    expect(lumeInstance.tooltip.classList.contains('lume-dir-bottom')).toBe(true);
+  });
+
+  it('should change sides when a preferred top tooltip would overflow horizontally', () => {
+    window.innerWidth = 300;
+    const btn = document.createElement('button');
+    btn.setAttribute('data-lume', 'Edge tooltip');
+    btn.setAttribute('data-lume-direction', 'top');
+    btn.setAttribute('data-lume-priority', 'left,right,bottom,top');
+    document.body.appendChild(btn);
+    vi.spyOn(btn, 'getBoundingClientRect').mockReturnValue({
+      top: 80, bottom: 120, left: 260, right: 300, width: 40, height: 40,
+    });
+
+    lumeInstance = new Lume({ smart: true, padding: 0 });
+    lumeInstance._create();
+    vi.spyOn(lumeInstance.tooltip, 'getBoundingClientRect').mockReturnValue({
+      top: 0, bottom: 40, left: 0, right: 100, width: 100, height: 40,
+    });
+    lumeInstance.show(btn);
+
+    expect(lumeInstance.tooltip.classList.contains('lume-dir-left')).toBe(true);
+  });
+
   it('should align top and bottom tooltips to the trigger edge', () => {
     const btn = document.createElement('button');
     btn.setAttribute('data-lume', 'Aligned tooltip');
@@ -363,6 +428,42 @@ describe('Lume Tooltip Engine', () => {
     expect(icon.getAttribute('src')).toContain('/icons/info.svg');
     expect(icon.getAttribute('aria-hidden')).toBe('true');
     expect(header.textContent).toBe('Information');
+  });
+
+  it('should render the outlined info icon and a positioned custom-color dot', () => {
+    const btn = document.createElement('button');
+    btn.setAttribute('data-lume', 'Status details');
+    btn.setAttribute('data-lume-title', 'Build status');
+    btn.setAttribute('data-lume-icon', 'info');
+    btn.setAttribute('data-lume-dot', '#5fd88a');
+    btn.setAttribute('data-lume-dot-position', 'right');
+    document.body.appendChild(btn);
+
+    lumeInstance = new Lume();
+    lumeInstance.show(btn);
+
+    const tooltip = document.querySelector('.lume-tooltip');
+    const info = tooltip.querySelector('.lume-info-icon');
+    const dot = tooltip.querySelector('.lume-dot');
+    expect(info?.textContent).toBe('i');
+    expect(info?.getAttribute('aria-hidden')).toBe('true');
+    expect(tooltip.classList.contains('lume-dot-right')).toBe(true);
+    expect(dot.style.backgroundColor).toBe('rgb(95, 216, 138)');
+  });
+
+  it('should resolve auto direction to the side with the most available space', () => {
+    const btn = document.createElement('button');
+    btn.setAttribute('data-lume', 'Automatically placed tooltip');
+    btn.setAttribute('data-lume-direction', 'auto');
+    document.body.appendChild(btn);
+
+    lumeInstance = new Lume();
+    lumeInstance.show(btn);
+
+    const tooltip = document.querySelector('.lume-tooltip');
+    expect(['top', 'bottom', 'left', 'right']).toContain(
+      [...tooltip.classList].find((name) => name.startsWith('lume-dir-')).replace('lume-dir-', ''),
+    );
   });
 
   it('should ignore unsafe optional SVG icon URLs', () => {

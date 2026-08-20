@@ -4,8 +4,6 @@ description: Format tooltip titles and descriptions with safe brace tokens or ex
 eyebrow: Guide · Formatting
 ---
 
-Lume formats tooltip titles and descriptions with a fixed brace-token vocabulary, while raw HTML remains text unless trusted HTML mode is explicitly enabled.
-
 ## Brace tokens
 
 Use the same token syntax in `data-lume`, `data-lume-content`, and `data-lume-title`. Lume creates DOM nodes for supported tokens without evaluating the value as HTML.
@@ -92,7 +90,7 @@ The following examples use controlled, static HTML to show common desktop-applic
   <button class="html-demo-card html-demo-help" type="button" data-format-html data-lume-action="click" data-lume-title="Detailed help" data-lume-class="lume-info" data-format-html-content="<div class='html-tooltip-help'><strong>Positioning modes</strong><p>Use a preferred direction and let smart collision detection choose a safe fallback.</p><ul><li><code>top</code> starts above the trigger.</li><li><code>smart: true</code> flips when space is limited.</li></ul><small>Use a dialog when this content needs interaction.</small></div>">
     <span class="html-demo-icon" aria-hidden="true">?</span><span><strong>Need help?</strong><small>Positioning and collision</small></span><span class="html-demo-chevron" aria-hidden="true">↗</span>
   </button>
-  <button class="html-demo-card html-demo-status" type="button" data-format-html data-lume-action="click" data-lume-title="Build status" data-lume-class="lume-success" data-format-html-content="<div class='html-tooltip-status-panel'><span class='html-tooltip-status-dot'></span><div><strong>Production build ready</strong><small>All checks passed · 42 seconds ago</small></div><code>v0.9.0</code></div>">
+  <button class="html-demo-card html-demo-status" type="button" data-format-html data-lume-action="click" data-lume-title="Build status" data-lume-class="lume-success" data-format-html-content="<div class='html-tooltip-status-panel'><span class='html-tooltip-status-dot'></span><div><strong>Production build ready</strong><small>All checks passed · 42 seconds ago</small></div><code>v0.25.0</code></div>">
     <span class="html-demo-status-dot" aria-hidden="true"></span><span><strong>Production</strong><small>Build ready</small></span><span class="html-demo-chevron" aria-hidden="true">↗</span>
   </button>
 </div>

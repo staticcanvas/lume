@@ -4,6 +4,18 @@ description: Release history for Lume.
 eyebrow: Project history
 ---
 
+## Unreleased · after v0.25.0
+
+- Consolidates page descriptions so front matter is the single source for the visible lead and generated metadata.
+- Documents the current priority-aware placement, viewport-safe content, and polished tooltip presentation updates.
+
+- Groups the local release-candidate work for formatting, trusted HTML, Playground tooling, diagnostics, themes, and placement improvements.
+- `v0.25.0` is the current released version; these changes are not included in that release.
+
+## 0.25.0
+
+- Includes the current tooltip presentation, formatting, Playground, theme, splash gallery, diagnostics, and viewport-placement improvements documented in the repository changelog.
+
 ## 0.3.0
 
 - Adds a complete Hugo documentation site with getting started, API reference, guides, theme gallery, playground, FAQ, accessibility, browser support, and comparison pages.

@@ -5,7 +5,9 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [0.25.0] - unreleased
+
+> 2026-08-19
 
 ### Added
 
@@ -18,6 +20,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Consolidated documentation page descriptions so front matter is the single visible and metadata source.
+- Updated the Playground and release documentation to reflect priority-aware placement and the current tooltip presentation system.
+- Changed Hugo Pages publishing to write directly to the repository-level `public/` artifact.
 - Improved release download semantics with version-specific release-note names, asset-group labels, and stronger keyboard focus styling.
 - Updated the playground so all preview triggers receive the active title, description, formatting, and configuration values.
 - Changed the Playground content editors to full-width rows for title and description editing.
@@ -35,6 +40,25 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Added a current-content preview and a persistent Show tooltip/Hide tooltip interaction for inspecting the active theme and settings while editing.
 - Refined Playground preview-header spacing and the current-content formatting preview layout.
 - Fixed the current-content preview so its label and preview remain inside the `.format-example` container below the editor.
+- Added a Playground feature reference covering triggering, reusable instance nodes, formatting tokens, LIRL, motion presets, and positioning alignment.
+- Changed the default tooltip stylesheet to use the tooltip-native density, typography, borders, chips, compact rows, and motion timing from the design reference.
+- Changed documentation theme previews to inherit the default tooltip geometry while preserving each theme's color treatment and effects.
+- Added minimal, simple, and advanced tooltip tiers with semantic LIRL structures for eyebrows, paragraphs, rows, labels, values, chips, and footers.
+- Added contrast-safe derived text colors, a Playground tier selector, and a tooltip tiers guide covering the nine reference layouts.
+- Added optional colored status dots with four shell positions and a built-in outlined `info` icon.
+- Updated the splash showcase with the nine reference examples plus release, validation, lifecycle, accessibility, and interaction examples.
+- Expanded the splash gallery with Git-style date formatting and release lifecycle examples, and fixed responsive row sizing so long labels remain aligned.
+- Added two further showcase rows for verification, migration, provenance, compatibility, and release support scenarios, with a six-column desktop composition for more comfortable labels.
+- Applied a shared progressive visual grade to all built-in themes with derived panel, border, and contrast-safe text tokens plus a subtle accent hairline.
+- Prevented long content, semantic values, chips, footers, and minimal-tier text from escaping the tooltip shell, and softened status dots into single-color pastel indicators.
+- Added explicit `data-lume-direction="auto"` placement and enabled it for the splash grid so edge examples choose the safest available side.
+- Added ordered automatic placement priorities through `data-lume-priority` and the `priority` option.
+- Updated smart collision handling to select a fitting priority fallback before clamping coordinates, preventing preferred placements from appearing partially outside the viewport.
+- Constrained tooltip width and tall content to the viewport, with internal content scrolling for unusually large authored values.
+- Updated the documentation runtime entry point to the current ESM build so the splash uses the same priority-aware placement logic as the package source.
+- Fixed edge placement to consider the full tooltip rectangle, allowing top/bottom placements to fall back horizontally when they would overflow; hidden internal scrollbars remain available for long content.
+- Added a green Healthy release example to complete the splash showcase grid.
+- Updated README, README-npm, API guides, and Playground controls for priority-aware placement, viewport containment, structured tiers, info icons, pastel dots, and the completed splash gallery.
 - Changed the Lists and breaks toolbar placement to sit directly below Wrap selection.
 - Changed Playground syntax notes to follow Lists and breaks and made the formatting example render the current Text or HTML description.
 - Added JSDoc coverage for the authored runtime, optional modules, build configuration, release scripts, and documentation helpers.
@@ -48,6 +72,29 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Added an idle fade to the documentation sidebar scrollbar; it becomes fully visible on hover and during scrolling.
 - Kept the splash preview centered while giving its narrow mobile artwork enough width for the example controls.
+
+## [0.20.3]
+
+> 2026-08-19
+
+### Added
+
+- Added version-synchronized documentation metadata, install tabs, and a versioned Downloads page with release archives.
+- Added horizontal tooltip alignment controls and complete tooltip configuration controls to the Playground.
+- Added the expanded splash configuration matrix and optional metrics and Logcad debug builds.
+
+### Changed
+
+- Expanded the Playground into a dedicated full-width layout with grouped controls, copy actions, formatting guidance, and trusted HTML examples.
+- Improved documentation search with relevance ranking, multi-word queries, highlighted matches, contextual snippets, and keyboard navigation.
+- Improved responsive documentation layouts, splash matrix sizing, mobile labels, sidebar behavior, tooltip arrows, and table-of-contents highlighting.
+- Added the formatting guide, live token preview, trusted HTML showcase, complete guide navigation, and StaticCanvas branding examples.
+- Added SVG license headers and ordered GitLab Pages/runtime-badge CI stages.
+
+### Fixed
+
+- Fixed Playground control ordering, narrow-screen content containment, arrow alignment, and mobile splash stability.
+- Fixed Pages deployment dependencies and synchronized the published npm and JSR bundles with the `v0.20.3` release.
 
 ## [0.9.0] - 2026-08-18
 

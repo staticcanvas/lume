@@ -59,12 +59,15 @@
 - **Ultra-Lightweight & Zero-Dependency**: Pure vanilla JavaScript with no runtime overhead.
 - **Single-Node DOM Recycling**: Reuses a single `.lume-tooltip` node across all triggers to eliminate DOM bloat and thrashing.
 - **Hardware-Accelerated Positioning**: Coordinates calculated using `translate3d(x, y, 0)` and `will-change`.
-- **Smart Collision Detection**: Automatically flips direction (top/bottom/left/right) when viewport boundaries are reached.
+- **Priority-Aware Collision Detection**: Evaluates the complete tooltip rectangle, tries ordered fallback sides, and clamps only as a final safeguard when viewport or boundary space is constrained.
 - **Mutation-Aware Lifecycle**: Automatically binds dynamically inserted elements and cleans up ghost tooltips when elements are deleted.
 - **Easily Themed & Animated**: Customizable with standard CSS Custom Properties and active state transitions.
 - **Formatting Tokens**: Safely renders supported text tokens, including emphasis, code, lists, line breaks, and composite pastel styles terminated with `{/lme}`.
 - **Trusted HTML Mode**: Renders application-owned `data-lume-content` markup only when `allowHTML: true` is explicitly enabled.
 - **Configurable Interaction**: Supports hover/focus and click/tap activation, alignment, delays, motion intensity, custom containers, boundaries, and per-trigger overrides.
+- **Reference Presentation Tiers**: Minimal, simple, and advanced tooltip layouts support structured LIRL content for compact facts, title/body help, and data-rich cards.
+- **Visual Decorations**: Supports a CSS-only outlined `info` icon and custom-color circular status dots rendered as softened pastel indicators.
+- **Viewport-Safe Content**: Constrains tooltip width to the viewport and scrolls unusually tall content inside the content region without exposing unnecessary scrollbars.
 - **Optional Diagnostics**: `@staticcanvas/lume/metrics` provides counters and timings; `@staticcanvas/lume/debug` integrates lifecycle logging with Logcad.
 - **Accessible**: Built-in keyboard navigation support (`focus`/`blur`) and ARIA roles (`role="tooltip"`, `aria-hidden`).
 
@@ -115,9 +118,9 @@ deno add jsr:@staticcanvas/lume
 ### Direct Browser Import (ESM / CDN)
 
 ```html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@staticcanvas/lume@0.9.0/src/lume.css" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@staticcanvas/lume@0.25.0/src/lume.css" />
 <script type="module">
-  import { Lume } from 'https://cdn.jsdelivr.net/npm/@staticcanvas/lume@0.9.0/dist/lume.mjs';
+  import { Lume } from 'https://cdn.jsdelivr.net/npm/@staticcanvas/lume@0.25.0/dist/lume.mjs';
   new Lume();
 </script>
 ```
@@ -192,6 +195,20 @@ Or via HTML:
   data-lume-direction="bottom"
 >
   Export
+</button>
+```
+
+#### Priority-Aware Automatic Placement
+
+Use `auto` with a comma-separated priority list. Lume tries each side in order only when the complete tooltip rectangle fits; fixed directions use the same list when their preferred side cannot contain the tooltip.
+
+```html
+<button
+  data-lume="This tooltip chooses the first fitting side."
+  data-lume-direction="auto"
+  data-lume-priority="top,left,bottom,right"
+>
+  Safe placement
 </button>
 ```
 
@@ -438,11 +455,14 @@ Override CSS custom properties on `:root` or `.lume-tooltip`:
 | `selector`  | `string`                  | `"[data-lume], [data-lume-content]"` | CSS selector used to discover and bind trigger elements.                        |
 | `offset`    | `number`                  | `14`            | Pixel offset distance between the target element and tooltip body.              |
 | `smart`     | `boolean`                 | `true`          | Enables boundary collision detection and auto-direction flipping.               |
+| `priority`  | `Array<top \| bottom \| left \| right>` | `top,bottom,right,left` | Ordered sides used by automatic placement and smart fallback selection. |
 | `className` | `string`                  | `""`            | Additional CSS class string appended to the tooltip container.                  |
 | `align`     | `left \| center \| right` | `center`        | Horizontal alignment for top and bottom tooltip placement.                      |
 | `action`    | `hover \| click`          | `hover`         | Trigger activation model; click supports mouse, touch, and keyboard activation. |
 | `motion`    | Preset                    | `fade`          | Entry motion: `fade`, `lift`, `scale`, `slide`, `pop`, `blur`, `bounce`, `swing`, `flip`, or `none`. |
-| `icon`      | `string`                  | `""`            | Application-owned SVG URL shown before the title.                               |
+| `icon`      | `string`                  | `""`            | Application-owned SVG URL or `info` for the outlined info icon.                 |
+| `dot`       | `string`                  | `""`            | Optional custom-color status dot rendered as a softened pastel indicator.       |
+| `dotPosition` | `left \| right \| top \| bottom` | `left` | Status-dot position around the tooltip shell.                              |
 | `motionIntensity` | `number`             | `1`             | Motion strength clamped from `0` through `3`.                                   |
 | `showDelay` | `number`                  | `0`             | Delay before showing, in milliseconds.                                           |
 | `hideDelay` | `number`                  | `0`             | Delay before hiding, in milliseconds.                                            |
@@ -462,7 +482,8 @@ Override CSS custom properties on `:root` or `.lume-tooltip`:
 | `data-lume-title`     | `string`                  | `""`     | Optional header title text rendered inside `.lume-header`.                        |
 | `data-lume-icon`      | `string`                  | `""`     | Optional application-owned SVG URL rendered before the title.                     |
 | `data-lume-align`     | `left \| center \| right` | `center` | Horizontal alignment for top and bottom placement.                                |
-| `data-lume-direction` | `string`                  | `"top"`  | Preferred placement vector: `"top"`, `"bottom"`, `"left"`, or `"right"`.          |
+| `data-lume-direction` | `string`                  | `"top"`  | Preferred placement: `"auto"`, `"top"`, `"bottom"`, `"left"`, or `"right"`.          |
+| `data-lume-priority` | `string`                  | `"top,bottom,right,left"` | Comma-separated fallback order used by `auto` and smart collision handling. |
 | `data-lume-offset`    | `number`                  | `14`     | Per-element pixel offset distance override.                                       |
 | `data-lume-class`     | `string`                  | `""`     | Per-element custom CSS class override.                                            |
 | `data-lume-action`    | `hover \| click`          | `hover`  | Per-element hover/focus or click/tap activation.                                  |

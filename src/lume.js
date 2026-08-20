@@ -10,10 +10,14 @@ let tooltipIdCounter = 0;
  * @typedef {Object} LumeOptions
  * @property {string} [selector='[data-lume], [data-lume-content]'] CSS selector for automatically initialized triggers.
  * @property {number} [offset=14] Distance in pixels between a trigger and its tooltip.
- * @property {boolean} [smart=true] Flip placement when the preferred side lacks space.
+ * @property {boolean} [smart=true] Flip placement when the preferred side lacks space; `auto` chooses the side with the most room.
+ * @property {Array<'top'|'bottom'|'left'|'right'>} [priority] Ordered sides used by `auto` placement.
  * @property {string} [className=''] Additional class names applied to the tooltip.
+ * @property {'minimal'|'simple'|'advanced'} [tier='simple'] Tooltip density tier.
  * @property {'fade'|'lift'|'scale'|'slide'|'pop'|'blur'|'bounce'|'swing'|'flip'|'none'} [motion='fade'] Tooltip motion preset.
- * @property {string} [icon=''] Application-owned SVG URL displayed before the title.
+ * @property {string} [icon=''] Application-owned SVG URL or `info` icon displayed before the title.
+ * @property {string} [dot=''] Optional CSS color for a circular status dot.
+ * @property {'left'|'right'|'top'|'bottom'} [dotPosition='left'] Position of the status dot.
  * @property {'left'|'center'|'right'} [align='center'] Horizontal alignment for top and bottom placement.
  * @property {'hover'|'click'} [action='hover'] Trigger interaction model.
  * @property {number} [motionIntensity=1] Motion strength from 0 through 3.
@@ -31,11 +35,15 @@ let tooltipIdCounter = 0;
  * @typedef {Object} LumeElementConfig
  * @property {string} title Resolved tooltip title.
  * @property {string} content Resolved tooltip content.
- * @property {string} icon Resolved icon URL.
+ * @property {string} icon Resolved icon URL or the built-in `info` icon.
+ * @property {string} dot Resolved status-dot color.
+ * @property {'left'|'right'|'top'|'bottom'} dotPosition Resolved status-dot position.
  * @property {'left'|'center'|'right'} align Resolved horizontal alignment.
- * @property {'top'|'bottom'|'left'|'right'} direction Resolved placement direction.
+ * @property {'auto'|'top'|'bottom'|'left'|'right'} direction Resolved placement direction.
+ * @property {Array<'top'|'bottom'|'left'|'right'>} priority Ordered placement priority.
  * @property {number} offset Resolved trigger-to-tooltip distance.
  * @property {string} customClass Resolved custom class names.
+ * @property {'minimal'|'simple'|'advanced'} tier Resolved tooltip density tier.
  * @property {'fade'|'lift'|'scale'|'slide'|'pop'|'blur'|'bounce'|'swing'|'flip'|'none'} motion Resolved motion preset.
  * @property {number} motionIntensity Resolved motion strength.
  * @property {'hover'|'click'} action Resolved interaction model.
@@ -48,10 +56,14 @@ export class Lume {
    * @param {LumeOptions} [options={}] - Configuration options for Lume.
    * @param {string} [options.selector='[data-lume], [data-lume-content]'] - Target attribute or selector for auto-initialization.
    * @param {number} [options.offset=14] - Distance in pixels between target element and tooltip.
-   * @param {boolean} [options.smart=true] - Enables auto-flip collision detection against viewport boundaries.
+   * @param {boolean} [options.smart=true] - Enables collision detection; `data-lume-direction="auto"` chooses the side with the most room.
+   * @param {Array<'top'|'bottom'|'left'|'right'>} [options.priority] - Ordered sides preferred by automatic placement.
    * @param {string} [options.className=''] - Custom CSS class appended to tooltip element.
+   * @param {'minimal'|'simple'|'advanced'} [options.tier='simple'] - Tooltip density tier.
    * @param {'fade'|'lift'|'scale'|'slide'|'pop'|'blur'|'bounce'|'swing'|'flip'|'none'} [options.motion='fade'] - Visual motion preset.
-   * @param {string} [options.icon=''] - Optional application-owned SVG URL shown before the tooltip title.
+   * @param {string} [options.icon=''] - Optional application-owned SVG URL or `info` icon shown before the tooltip title.
+   * @param {string} [options.dot=''] - Optional CSS color for a circular status dot.
+   * @param {'left'|'right'|'top'|'bottom'} [options.dotPosition='left'] - Position of the status dot.
    * @param {'left'|'center'|'right'} [options.align='center'] - Horizontal alignment for top and bottom tooltip placement.
    * @param {'hover'|'click'} [options.action='hover'] - Trigger interaction model. Click mode supports mouse, touch, and keyboard activation.
    * @param {number} [options.motionIntensity=1] - Scales the strength of the selected motion preset from 0 to 3.
@@ -69,7 +81,11 @@ export class Lume {
       selector: '[data-lume], [data-lume-content]',
       offset: 14,
       smart: true,
+      priority: ['top', 'bottom', 'right', 'left'],
       className: '',
+      tier: 'simple',
+      dot: '',
+      dotPosition: 'left',
       motion: 'fade',
       icon: '',
       align: 'center',
@@ -154,12 +170,34 @@ export class Lume {
       }
       this.options.action = 'hover';
     }
+    if (!['minimal', 'simple', 'advanced'].includes(this.options.tier)) {
+      if (typeof console !== 'undefined' && typeof console.warn === 'function') {
+        console.warn('[Lume] Invalid tier; using simple.');
+      }
+      this.options.tier = 'simple';
+    }
+    if (!['left', 'right', 'top', 'bottom'].includes(this.options.dotPosition)) {
+      if (typeof console !== 'undefined' && typeof console.warn === 'function') {
+        console.warn('[Lume] Invalid dotPosition; using left.');
+      }
+      this.options.dotPosition = 'left';
+    }
     if (!['left', 'center', 'right'].includes(this.options.align)) {
       if (typeof console !== 'undefined' && typeof console.warn === 'function') {
         console.warn(`[Lume] Invalid align; using center.`);
       }
       this.options.align = 'center';
     }
+    const fallbackPriority = ['top', 'bottom', 'right', 'left'];
+    const priority = Array.isArray(this.options.priority)
+      ? this.options.priority
+      : typeof this.options.priority === 'string'
+        ? this.options.priority.split(',')
+        : [];
+    this.options.priority = [
+      ...new Set(priority.filter((side) => fallbackPriority.includes(side))),
+    ];
+    if (!this.options.priority.length) this.options.priority = fallbackPriority;
 
     if (typeof this.options.selector !== 'string' || !this.options.selector.trim()) {
       this.options.selector = '[data-lume], [data-lume-content]';
@@ -309,7 +347,7 @@ export class Lume {
     // Keep the newly-created node out of layout until its first position is ready.
     div.style.display = 'none';
     div.innerHTML =
-      '<div class="lume-header"></div><div class="lume-content"></div><div class="lume-arrow"></div>';
+      '<div class="lume-header"></div><div class="lume-content"></div><span class="lume-dot" aria-hidden="true"></span><div class="lume-arrow"></div>';
 
     const container = this.options.container || document.body;
     container.appendChild(div);
@@ -326,12 +364,28 @@ export class Lume {
   _getElementConfig(el) {
     const title = el.getAttribute('data-lume-title') || '';
     const icon = el.getAttribute('data-lume-icon') || this.options.icon || '';
+    const dotCandidate = el.getAttribute('data-lume-dot') || this.options.dot || '';
+    const dotProbe = document.createElement('span');
+    dotProbe.style.backgroundColor = dotCandidate;
+    const dot = dotProbe.style.backgroundColor ? dotCandidate : '';
+    const requestedDotPosition =
+      el.getAttribute('data-lume-dot-position') || this.options.dotPosition;
     const requestedAlign = el.getAttribute('data-lume-align') || this.options.align;
     const content = el.getAttribute('data-lume-content') || el.getAttribute('data-lume') || '';
     const direction = el.getAttribute('data-lume-direction') || 'top';
+    const rawPriority = el.getAttribute('data-lume-priority');
+    const prioritySource = rawPriority === null ? this.options.priority : rawPriority.split(',');
+    const priority = [
+      ...new Set(
+        prioritySource
+          .map((side) => side.trim())
+          .filter((side) => ['top', 'bottom', 'right', 'left'].includes(side))
+      ),
+    ];
     const rawOffset = el.getAttribute('data-lume-offset');
     const offset = rawOffset !== null ? Number.parseInt(rawOffset, 10) : this.options.offset;
     const customClass = el.getAttribute('data-lume-class') || this.options.className;
+    const requestedTier = el.getAttribute('data-lume-tier') || this.options.tier;
     const requestedMotion = el.getAttribute('data-lume-motion') || this.options.motion;
     const requestedAction = el.getAttribute('data-lume-action') || this.options.action;
     const rawSmart = el.getAttribute('data-lume-smart');
@@ -358,11 +412,17 @@ export class Lume {
     return {
       title,
       icon,
+      dot,
+      dotPosition: ['left', 'right', 'top', 'bottom'].includes(requestedDotPosition)
+        ? requestedDotPosition
+        : 'left',
       align: ['left', 'center', 'right'].includes(requestedAlign) ? requestedAlign : 'center',
       content,
-      direction: ['top', 'bottom', 'left', 'right'].includes(direction) ? direction : 'top',
+      direction: ['auto', 'top', 'bottom', 'left', 'right'].includes(direction) ? direction : 'top',
+      priority: priority.length ? priority : this.options.priority,
       offset: Number.isNaN(offset) ? this.options.offset : offset,
       customClass,
+      tier: ['minimal', 'simple', 'advanced'].includes(requestedTier) ? requestedTier : 'simple',
       motion,
       motionIntensity: Number.isFinite(motionIntensity)
         ? Math.max(0, Math.min(3, motionIntensity))
@@ -395,6 +455,15 @@ export class Lume {
       ul: 'ul',
       li: 'li',
     };
+    const semanticElements = {
+      eyebrow: ['span', 'lume-eyebrow'],
+      p: ['p', 'lume-paragraph'],
+      row: ['div', 'lume-row'],
+      label: ['span', 'lume-label'],
+      value: ['span', 'lume-value'],
+      chip: ['span', 'lume-chip'],
+      foot: ['div', 'lume-foot'],
+    };
     const compositeElements = new Set(['b', 'i', 'c', 's', 'l', 'u', 'mark', 'kbd']);
     const paletteNames = new Set([
       'blue',
@@ -423,7 +492,10 @@ export class Lume {
       } else if (token.startsWith('/')) {
         const closingToken = token.slice(1);
         const active = stack[stack.length - 1];
-        if (stack.length > 1 && (active.name === closingToken || active.closers?.includes(closingToken))) {
+        if (
+          stack.length > 1 &&
+          (active.name === closingToken || active.closers?.includes(closingToken))
+        ) {
           stack.pop();
         } else {
           appendText(match[0]);
@@ -455,9 +527,11 @@ export class Lume {
           });
           stack.push({ name: 'lme', node: parent, closers: ['lme'] });
         }
-      } else if (elements[token]) {
-        const element = document.createElement(elements[token]);
+      } else if (elements[token] || semanticElements[token]) {
+        const definition = semanticElements[token] || [elements[token], null];
+        const element = document.createElement(definition[0]);
         if (token === 'l') element.className = 'lume-large';
+        if (definition[1]) element.className = definition[1];
         stack[stack.length - 1].node.appendChild(element);
         stack.push({ name: token, node: element, closers: [token, 'lme'] });
       } else {
@@ -496,6 +570,8 @@ export class Lume {
       ...(activate ? ['lume-active'] : ['lume-positioning']),
       `lume-dir-${config.direction}`,
       `lume-motion-${config.motion}`,
+      `lume-tier-${config.tier}`,
+      ...(config.dot ? ['lume-has-dot', `lume-dot-${config.dotPosition}`] : []),
     ];
     if (config.customClass) {
       classNames.push(config.customClass);
@@ -541,22 +617,46 @@ export class Lume {
         ? boundaryRect.top - containerRect.top + containerScrollY
         : boundaryRect.top + scrollY
       : scrollY;
+    const padding = Math.max(0, Number(this.options.padding) || 0);
 
-    // Boundary collision flipping logic
+    // Boundary collision logic. Auto chooses the side with the most available room.
     if (config.smart) {
       const spaceTop = coordinateY - boundaryTop;
       const spaceBottom = boundaryTop + boundaryHeight - coordinateBottom;
       const spaceLeft = coordinateX - boundaryLeft;
       const spaceRight = boundaryLeft + boundaryWidth - coordinateRight;
 
-      if (dir === 'top' && spaceTop < tip.height + offset && spaceBottom > spaceTop) {
-        dir = 'bottom';
-      } else if (dir === 'bottom' && spaceBottom < tip.height + offset && spaceTop > spaceBottom) {
-        dir = 'top';
-      } else if (dir === 'left' && spaceLeft < tip.width + offset && spaceRight > spaceLeft) {
-        dir = 'right';
-      } else if (dir === 'right' && spaceRight < tip.width + offset && spaceLeft > spaceRight) {
-        dir = 'left';
+      const spaces = { top: spaceTop, bottom: spaceBottom, right: spaceRight, left: spaceLeft };
+      const fits = (side) => {
+        if (side === 'top' || side === 'bottom') {
+          const candidateLeft =
+            config.align === 'left'
+              ? coordinateX
+              : config.align === 'right'
+                ? coordinateRight - tip.width
+                : coordinateX + target.width / 2 - tip.width / 2;
+          return (
+            spaces[side] >= tip.height + offset &&
+            candidateLeft >= boundaryLeft + padding &&
+            candidateLeft + tip.width <= boundaryLeft + boundaryWidth - padding
+          );
+        }
+        const candidateTop = coordinateY + target.height / 2 - tip.height / 2;
+        return (
+          spaces[side] >= tip.width + offset &&
+          candidateTop >= boundaryTop + padding &&
+          candidateTop + tip.height <= boundaryTop + boundaryHeight - padding
+        );
+      };
+      const fallback = config.priority.filter((side) => side !== dir);
+
+      // Keep the requested side when it fits. Otherwise walk the caller's
+      // priority list before choosing the side with the most available room.
+      if (dir === 'auto' || !fits(dir)) {
+        dir =
+          (dir !== 'auto' && fits(dir) ? dir : undefined) ||
+          fallback.find(fits) ||
+          Object.entries(spaces).sort((a, b) => b[1] - a[1])[0][0];
       }
     }
 
@@ -565,6 +665,8 @@ export class Lume {
       ...(activate ? ['lume-active'] : ['lume-positioning']),
       `lume-dir-${dir}`,
       `lume-motion-${config.motion}`,
+      `lume-tier-${config.tier}`,
+      ...(config.dot ? ['lume-has-dot', `lume-dot-${config.dotPosition}`] : []),
     ];
     if (config.customClass) {
       activeClassNames.push(config.customClass);
@@ -603,7 +705,6 @@ export class Lume {
         break;
     }
 
-    const padding = Math.max(0, Number(this.options.padding) || 0);
     const minLeft = boundaryLeft + padding;
     const maxLeft = boundaryLeft + boundaryWidth - tip.width - padding;
     const minTop = boundaryTop + padding;
@@ -688,23 +789,43 @@ export class Lume {
       header.replaceChildren();
       let hasIcon = false;
       if (config.icon) {
-        try {
-          const iconUrl = new URL(config.icon, document.baseURI);
-          if (['http:', 'https:'].includes(iconUrl.protocol)) {
-            const icon = document.createElement('img');
-            icon.className = 'lume-title-icon';
-            icon.src = iconUrl.href;
-            icon.alt = '';
-            icon.setAttribute('aria-hidden', 'true');
-            header.appendChild(icon);
-            hasIcon = true;
+        if (config.icon.toLowerCase() === 'info') {
+          const icon = document.createElement('span');
+          icon.className = 'lume-info-icon';
+          icon.textContent = 'i';
+          icon.setAttribute('aria-hidden', 'true');
+          header.appendChild(icon);
+          hasIcon = true;
+        } else {
+          try {
+            const iconUrl = new URL(config.icon, document.baseURI);
+            if (['http:', 'https:'].includes(iconUrl.protocol)) {
+              const icon = document.createElement('img');
+              icon.className = 'lume-title-icon';
+              icon.src = iconUrl.href;
+              icon.alt = '';
+              icon.setAttribute('aria-hidden', 'true');
+              header.appendChild(icon);
+              hasIcon = true;
+            }
+          } catch {
+            // Ignore invalid icon URLs and keep the title text available.
           }
-        } catch {
-          // Ignore invalid icon URLs and keep the title text available.
         }
       }
       if (config.title) header.appendChild(this._parseContent(config.title));
       header.style.display = config.title || hasIcon ? 'flex' : 'none';
+    }
+
+    const dot = this.tooltip.querySelector('.lume-dot');
+    if (dot instanceof HTMLElement) {
+      dot.style.backgroundColor = '';
+      if (config.dot) {
+        dot.style.backgroundColor = config.dot;
+        if (!dot.style.backgroundColor) {
+          dot.removeAttribute('style');
+        }
+      }
     }
 
     if (content) {
@@ -776,6 +897,10 @@ export class Lume {
       icon: 'data-lume-icon',
       align: 'data-lume-align',
       smart: 'data-lume-smart',
+      tier: 'data-lume-tier',
+      dot: 'data-lume-dot',
+      dotPosition: 'data-lume-dot-position',
+      priority: 'data-lume-priority',
     };
     for (const [key, attribute] of Object.entries(attributes)) {
       if (values[key] !== undefined) el.setAttribute(attribute, String(values[key]));
