@@ -1,4 +1,4 @@
 ---
 title: Lume
-description: Documentation and theme reference for the Lume tooltip engine.
+description: Tooltip engine documentation, configuration reference, and theme reference.
 ---

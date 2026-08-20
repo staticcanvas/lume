@@ -18,7 +18,24 @@
   --lume-max-width: 280px;
   --lume-motion-duration: 180ms;
   --lume-motion-intensity: 1;
+  --lume-sp-blue: #9cc9ff;
+  --lume-sp-mint: #8de3c1;
+  --lume-sp-peach: #ffc49f;
+  --lume-sp-lavender: #c9b8ff;
+  --lume-sp-coral: #ff9f9f;
+  --lume-sp-lemon: #e8dc85;
+  --lume-sp-sky: #91d8e8;
+  --lume-sp-rose: #f5a9c4;
 }
+
+.lume-sp-blue { color: var(--lume-sp-blue); }
+.lume-sp-mint { color: var(--lume-sp-mint); }
+.lume-sp-peach { color: var(--lume-sp-peach); }
+.lume-sp-lavender { color: var(--lume-sp-lavender); }
+.lume-sp-coral { color: var(--lume-sp-coral); }
+.lume-sp-lemon { color: var(--lume-sp-lemon); }
+.lume-sp-sky { color: var(--lume-sp-sky); }
+.lume-sp-rose { color: var(--lume-sp-rose); }
 
 /* Tooltip container */
 .lume-tooltip {
