@@ -314,6 +314,7 @@ if (themeLab) {
     action: themeLab.querySelector('[data-lab-action]'),
     align: themeLab.querySelector('[data-lab-align]'),
     title: themeLab.querySelector('[data-lab-title]'),
+    titleField: themeLab.querySelector('[data-lab-title-field]'),
     text: themeLab.querySelector('[data-lab-text]'),
     theme: themeLab.querySelector('[data-lab-theme]'),
     direction: themeLab.querySelector('[data-lab-direction]'),
@@ -362,6 +363,8 @@ if (themeLab) {
     controls.contentModeButtons.forEach((button) => button.setAttribute('aria-pressed', String(button.dataset.labContentMode === (htmlMode ? 'html' : 'text'))));
     if (controls.htmlCssPane) controls.htmlCssPane.hidden = !htmlMode;
     if (controls.htmlNote) controls.htmlNote.hidden = !htmlMode;
+    if (controls.titleField) controls.titleField.hidden = htmlMode;
+    if (controls.title) controls.title.disabled = htmlMode;
   };
   controls.contentModeButtons.forEach((button) => {
     button.addEventListener('click', () => {
@@ -469,10 +472,11 @@ if (themeLab) {
     if (controls.cssHighlight) controls.cssHighlight.innerHTML = highlightCss(controls.htmlCss?.value || '');
     let htmlStyle = themeLab.querySelector('[data-lab-html-style]');
     if (!htmlStyle) { htmlStyle = document.createElement('style'); htmlStyle.dataset.labHtmlStyle = ''; themeLab.append(htmlStyle); }
-    htmlStyle.textContent = controls.html.checked ? controls.htmlCss.value : '';
+    htmlStyle.textContent = htmlMode ? `.lume-playground-html { padding: 0; }\n${controls.htmlCss.value}` : '';
     const instance = window.lumeInstance;
     controls.triggers.forEach((trigger) => {
-      trigger.dataset.lumeTitle = controls.title.value;
+      if (htmlMode) delete trigger.dataset.lumeTitle;
+      else trigger.dataset.lumeTitle = controls.title.value;
       if (controls.html.checked) {
         trigger.dataset.lumeContent = controls.text.value;
         delete trigger.dataset.lume;
@@ -486,7 +490,7 @@ if (themeLab) {
       trigger.dataset.lumeOffset = controls.offset.value;
       trigger.dataset.lumeIntensity = controls.intensity.value;
       trigger.dataset.lumeAction = controls.action.value;
-      trigger.dataset.lumeClass = `${controls.theme.value}${controls.className.value.trim() ? ` ${controls.className.value.trim()}` : ''}`;
+      trigger.dataset.lumeClass = `${controls.theme.value}${controls.className.value.trim() ? ` ${controls.className.value.trim()}` : ''}${htmlMode ? ' lume-playground-html' : ''}`;
       if (controls.icon.value.trim()) trigger.dataset.lumeIcon = controls.icon.value.trim();
       else delete trigger.dataset.lumeIcon;
     });
@@ -527,7 +531,7 @@ if (themeLab) {
       const attributeValue = controls.text.value.replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
       const titleValue = controls.title.value.replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
       const escapedIcon = controls.icon.value.trim().replaceAll('&', '&amp;').replaceAll('"', '&quot;');
-      const trigger = `<button\n  ${attributeName}="${attributeValue}"\n  data-lume-title="${titleValue}"\n  data-lume-action="${controls.action.value}"\n  data-lume-align="${controls.align.value}"\n  data-lume-class="${controls.theme.value}${controls.className.value.trim() ? ` ${controls.className.value.trim()}` : ''}"\n  data-lume-direction="${controls.direction.value}"\n  data-lume-motion="${controls.motion.value}"\n  data-lume-offset="${controls.offset.value}"\n  data-lume-intensity="${controls.intensity.value}"\n${escapedIcon ? `  data-lume-icon="${escapedIcon}"\n` : ''}>\n  ${controls.action.value === 'click' ? 'Click or tap' : 'Hover or focus'}\n</button>`;
+      const trigger = `<button\n  ${attributeName}="${attributeValue}"\n${htmlMode ? '' : `  data-lume-title="${titleValue}"\n`}  data-lume-action="${controls.action.value}"\n  data-lume-align="${controls.align.value}"\n  data-lume-class="${controls.theme.value}${controls.className.value.trim() ? ` ${controls.className.value.trim()}` : ''}${htmlMode ? ' lume-playground-html' : ''}"\n  data-lume-direction="${controls.direction.value}"\n  data-lume-motion="${controls.motion.value}"\n  data-lume-offset="${controls.offset.value}"\n  data-lume-intensity="${controls.intensity.value}"\n${escapedIcon ? `  data-lume-icon="${escapedIcon}"\n` : ''}>\n  ${controls.action.value === 'click' ? 'Click or tap' : 'Hover or focus'}\n</button>`;
       const containerCode = controls.container.value === 'preview' ? "document.querySelector('.playground-preview')" : 'document.body';
       const boundaryCode = controls.boundary.value === 'preview' ? "document.querySelector('.playground-preview')" : 'null';
       const options = `  selector: '${controls.selector.value.trim() || '[data-lume], [data-lume-content]'}',\n  offset: ${Number(controls.offset.value) || 0},\n  smart: ${controls.smart.checked},\n  className: '${controls.className.value.trim()}',\n  motion: '${controls.motion.value}',\n  icon: '${controls.icon.value.trim()}',\n  align: '${controls.align.value}',\n  action: '${controls.action.value}',\n  motionIntensity: ${Number(controls.intensity.value) || 0},\n  showDelay: ${Number(controls.showDelay.value) || 0},\n  hideDelay: ${Number(controls.hideDelay.value) || 0},\n  allowHTML: ${controls.html.checked},\n  container: ${containerCode},\n  boundary: ${boundaryCode},\n  padding: ${Number(controls.padding.value) || 0},\n  autoInit: ${controls.autoInit.checked},\n  observeMutations: ${controls.observeMutations.checked},`;
