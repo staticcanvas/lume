@@ -1,3 +1,8 @@
+/**
+ * @fileoverview Checks the compressed production bundle against its size budget.
+ * @module scripts/check-bundle-size
+ */
+
 import { gzipSync } from 'node:zlib';
 import { readFileSync } from 'node:fs';
 

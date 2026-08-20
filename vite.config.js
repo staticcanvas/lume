@@ -11,6 +11,10 @@ const bundleDist = `${packageDist}/dist`;
 
 const banner = `/*! ${packageName} v${pkg.version} | ${pkg.homepage} | ${pkg.license} */`;
 
+/**
+ * Creates the Vite plugin that stages generated bundles and documentation assets.
+ * @returns {{name: string, closeBundle: () => void}} Vite staging plugin.
+ */
 function stageWebUtilityAssets() {
   return {
     name: 'stage-web-utility-assets',

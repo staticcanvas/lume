@@ -6,10 +6,46 @@
 
 let tooltipIdCounter = 0;
 
+/**
+ * @typedef {Object} LumeOptions
+ * @property {string} [selector='[data-lume], [data-lume-content]'] CSS selector for automatically initialized triggers.
+ * @property {number} [offset=14] Distance in pixels between a trigger and its tooltip.
+ * @property {boolean} [smart=true] Flip placement when the preferred side lacks space.
+ * @property {string} [className=''] Additional class names applied to the tooltip.
+ * @property {'fade'|'lift'|'scale'|'slide'|'pop'|'blur'|'bounce'|'swing'|'flip'|'none'} [motion='fade'] Tooltip motion preset.
+ * @property {string} [icon=''] Application-owned SVG URL displayed before the title.
+ * @property {'left'|'center'|'right'} [align='center'] Horizontal alignment for top and bottom placement.
+ * @property {'hover'|'click'} [action='hover'] Trigger interaction model.
+ * @property {number} [motionIntensity=1] Motion strength from 0 through 3.
+ * @property {number} [showDelay=0] Show delay in milliseconds.
+ * @property {number} [hideDelay=0] Hide delay in milliseconds.
+ * @property {boolean} [allowHTML=false] Render trusted `data-lume-content` as HTML.
+ * @property {HTMLElement|null} [container] Element receiving the tooltip node.
+ * @property {HTMLElement|null} [boundary] Element constraining tooltip placement.
+ * @property {number} [padding=10] Minimum distance from the positioning boundary.
+ * @property {boolean} [autoInit=true] Initialize matching triggers during construction.
+ * @property {boolean} [observeMutations=true] Bind matching triggers added after initialization.
+ */
+
+/**
+ * @typedef {Object} LumeElementConfig
+ * @property {string} title Resolved tooltip title.
+ * @property {string} content Resolved tooltip content.
+ * @property {string} icon Resolved icon URL.
+ * @property {'left'|'center'|'right'} align Resolved horizontal alignment.
+ * @property {'top'|'bottom'|'left'|'right'} direction Resolved placement direction.
+ * @property {number} offset Resolved trigger-to-tooltip distance.
+ * @property {string} customClass Resolved custom class names.
+ * @property {'fade'|'lift'|'scale'|'slide'|'pop'|'blur'|'bounce'|'swing'|'flip'|'none'} motion Resolved motion preset.
+ * @property {number} motionIntensity Resolved motion strength.
+ * @property {'hover'|'click'} action Resolved interaction model.
+ * @property {boolean} smart Whether collision flipping is enabled.
+ */
+
 export class Lume {
   /**
    * Initializes a new Lume tooltip instance.
-   * @param {Object} [options={}] - Configuration options for Lume.
+   * @param {LumeOptions} [options={}] - Configuration options for Lume.
    * @param {string} [options.selector='[data-lume], [data-lume-content]'] - Target attribute or selector for auto-initialization.
    * @param {number} [options.offset=14] - Distance in pixels between target element and tooltip.
    * @param {boolean} [options.smart=true] - Enables auto-flip collision detection against viewport boundaries.
@@ -89,10 +125,17 @@ export class Lume {
 
   /**
    * Normalizes invalid public options and reports actionable diagnostics.
+   * @returns {void}
    * @private
    */
   _validateOptions() {
-    const numericDefaults = { offset: 14, padding: 10, showDelay: 0, hideDelay: 0, motionIntensity: 1 };
+    const numericDefaults = {
+      offset: 14,
+      padding: 10,
+      showDelay: 0,
+      hideDelay: 0,
+      motionIntensity: 1,
+    };
     for (const [key, fallback] of Object.entries(numericDefaults)) {
       const value = Number(this.options[key]);
       if (!Number.isFinite(value) || value < 0) {
@@ -155,6 +198,7 @@ export class Lume {
   /**
    * Binds interaction events to a target element.
    * @param {HTMLElement} el - Element to bind.
+   * @returns {void}
    * @private
    */
   _bindEvents(el) {
@@ -188,7 +232,8 @@ export class Lume {
         else this.show(el);
       },
       keydown: (event) => {
-        if (this._getElementConfig(el).action !== 'click' || !['Enter', ' '].includes(event.key)) return;
+        if (this._getElementConfig(el).action !== 'click' || !['Enter', ' '].includes(event.key))
+          return;
         event.preventDefault();
         el.click();
       },
@@ -208,6 +253,7 @@ export class Lume {
 
   /**
    * Initializes MutationObserver to monitor DOM additions and removals.
+   * @returns {void}
    * @private
    */
   _initObserver() {
@@ -275,7 +321,7 @@ export class Lume {
    * Resolves configuration for a specific trigger element.
    * @param {HTMLElement} el - Trigger element.
    * @private
-   * @returns {{ title: string, content: string, icon: string, align: string, direction: string, offset: number, customClass: string, motion: string, motionIntensity: number, action: string, smart: boolean }}
+   * @returns {LumeElementConfig}
    */
   _getElementConfig(el) {
     const title = el.getAttribute('data-lume-title') || '';
@@ -290,8 +336,22 @@ export class Lume {
     const requestedAction = el.getAttribute('data-lume-action') || this.options.action;
     const rawSmart = el.getAttribute('data-lume-smart');
     const rawMotionIntensity = el.getAttribute('data-lume-intensity');
-    const motionIntensity = rawMotionIntensity !== null ? Number.parseFloat(rawMotionIntensity) : this.options.motionIntensity;
-    const motion = ['fade', 'lift', 'scale', 'slide', 'pop', 'blur', 'bounce', 'swing', 'flip', 'none'].includes(requestedMotion)
+    const motionIntensity =
+      rawMotionIntensity !== null
+        ? Number.parseFloat(rawMotionIntensity)
+        : this.options.motionIntensity;
+    const motion = [
+      'fade',
+      'lift',
+      'scale',
+      'slide',
+      'pop',
+      'blur',
+      'bounce',
+      'swing',
+      'flip',
+      'none',
+    ].includes(requestedMotion)
       ? requestedMotion
       : 'fade';
 
@@ -304,7 +364,9 @@ export class Lume {
       offset: Number.isNaN(offset) ? this.options.offset : offset,
       customClass,
       motion,
-      motionIntensity: Number.isFinite(motionIntensity) ? Math.max(0, Math.min(3, motionIntensity)) : this.options.motionIntensity,
+      motionIntensity: Number.isFinite(motionIntensity)
+        ? Math.max(0, Math.min(3, motionIntensity))
+        : this.options.motionIntensity,
       action: ['hover', 'click'].includes(requestedAction) ? requestedAction : 'hover',
       smart: rawSmart === null ? this.options.smart : rawSmart !== 'false',
     };
@@ -333,7 +395,16 @@ export class Lume {
       li: 'li',
     };
     const compositeElements = new Set(['b', 'i', 'c', 's', 'l', 'u', 'mark', 'kbd']);
-    const paletteNames = new Set(['blue', 'mint', 'peach', 'lavender', 'coral', 'lemon', 'sky', 'rose']);
+    const paletteNames = new Set([
+      'blue',
+      'mint',
+      'peach',
+      'lavender',
+      'coral',
+      'lemon',
+      'sky',
+      'rose',
+    ]);
     let cursor = 0;
     let match;
 
@@ -356,14 +427,25 @@ export class Lume {
           appendText(match[0]);
         }
       } else if (token.includes(':')) {
-        const styles = token.split(':').map((style) => style.trim()).filter(Boolean);
-        const validStyles = styles.length > 1 && styles.every((style) => compositeElements.has(style) || (style.startsWith('sp-') && paletteNames.has(style.slice(3))));
+        const styles = token
+          .split(':')
+          .map((style) => style.trim())
+          .filter(Boolean);
+        const validStyles =
+          styles.length > 1 &&
+          styles.every(
+            (style) =>
+              compositeElements.has(style) ||
+              (style.startsWith('sp-') && paletteNames.has(style.slice(3)))
+          );
         if (!validStyles) {
           appendText(match[0]);
         } else {
           let parent = stack[stack.length - 1].node;
           styles.forEach((style) => {
-            const element = document.createElement(style.startsWith('sp-') ? 'span' : elements[style]);
+            const element = document.createElement(
+              style.startsWith('sp-') ? 'span' : elements[style]
+            );
             if (style === 'l') element.className = 'lume-large';
             if (style.startsWith('sp-')) element.className = `lume-sp-${style.slice(3)}`;
             parent.appendChild(element);
@@ -387,7 +469,7 @@ export class Lume {
   }
 
   /**
-   * Recalculates coordinates and updates tooltip position on screen.
+   * Schedules a single animation-frame position update.
    * @returns {void}
    */
   requestReposition() {
@@ -398,6 +480,11 @@ export class Lume {
     });
   }
 
+  /**
+   * Recalculates coordinates and updates tooltip position on screen.
+   * @param {boolean} [activate=true] Whether to apply the active visual state.
+   * @returns {void}
+   */
   reposition(activate = true) {
     if (!this.activeEl || !this.tooltip) return;
 
@@ -417,16 +504,21 @@ export class Lume {
     const tip = this.tooltip.getBoundingClientRect();
     let dir = config.direction;
     const offset = config.offset;
-    const positioningContainer = this.options.container && this.options.container !== document.body
-      ? this.options.container
-      : null;
+    const positioningContainer =
+      this.options.container && this.options.container !== document.body
+        ? this.options.container
+        : null;
     const containerRect = positioningContainer?.getBoundingClientRect();
     const containerScrollX = positioningContainer?.scrollLeft || 0;
     const containerScrollY = positioningContainer?.scrollTop || 0;
     const scrollY = window.pageYOffset || document.documentElement.scrollTop || 0;
     const scrollX = window.pageXOffset || document.documentElement.scrollLeft || 0;
-    const coordinateX = positioningContainer ? target.left - containerRect.left + containerScrollX : target.left + scrollX;
-    const coordinateY = positioningContainer ? target.top - containerRect.top + containerScrollY : target.top + scrollY;
+    const coordinateX = positioningContainer
+      ? target.left - containerRect.left + containerScrollX
+      : target.left + scrollX;
+    const coordinateY = positioningContainer
+      ? target.top - containerRect.top + containerScrollY
+      : target.top + scrollY;
     const coordinateRight = positioningContainer
       ? target.right - containerRect.left + containerScrollX
       : target.right + scrollX;
@@ -438,10 +530,14 @@ export class Lume {
     const boundaryWidth = boundary ? boundary.clientWidth : window.innerWidth;
     const boundaryHeight = boundary ? boundary.clientHeight : window.innerHeight;
     const boundaryLeft = boundary
-      ? (positioningContainer ? boundaryRect.left - containerRect.left + containerScrollX : boundaryRect.left + scrollX)
+      ? positioningContainer
+        ? boundaryRect.left - containerRect.left + containerScrollX
+        : boundaryRect.left + scrollX
       : scrollX;
     const boundaryTop = boundary
-      ? (positioningContainer ? boundaryRect.top - containerRect.top + containerScrollY : boundaryRect.top + scrollY)
+      ? positioningContainer
+        ? boundaryRect.top - containerRect.top + containerScrollY
+        : boundaryRect.top + scrollY
       : scrollY;
 
     // Boundary collision flipping logic
@@ -479,11 +575,21 @@ export class Lume {
     switch (dir) {
       case 'top':
         top = coordinateY - tip.height - offset;
-        left = config.align === 'left' ? coordinateX : config.align === 'right' ? coordinateRight - tip.width : coordinateX + target.width / 2 - tip.width / 2;
+        left =
+          config.align === 'left'
+            ? coordinateX
+            : config.align === 'right'
+              ? coordinateRight - tip.width
+              : coordinateX + target.width / 2 - tip.width / 2;
         break;
       case 'bottom':
         top = coordinateBottom + offset;
-        left = config.align === 'left' ? coordinateX : config.align === 'right' ? coordinateRight - tip.width : coordinateX + target.width / 2 - tip.width / 2;
+        left =
+          config.align === 'left'
+            ? coordinateX
+            : config.align === 'right'
+              ? coordinateRight - tip.width
+              : coordinateX + target.width / 2 - tip.width / 2;
         break;
       case 'left':
         top = coordinateY + target.height / 2 - tip.height / 2;
@@ -508,8 +614,24 @@ export class Lume {
     const arrowX = Math.max(12, Math.min(tip.width - 12, targetCenterX - left));
     const arrowY = Math.max(12, Math.min(tip.height - 12, targetCenterY - top));
 
-    const motionX = config.motion === 'slide' ? (dir === 'left' ? '6px' : dir === 'right' ? '-6px' : '0px') : '0px';
-    const motionY = config.motion === 'lift' ? '6px' : config.motion === 'slide' ? (dir === 'top' ? '6px' : dir === 'bottom' ? '-6px' : '0px') : '0px';
+    const motionX =
+      config.motion === 'slide'
+        ? dir === 'left'
+          ? '6px'
+          : dir === 'right'
+            ? '-6px'
+            : '0px'
+        : '0px';
+    const motionY =
+      config.motion === 'lift'
+        ? '6px'
+        : config.motion === 'slide'
+          ? dir === 'top'
+            ? '6px'
+            : dir === 'bottom'
+              ? '-6px'
+              : '0px'
+          : '0px';
     this.tooltip.style.setProperty('--lume-x', `${Math.round(left)}px`);
     this.tooltip.style.setProperty('--lume-y', `${Math.round(top)}px`);
     this.tooltip.style.setProperty('--lume-from-x', motionX);
@@ -537,6 +659,12 @@ export class Lume {
     this._showTimer = window.setTimeout(() => this._showNow(el), delay);
   }
 
+  /**
+   * Populates and displays the reusable tooltip node without applying the show delay.
+   * @param {HTMLElement} el - Trigger element to display.
+   * @returns {void}
+   * @private
+   */
   _showNow(el) {
     if (!el || !(el instanceof HTMLElement)) return;
 
@@ -630,7 +758,7 @@ export class Lume {
   /**
    * Updates the active trigger's data and refreshes the visible tooltip.
    * @param {HTMLElement} el - Trigger element to update.
-   * @param {Object} values - Values to write to the trigger.
+   * @param {Partial<LumeElementConfig>} values - Values to write to the trigger.
    * @returns {void}
    */
   update(el, values = {}) {
@@ -653,6 +781,11 @@ export class Lume {
     if (this.activeEl === el) this._showNow(el);
   }
 
+  /**
+   * Hides the tooltip immediately and removes active positioning listeners.
+   * @returns {void}
+   * @private
+   */
   _hideNow() {
     if (this.tooltip) {
       this.tooltip.classList.remove('lume-active');

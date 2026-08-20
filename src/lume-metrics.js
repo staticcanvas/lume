@@ -4,8 +4,15 @@
  * @license MIT
  */
 
+/** @returns {number} A monotonic timestamp when available. */
 const defaultNow = () => (typeof performance !== 'undefined' ? performance.now() : Date.now());
 
+/**
+ * Calculates a rounded average while avoiding division by zero.
+ * @param {number} total Accumulated duration.
+ * @param {number} count Number of samples.
+ * @returns {number} Rounded average duration.
+ */
 const average = (total, count) => (count ? Number((total / count).toFixed(2)) : 0);
 
 /**
@@ -27,6 +34,7 @@ export function createLumeMetrics(lume, options = {}) {
   let disposed = false;
   let state;
 
+  /** Resets all counters and starts a new measurement interval. @returns {void} */
   const reset = () => {
     state = {
       startedAt: now(),
@@ -44,6 +52,12 @@ export function createLumeMetrics(lume, options = {}) {
     };
   };
 
+  /**
+   * Wraps an available Lume method while retaining its original implementation.
+   * @param {string} name Method name.
+   * @param {(original: Function, args: unknown[]) => unknown} handler Instrumentation callback.
+   * @returns {void}
+   */
   const wrap = (name, handler) => {
     const original = lume[name];
     if (typeof original !== 'function') return;
@@ -74,9 +88,11 @@ export function createLumeMetrics(lume, options = {}) {
         state.showTimeMax = Math.max(state.showTimeMax, duration);
         starts.delete(element);
       }
-      const config = typeof lume._getElementConfig === 'function' ? lume._getElementConfig(element) : null;
+      const config =
+        typeof lume._getElementConfig === 'function' ? lume._getElementConfig(element) : null;
       if (config) {
-        state.directionCounts[config.direction] = (state.directionCounts[config.direction] || 0) + 1;
+        state.directionCounts[config.direction] =
+          (state.directionCounts[config.direction] || 0) + 1;
         state.motionCounts[config.motion] = (state.motionCounts[config.motion] || 0) + 1;
       }
       return result;
@@ -106,11 +122,16 @@ export function createLumeMetrics(lume, options = {}) {
     return original.apply(lume, args);
   });
 
+  /**
+   * Returns a copy of the current counters and derived timings.
+   * @returns {object} Current metrics snapshot.
+   */
   const snapshot = () => {
     const selector = lume.options?.selector;
-    const triggerCount = typeof document !== 'undefined' && selector
-      ? document.querySelectorAll(selector).length
-      : undefined;
+    const triggerCount =
+      typeof document !== 'undefined' && selector
+        ? document.querySelectorAll(selector).length
+        : undefined;
     return {
       ...state,
       elapsedMs: Math.max(0, now() - state.startedAt),
@@ -122,6 +143,7 @@ export function createLumeMetrics(lume, options = {}) {
     };
   };
 
+  /** Restores every wrapped Lume method. @returns {void} */
   const dispose = () => {
     if (disposed) return;
     disposed = true;

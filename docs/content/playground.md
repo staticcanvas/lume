@@ -52,7 +52,7 @@ Use the controls to change the generated tooltip without editing markup. The pre
     </fieldset>
   </aside>
   <section class="playground-preview" aria-label="Live tooltip preview">
-    <div class="preview-header"><span>Preview</span><span class="preview-status"><i></i> Lume instance</span><button class="playground-fullscreen" type="button" data-lab-fullscreen aria-pressed="false">Fullscreen</button></div>
+    <div class="preview-header"><span>Preview</span><span class="preview-status"><i></i> <span data-lab-preview-status>Lume instance · text</span></span><button class="playground-fullscreen" type="button" data-lab-fullscreen aria-pressed="false">Fullscreen</button></div>
     <div class="lab-stage preview-gallery" aria-label="Tooltip trigger gallery">
       <button class="theme-trigger" data-lab-trigger data-lume="The selected configuration is applied to this tooltip." data-lume-title="Button trigger" data-lume-class="lume-slate" data-lume-direction="top" data-lume-motion="fade" data-lume-offset="14" data-lume-intensity="1">Button</button>
       <button class="preview-info-trigger" data-lab-trigger data-lume="Compact informational trigger." data-lume-title="Info trigger" aria-label="Information">i</button>
@@ -96,6 +96,8 @@ The same Playground window can be used to inspect the runtime contract below.
 - Selector, global class, icon URL, container, boundary, auto-init, and mutation-observer settings are included in the generated configuration snippet.
 - Source type changes generate a complete setup snippet for browser/CDN, ESM/CDN, npm, or JSR usage.
 - HTML mode enables `allowHTML`, uses `data-lume-content`, and exposes the authored CSS in the live preview and generated source.
+- The preview status reports whether the live tooltip is using text content or trusted HTML with `allowHTML` enabled.
+- Runtime controls are applied to the live instance; selector changes are validated before rebinding, and mutation observation is started or stopped with its checkbox.
 - Metrics loads `lume-metrics` on demand and shows counters, timings, active state, and trigger counts below the status line.
 - Debug loads `lume-debug` on demand and sends Playground lifecycle messages through Logcad; open the browser console to inspect them.
 - The trigger gallery includes button, info, color swatch, text-link, icon-like, and reference states; only the first five are tooltip triggers.

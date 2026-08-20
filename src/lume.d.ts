@@ -23,7 +23,8 @@ export interface LumeOptions {
    * Visual motion preset.
    * @default 'fade'
    */
-  motion?: 'fade' | 'lift' | 'scale' | 'slide' | 'pop' | 'blur' | 'bounce' | 'swing' | 'flip' | 'none';
+  motion?:
+    'fade' | 'lift' | 'scale' | 'slide' | 'pop' | 'blur' | 'bounce' | 'swing' | 'flip' | 'none';
   /** Optional application-owned SVG URL shown before the tooltip title. */
   icon?: string;
   /** Horizontal alignment for top and bottom tooltip placement. */
@@ -88,7 +89,8 @@ export interface LumeElementConfig {
   direction: 'top' | 'bottom' | 'left' | 'right';
   offset: number;
   customClass: string;
-  motion: 'fade' | 'lift' | 'scale' | 'slide' | 'pop' | 'blur' | 'bounce' | 'swing' | 'flip' | 'none';
+  motion:
+    'fade' | 'lift' | 'scale' | 'slide' | 'pop' | 'blur' | 'bounce' | 'swing' | 'flip' | 'none';
   motionIntensity: number;
   action: 'hover' | 'click';
   smart: boolean;

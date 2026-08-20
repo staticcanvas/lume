@@ -1,8 +1,11 @@
+/** @fileoverview Documentation-site interactions, search, and Playground controls. */
+
 const root = document.documentElement;
 const packageVersion = document.body?.dataset.packageVersion || '0.9.0';
 const storedTheme = localStorage.getItem('lume-docs-theme');
 if (storedTheme) root.dataset.theme = storedTheme;
 
+/** Copies a value and briefly reports success on the triggering button. @param {string} value @param {HTMLButtonElement} button @returns {Promise<void>} */
 const copy = async (value, button) => {
   try { await navigator.clipboard.writeText(value); } catch { return; }
   const original = button.textContent;
@@ -10,7 +13,9 @@ const copy = async (value, button) => {
   window.setTimeout(() => { button.textContent = original; }, 1200);
 };
 
+/** Escapes source text before syntax markup is inserted. @param {string} value @returns {string} */
 const escapeCode = (value) => value.replaceAll('<', '&lt;').replaceAll('>', '&gt;');
+/** Highlights generated HTML or JavaScript source. @param {string} source @returns {string} */
 const highlightSource = (source) => {
   const tokens = [];
   const protect = (value, className) => {
@@ -25,6 +30,7 @@ const highlightSource = (source) => {
     .replace(/\b(\d+)\b/g, '<span class="syntax-number">$1</span>');
   return output.replace(/\u0000([\ue000-\uf8ff])\u0000/g, (_, marker) => tokens[marker.charCodeAt(0) - 0xe000]);
 };
+/** Highlights CSS selectors, properties, comments, and values. @param {string} source @returns {string} */
 const highlightCss = (source) => escapeCode(source)
   .replace(/(\/\*[\s\S]*?\*\/)/g, '<span class="syntax-comment">$1</span>')
   .replace(/([.#]?[a-z][\w-]*|--[\w-]+)(?=\s*\{)/gi, '<span class="syntax-selector">$1</span>')
@@ -132,8 +138,11 @@ const searchResults = document.querySelector('#search-results');
 let searchIndex;
 let searchMatches = [];
 let activeSearchIndex = -1;
+/** Normalizes searchable documentation text. @param {unknown} value @returns {string} */
 const normalizeSearch = (value) => String(value || '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+/** Escapes regex metacharacters in a search term. @param {string} value @returns {string} */
 const escapeRegExp = (value) => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+/** Builds a safe highlighted text fragment for search results. @param {string} value @param {string[]} terms @returns {DocumentFragment} */
 const highlightSearchText = (value, terms) => {
   const fragment = document.createDocumentFragment();
   const pattern = terms.filter(Boolean).map(escapeRegExp).join('|');
@@ -148,6 +157,7 @@ const highlightSearchText = (value, terms) => {
   });
   return fragment;
 };
+/** Scores one indexed documentation item against a normalized query. @param {object} item @param {string} query @param {string[]} terms @returns {number} */
 const scoreSearchItem = (item, query, terms) => {
   const title = normalizeSearch(item.title);
   const description = normalizeSearch(item.description);
@@ -169,6 +179,7 @@ const scoreSearchItem = (item, query, terms) => {
   });
   return score;
 };
+/** Extracts a short context snippet around the first matching term. @param {object} item @param {string[]} terms @returns {string} */
 const searchSnippet = (item, terms) => {
   const source = item.description || item.content || 'Documentation reference';
   const lower = source.toLowerCase();
@@ -177,6 +188,7 @@ const searchSnippet = (item, terms) => {
   const end = Math.min(source.length, start + 150);
   return `${start ? '…' : ''}${source.slice(start, end)}${end < source.length ? '…' : ''}`;
 };
+/** Renders the current search results and updates their ARIA state. @param {object[]} items @param {string[]} terms @returns {void} */
 const showResults = (items, terms) => {
   searchMatches = items.slice(0, 8);
   activeSearchIndex = -1;
@@ -331,6 +343,8 @@ if (themeLab) {
     trigger: themeLab.querySelector('[data-lab-trigger]'),
     triggers: [...themeLab.querySelectorAll('[data-lab-trigger]')],
     output: themeLab.querySelector('[data-lab-output]'),
+    preview: themeLab.querySelector('.playground-preview'),
+    previewStatus: themeLab.querySelector('[data-lab-preview-status]'),
     metricsOutput: themeLab.querySelector('[data-lab-metrics-output]'),
     fullscreen: themeLab.querySelector('[data-lab-fullscreen]'),
     reset: themeLab.querySelector('[data-lab-reset]'),
@@ -448,6 +462,9 @@ if (themeLab) {
   };
   const updateLab = () => {
     syncContentMode();
+    const htmlMode = controls.html.checked;
+    controls.preview?.classList.toggle('preview-html-mode', htmlMode);
+    if (controls.previewStatus) controls.previewStatus.textContent = htmlMode ? 'Lume instance · HTML · allowHTML' : 'Lume instance · text';
     if (controls.htmlHighlight) controls.htmlHighlight.innerHTML = highlightSource(controls.text.value);
     if (controls.cssHighlight) controls.cssHighlight.innerHTML = highlightCss(controls.htmlCss?.value || '');
     let htmlStyle = themeLab.querySelector('[data-lab-html-style]');
@@ -475,7 +492,13 @@ if (themeLab) {
     });
     if (instance) {
       instance.options.smart = controls.smart.checked;
-      instance.options.selector = controls.selector.value.trim() || '[data-lume], [data-lume-content]';
+      const selector = controls.selector.value.trim() || '[data-lume], [data-lume-content]';
+      try {
+        document.querySelector(selector);
+        instance.options.selector = selector;
+      } catch {
+        instance.options.selector = '[data-lume], [data-lume-content]';
+      }
       instance.options.className = controls.className.value.trim();
       instance.options.icon = controls.icon.value.trim();
       instance.options.align = controls.align.value;
@@ -490,6 +513,12 @@ if (themeLab) {
       const boundary = controls.boundary.value === 'preview' ? themeLab.querySelector('.playground-preview') : null;
       instance.options.container = container;
       instance.options.boundary = boundary;
+      if (controls.autoInit.checked) instance.init();
+      if (controls.observeMutations.checked && !instance.observer) instance._initObserver();
+      if (!controls.observeMutations.checked && instance.observer) {
+        instance.observer.disconnect();
+        instance.observer = null;
+      }
       if (instance.tooltip) (container || document.body).append(instance.tooltip);
     }
     controls.output.textContent = `.${controls.theme.value} · ${controls.direction.value}/${controls.align.value} · ${controls.motion.value} · ${controls.action.value} · ${controls.offset.value}px · intensity ${controls.intensity.value}`;
