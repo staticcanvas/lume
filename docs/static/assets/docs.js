@@ -342,6 +342,7 @@ if (themeLab) {
     cssHighlight: themeLab.querySelector('[data-lab-css-highlight]'),
     contentLabel: themeLab.querySelector('[data-lab-content-label]'),
     listToolbar: themeLab.querySelector('.format-toolbar-list'),
+    formatNotes: [...themeLab.querySelectorAll('[data-format-notes]')],
     contentModeButtons: [...themeLab.querySelectorAll('[data-lab-content-mode]')],
     trigger: themeLab.querySelector('[data-lab-trigger]'),
     triggers: [...themeLab.querySelectorAll('[data-lab-trigger]')],
@@ -480,12 +481,15 @@ if (themeLab) {
     if (controls.previewStatus) controls.previewStatus.textContent = htmlMode ? 'Lume instance · HTML · allowHTML' : 'Lume instance · text';
     if (controls.htmlHighlight) controls.htmlHighlight.innerHTML = highlightSource(controls.text.value);
     if (controls.cssHighlight) controls.cssHighlight.innerHTML = highlightCss(controls.htmlCss?.value || '');
-    if (controls.formatExample && window.lumeInstance?._parseContent) {
-      controls.formatExample.replaceChildren(window.lumeInstance._parseContent('{b}Toolbar output{/lme}{br}{ul}{li}Compact item{/lme}{/lme}'));
+    if (controls.formatExample) {
+      if (htmlMode) controls.formatExample.innerHTML = controls.text.value;
+      else if (window.lumeInstance?._parseContent) controls.formatExample.replaceChildren(window.lumeInstance._parseContent(controls.text.value));
+      else controls.formatExample.textContent = controls.text.value;
     }
     const contentGrid = themeLab.querySelector('.content-editor-grid');
     const formatToolbar = themeLab.querySelector('.format-toolbar:not(.format-toolbar-list)');
     if (formatToolbar && controls.listToolbar) formatToolbar.after(controls.listToolbar);
+    if (controls.listToolbar && controls.formatNotes.length) controls.listToolbar.after(...controls.formatNotes);
     if (contentGrid && controls.formatExample) {
       contentGrid.after(controls.formatExample);
     }
