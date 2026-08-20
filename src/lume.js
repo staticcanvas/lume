@@ -620,7 +620,11 @@ export class Lume {
     const padding = Math.max(0, Number(this.options.padding) || 0);
 
     // Boundary collision logic. Auto chooses the side with the most available room.
-    if (config.smart) {
+    // A zero-sized trigger has no reliable geometry to collision-test (for
+    // example during a jsdom update or before layout). Preserve an explicit
+    // direction in that state; automatic placement still resolves normally.
+    const canResolveCollision = config.direction === 'auto' || target.width > 0 || target.height > 0;
+    if (config.smart && canResolveCollision) {
       const spaceTop = coordinateY - boundaryTop;
       const spaceBottom = boundaryTop + boundaryHeight - coordinateBottom;
       const spaceLeft = coordinateX - boundaryLeft;
