@@ -484,8 +484,10 @@ if (themeLab) {
       controls.formatExample.replaceChildren(window.lumeInstance._parseContent('{b}Toolbar output{/lme}{br}{ul}{li}Compact item{/lme}{/lme}'));
     }
     const contentGrid = themeLab.querySelector('.content-editor-grid');
-    if (contentGrid && controls.listToolbar && controls.formatExample) {
-      contentGrid.after(controls.listToolbar, controls.formatExample);
+    const formatToolbar = themeLab.querySelector('.format-toolbar:not(.format-toolbar-list)');
+    if (formatToolbar && controls.listToolbar) formatToolbar.after(controls.listToolbar);
+    if (contentGrid && controls.formatExample) {
+      contentGrid.after(controls.formatExample);
     }
     let htmlStyle = themeLab.querySelector('[data-lab-html-style]');
     if (!htmlStyle) { htmlStyle = document.createElement('style'); htmlStyle.dataset.labHtmlStyle = ''; themeLab.append(htmlStyle); }
