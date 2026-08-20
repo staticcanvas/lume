@@ -22,6 +22,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Updated the playground so all preview triggers receive the active title, description, formatting, and configuration values.
 - Changed the Playground content editors to full-width rows for title and description editing.
 - Changed the Playground HTML mode to show HTML and CSS editors side by side for application-owned tooltip design.
+- Fixed responsive Playground editor typography so the editable text and syntax preview retain the same apparent size.
 - Added release artifact validation for bundle files, archives, PowerShell helper syntax, Hugo output, and generated release metadata.
 - Expanded the playground with grouped configuration controls, fullscreen mode, metrics/debug toggles, and formatted code examples.
 - Improved documentation search with relevance ranking, multi-word queries, highlighted matches, contextual snippets, and keyboard navigation.
