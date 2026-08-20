@@ -368,6 +368,7 @@ if (themeLab) {
     if (controls.htmlCssPane) controls.htmlCssPane.hidden = !htmlMode;
     if (controls.htmlNote) controls.htmlNote.hidden = !htmlMode;
     if (controls.contentLabel) controls.contentLabel.textContent = htmlMode ? 'HTML content' : 'Text content';
+    controls.formatNotes.forEach((note) => { note.hidden = htmlMode; });
     if (controls.titleField) controls.titleField.hidden = htmlMode;
     if (controls.title) controls.title.disabled = htmlMode;
   };
