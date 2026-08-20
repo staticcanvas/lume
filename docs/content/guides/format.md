@@ -54,6 +54,8 @@ Supported tokens are:
 
 Combine compatible inline styles with colon-separated names and close the group with `{/lme}`. Lume nests the generated DOM elements in the order listed while retaining safe text-node rendering.
 
+The Playground toolbar uses LIRL (Lume Intermediate Representation Language): each selected style opens with its token and closes with the shared `{/lme}` terminator, for example `{b}bold{/lme}`. Existing matching closers such as `{/b}` remain supported for backwards compatibility.
+
 ```html {title="composite-formatting.html"}
 <button data-lume="{sp-blue:b:u:i}Pastel emphasis{/lme}{br}{c}npm test{/c} then press {kbd}Enter{/kbd}">
   Composite formatting
@@ -136,5 +138,6 @@ The [Playground]({{< relref "/playground" >}}) exposes title, description, trust
 | `data-lume-title` | `''` | Optional safe heading with brace-token parsing. |
 | `allowHTML` | `false` | Renders trusted `data-lume-content` as HTML without sanitizing. |
 | Composite syntax | `{b:i:u}...{/lme}` | Nests compatible inline styles in declaration order. |
+| Toolbar single-style syntax | `{b}...{/lme}` | Applies one compatible style using the shared LIRL terminator. |
 | Pastel color syntax | `{sp-blue:b}...{/lme}` | Applies a documented CSS class and pastel color. |
 | Unsupported tokens | Text | Preserved literally. |

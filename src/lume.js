@@ -421,7 +421,8 @@ export class Lume {
         stack[stack.length - 1].node.appendChild(document.createElement('br'));
       } else if (token.startsWith('/')) {
         const closingToken = token.slice(1);
-        if (stack.length > 1 && stack[stack.length - 1].name === closingToken) {
+        const active = stack[stack.length - 1];
+        if (stack.length > 1 && (active.name === closingToken || active.closers?.includes(closingToken))) {
           stack.pop();
         } else {
           appendText(match[0]);
@@ -451,13 +452,13 @@ export class Lume {
             parent.appendChild(element);
             parent = element;
           });
-          stack.push({ name: 'lme', node: parent });
+          stack.push({ name: 'lme', node: parent, closers: ['lme'] });
         }
       } else if (elements[token]) {
         const element = document.createElement(elements[token]);
         if (token === 'l') element.className = 'lume-large';
         stack[stack.length - 1].node.appendChild(element);
-        stack.push({ name: token, node: element });
+        stack.push({ name: token, node: element, closers: [token, 'lme'] });
       } else {
         appendText(match[0]);
       }

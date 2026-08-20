@@ -389,7 +389,7 @@ if (themeLab) {
     button.addEventListener('click', () => {
       const target = formatTarget || controls.text;
       const token = button.dataset.formatWrap;
-      const closeToken = button.dataset.formatClose || token;
+      const closeToken = button.dataset.formatClose || 'lme';
       const opening = `{${token}}`;
       const closing = `{/${closeToken}}`;
       const start = target.selectionStart ?? target.value.length;

@@ -121,6 +121,18 @@ describe('Lume Tooltip Engine', () => {
     expect(content.querySelector('.lume-sp-blue strong')?.textContent).toBe('pastel');
   });
 
+  it('should parse single-style toolbar tokens with the lme terminator', () => {
+    const btn = document.createElement('button');
+    btn.setAttribute('data-lume', '{b}Toolbar format{/lme}');
+    document.body.appendChild(btn);
+
+    lumeInstance = new Lume();
+    lumeInstance.show(btn);
+
+    const content = document.querySelector('.lume-content');
+    expect(content.querySelector('strong')?.textContent).toBe('Toolbar format');
+  });
+
   it('should preserve invalid composite tokens as text', () => {
     const btn = document.createElement('button');
     btn.setAttribute('data-lume', '{b:unknown}literal{/lme}');
