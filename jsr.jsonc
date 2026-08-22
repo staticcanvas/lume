@@ -21,7 +21,7 @@
   // ---------------------------------------------------------
   // Controls which files are uploaded to JSR.
   "publish": {
-    "include": ["src/**", "dist/**", "package.json", "README-npm.md", "LICENSE"],
+    "include": ["src/**", "dist/**", "package.json", "README.md", "LICENSE"],
     "exclude": ["src/**/*.test.js"],
   },
 }
