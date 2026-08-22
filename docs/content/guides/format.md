@@ -8,6 +8,10 @@ eyebrow: Guide · Formatting
 
 Use the same token syntax in `data-lume`, `data-lume-content`, and `data-lume-title`. Lume creates DOM nodes for supported tokens without evaluating the value as HTML.
 
+The complete LIRL vocabulary includes inline styles (`b`, `i`, `c`, `s`, `l`, `u`, `mark`, `kbd`), line breaks (`br`), lists (`ul`, `ol`, `li`), semantic structures (`eyebrow`, `p`, `row`, `label`, `value`, `chip`, `foot`), and emphasis callouts (`emp`). `{emp}Important notes and feature context use a square marker.{/lme}` creates a compact, theme-aware callout.
+
+Unordered and ordered lists include a deliberate left inset so their markers and content remain readable inside the tooltip shell.
+
 ```html {title="index.html"}
 <button
   data-lume="Press {kbd}Ctrl+K{/kbd} to open {b}search{/b}.{br}{c}safe text{/c}"
@@ -44,10 +48,13 @@ Supported tokens are:
 | `{u}...{/u}` | `u` | Underlined text. |
 | `{mark}...{/mark}` | `mark` | Highlighted text. |
 | `{kbd}...{/kbd}` | `kbd` | Keyboard input. |
+| `{emp}...{/lme}` | `div.lume-emphasis` | Important note or feature callout with a square marker. |
 | `{ol}...{/ol}` | `ol` | Numbered list container. |
 | `{ul}...{/ul}` | `ul` | Compact unordered list container. |
 | `{li}...{/li}` | `li` | List item inside `{ol}`. |
 | `{br}` | `br` | Line break. |
+
+Semantic LIRL groups use the same shared terminator: `{eyebrow}...{/lme}`, `{p}...{/lme}`, `{row}{label}...{/lme}{value}...{/lme}{/lme}`, `{chip}...{/lme}`, and `{foot}...{/lme}`.
 
 ### Composite tokens
 
@@ -64,6 +71,10 @@ The Playground toolbar uses LIRL (Lume Intermediate Representation Language): ea
 Supported composite styles are `b`, `i`, `c`, `s`, `l`, `u`, `mark`, `kbd`, and the eight pastel colors `sp-blue`, `sp-mint`, `sp-peach`, `sp-lavender`, `sp-coral`, `sp-lemon`, `sp-sky`, and `sp-rose`. `ol`, `li`, and `br` remain standalone tokens. Unknown styles, malformed groups, and unmatched terminators remain literal text.
 
 Unsupported or unmatched tokens remain text. Lume does not provide a runtime registration API for arbitrary new brace names. If an application needs a custom token, transform its application-owned value before assigning it, or add a separate class to the generated tooltip.
+
+## Editor syntax support
+
+The repository includes editor definitions in `editors/`: a VS Code TextMate grammar, Neovim syntax rules, and a Zed Tree-sitter grammar/injection scaffold. These highlight LIRL inside `data-lume`, `data-lume-title`, and `data-lume-content` attributes without changing normal HTML or JavaScript highlighting.
 
 ## HTML content
 

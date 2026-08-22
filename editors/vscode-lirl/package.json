@@ -1,0 +1,31 @@
+{
+  "name": "lume-lirl-syntax",
+  "displayName": "Lume LIRL Syntax",
+  "description": "Syntax highlighting for Lume Intermediate Representation Language in Lume data attributes.",
+  "version": "0.1.0",
+  "publisher": "staticcanvas",
+  "license": "MIT",
+  "engines": { "vscode": "^1.80.0" },
+  "categories": ["Programming Languages", "Formatters"],
+  "contributes": {
+    "languages": [
+      {
+        "id": "lirl",
+        "aliases": ["LIRL", "lirl"],
+        "extensions": [".lirl"]
+      }
+    ],
+    "grammars": [
+      {
+        "language": "lirl",
+        "scopeName": "source.lirl",
+        "path": "syntaxes/lirl.tmLanguage.json"
+      },
+      {
+        "scopeName": "source.lirl.injection",
+        "path": "syntaxes/lirl-attributes.tmLanguage.json",
+        "injectTo": ["text.html", "source.js", "source.jsx", "source.ts", "source.tsx"]
+      }
+    ]
+  }
+}

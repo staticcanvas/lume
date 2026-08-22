@@ -32,11 +32,15 @@ Lume scans `[data-lume]` and `[data-lume-content]` elements by default. The inst
 </button>
 ```
 
+Try the same markup here:
+
+<div class="demo-actions"><button class="demo-button" type="button" data-lume="Your changes are saved automatically." data-lume-title="Autosave" data-lume-direction="bottom">Save settings</button></div>
+
 The element receives hover and focus listeners. The tooltip is created lazily and appended to `document.body` unless another container is configured.
 
 ## Verify the result
 
-Use the [playground]({{< relref "/playground" >}}) to exercise the four placement directions, rich content, and dynamic DOM binding.
+Use the [playground]({{< relref "/playground" >}}) to exercise the four placement directions, rich content, and dynamic DOM binding. If you author LIRL in source files, see the [editor syntax support guide]({{< relref "/guides/editor-syntax" >}}) for VS Code, Neovim, and Zed.
 
 > **Accessibility:** Use a native interactive element or add an appropriate keyboard interaction to custom triggers. Lume binds `focus` and `blur` in addition to pointer events.
 

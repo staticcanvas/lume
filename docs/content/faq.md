@@ -14,7 +14,7 @@ Yes. Update `data-lume`, `data-lume-content`, or `data-lume-title` on the trigge
 
 ## Does Lume support formatted content?
 
-Yes. `data-lume` and `data-lume-content` support fixed tokens such as `{b}`, `{i}`, `{c}`, `{s}`, `{l}`, `{u}`, `{mark}`, `{kbd}`, and `{br}`. Raw HTML is not parsed.
+Yes. `data-lume` and `data-lume-content` support fixed inline, list, semantic LIRL, and `{emp}` emphasis tokens. Raw HTML is not parsed.
 
 Trusted application-owned HTML can be enabled with `allowHTML: true`; Lume does not sanitize it. Interactive content should use a popover or dialog.
 

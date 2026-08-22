@@ -68,6 +68,7 @@
 - **Mutation-Aware Lifecycle**: Automatically binds dynamically inserted elements and cleans up ghost tooltips when elements are deleted.
 - **Easily Themed & Animated**: Customizable with standard CSS Custom Properties and active state transitions.
 - **Formatting Tokens**: Safely renders supported text tokens, including emphasis, code, lists, line breaks, and composite pastel styles terminated with `{/lme}`.
+- **Editor Syntax Support**: Ships LIRL syntax definitions for VS Code, Neovim, and Zed under `editors/` so `data-lume*` attributes remain readable in source files.
 - **Trusted HTML Mode**: Renders application-owned `data-lume-content` markup only when `allowHTML: true` is explicitly enabled.
 - **Configurable Interaction**: Supports hover/focus and click/tap activation, alignment, delays, motion intensity, custom containers, boundaries, and per-trigger overrides.
 - **Reference Presentation Tiers**: Minimal, simple, and advanced tooltip layouts support structured LIRL content for compact facts, title/body help, and data-rich cards.
@@ -228,7 +229,7 @@ Use `auto` with a comma-separated priority list. Lume tries each side in order o
 
 #### Lightweight Formatting (`data-lume-content`)
 
-Lume parses a small formatting vocabulary into DOM nodes without parsing HTML. Supported tokens include `{b}`, `{i}`, `{c}`, `{s}`, `{l}`, `{u}`, `{mark}`, `{kbd}`, `{ol}`, `{li}`, and `{br}`. Compatible inline styles can be combined with colon-separated names, for example `{sp-blue:b:u:i}Pastel emphasis{/lme}`. Composite styles use the safe `{/lme}` terminator; unsupported styles and malformed tokens remain text.
+Lume parses a small formatting vocabulary into DOM nodes without parsing HTML. Supported tokens include `{b}`, `{i}`, `{c}`, `{s}`, `{l}`, `{u}`, `{mark}`, `{kbd}`, `{emp}`, `{ol}`, `{li}`, and `{br}`. Compatible inline styles can be combined with colon-separated names, for example `{sp-blue:b:u:i}Pastel emphasis{/lme}`. Composite styles use the safe `{/lme}` terminator; unsupported styles and malformed tokens remain text.
 
 ```html
 <button
@@ -241,6 +242,8 @@ Lume parses a small formatting vocabulary into DOM nodes without parsing HTML. S
 ```
 
 Use `{ol}` with `{li}` for a numbered list: `{ol}{li}First{/li}{li}Second{/li}{/ol}`.
+
+Use `{emp}` for an important note, feature callout, or extra context. It renders a compact text block with a theme-colored square marker: `{emp}Important note{/lme}`.
 
 For application-owned markup such as a trusted user card, pass `allowHTML: true` when creating the instance. This is an explicit trusted-content mode, not an HTML sanitizer; never pass user-supplied or unsanitized server content. Interactive cards with links or controls belong in a popover or dialog rather than a tooltip.
 

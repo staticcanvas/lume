@@ -157,6 +157,19 @@ describe('Lume Tooltip Engine', () => {
     expect(tooltip.querySelector('.lume-foot')?.textContent).toBe('returns: string');
   });
 
+  it('should render the emp LIRL token as an emphasis callout', () => {
+    const btn = document.createElement('button');
+    btn.setAttribute('data-lume', '{emp}Important note{/lme}');
+    document.body.appendChild(btn);
+
+    lumeInstance = new Lume();
+    lumeInstance.show(btn);
+
+    const emphasis = document.querySelector('.lume-emphasis');
+    expect(emphasis?.textContent).toBe('Important note');
+    expect(emphasis?.tagName).toBe('DIV');
+  });
+
   it('should render compact unordered and ordered lists with LIRL and legacy closers', () => {
     const btn = document.createElement('button');
     btn.setAttribute('data-lume', '{ul}{li}Dot{/lme}{/lme}{ol}{li}One{/li}{/ol}');

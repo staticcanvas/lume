@@ -36,6 +36,14 @@ const highlightCss = (source) => escapeCode(source)
   .replace(/([.#]?[a-z][\w-]*|--[\w-]+)(?=\s*\{)/gi, '<span class="syntax-selector">$1</span>')
   .replace(/([\w-]+)(?=\s*:)/g, '<span class="syntax-property">$1</span>')
   .replace(/(#[0-9a-f]{3,8}|\b\d+(?:\.\d+)?(?:px|rem|em|%|s)?\b)/gi, '<span class="syntax-number">$1</span>');
+/** Highlights LIRL delimiters without changing the authored text. @param {string} source @returns {string} */
+const highlightLirl = (source) => escapeCode(source).replace(
+  /\{(\/?)([a-z][a-z0-9-]*(?::[a-z0-9-]+)*)\}/gi,
+  (_, slash, token) => {
+    const terminator = slash && token.toLowerCase() === 'lme' ? ' syntax-lirl-terminator' : '';
+    return `<span class="syntax-lirl-brace">{${slash}</span><span class="syntax-lirl-token${terminator}">${token}</span><span class="syntax-lirl-brace">}</span>`;
+  },
+);
 
 document.querySelectorAll('[data-copy]').forEach((button) => {
   button.addEventListener('click', () => copy(button.dataset.copy, button));
@@ -372,7 +380,8 @@ if (themeLab) {
 {l}Motion{/lme}
 {ul}{li}{c}fade{/lme}{/lme}{li}{c}bounce{/lme}{/lme}{li}{c}...{/lme}{/lme}{/lme}
 {l}Positioning{/lme}
-{ul}{li}{c}left{/lme}, {c}right{/lme}, {c}top{/lme}, and {c}bottom{/lme}{/lme}{li}Alignment: {c}center{/lme}, {c}left{/lme}, or {c}right{/lme}{/lme}{/lme}`;
+{ul}{li}{c}left{/lme}, {c}right{/lme}, {c}top{/lme}, and {c}bottom{/lme}{/lme}{li}Alignment: {c}center{/lme}, {c}left{/lme}, or {c}right{/lme}{/lme}{/lme}
+{eyebrow}reference{/lme}{p}Every LIRL structure stays safe text.{/lme}{row}{label}status{/lme}{value}ready{/lme}{chip}AA{/lme}{/lme}{emp}Important notes, feature callouts, and useful context use the square emphasis marker.{/lme}{foot}lume · LIRL example{/lme}`;
   if (controls.text.value === 'The selected configuration is applied to this tooltip.') {
     controls.text.value = defaultDescription;
     controls.text.defaultValue = defaultDescription;
@@ -529,7 +538,9 @@ if (themeLab) {
     const htmlMode = controls.html.checked;
     controls.preview?.classList.toggle('preview-html-mode', htmlMode);
     if (controls.previewStatus) controls.previewStatus.textContent = htmlMode ? 'Lume instance · HTML · allowHTML' : 'Lume instance · text';
-    if (controls.htmlHighlight) controls.htmlHighlight.innerHTML = highlightSource(controls.text.value);
+    if (controls.htmlHighlight) controls.htmlHighlight.innerHTML = htmlMode
+      ? highlightSource(controls.text.value)
+      : highlightLirl(controls.text.value);
     if (controls.cssHighlight) controls.cssHighlight.innerHTML = highlightCss(controls.htmlCss?.value || '');
     if (controls.formatExample) {
       if (htmlMode) controls.formatExample.innerHTML = controls.text.value;

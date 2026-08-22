@@ -4,6 +4,8 @@ description: Configure one Lume instance and inspect themes, priority-aware plac
 eyebrow: Configuration playground
 ---
 
+Text mode includes a live LIRL syntax mirror: braces stay muted gray, token names use a low-contrast magenta, and the shared `lme` terminator receives a slightly stronger accent. HTML mode intentionally switches to HTML/CSS highlighting because it is a trusted markup authoring surface; LIRL is not parsed inside HTML content.
+
 ## One control surface
 
 Use the controls to change the generated tooltip without editing markup. The preview uses the same runtime and CSS shipped with Lume.

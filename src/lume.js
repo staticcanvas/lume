@@ -463,6 +463,7 @@ export class Lume {
       value: ['span', 'lume-value'],
       chip: ['span', 'lume-chip'],
       foot: ['div', 'lume-foot'],
+      emp: ['div', 'lume-emphasis'],
     };
     const compositeElements = new Set(['b', 'i', 'c', 's', 'l', 'u', 'mark', 'kbd']);
     const paletteNames = new Set([

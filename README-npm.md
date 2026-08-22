@@ -19,6 +19,7 @@
 - **Priority-Aware Collision Detection** — Evaluates the complete tooltip rectangle, follows ordered fallback sides, and clamps only as a final safeguard near viewport edges.
 - **Mutation-Aware Lifecycle** — Automatically discovers newly inserted DOM elements and purges orphan tooltips without re-binding.
 - **Formatting Tokens** — Supports safe text formatting tokens, lists, line breaks, and composite pastel styles using the `{/lme}` terminator.
+- **Editor Syntax Support** — Includes VS Code, Neovim, and Zed LIRL syntax definitions in the repository's `editors/` directory.
 - **Trusted HTML Mode** — Renders application-owned `data-lume-content` only with `allowHTML: true`; untrusted content must remain in text mode.
 - **Reference Presentation Tiers** — Minimal, simple, and advanced layouts support structured LIRL content.
 - **Visual Decorations** — Includes a CSS-only outlined `info` icon and custom-color pastel status dots.
