@@ -552,7 +552,8 @@ release:gitlab:
 # Runs manually for strict SemVer tags.
 # ------------------------------------------------------
 pages:
-  extends: .manual_release_on_semver_tag
+  # extends: .manual_release_on_semver_tag
+  extends: .release_on_semver_tag
   stage: release
   needs: [release:gitlab]
   script:

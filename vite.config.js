@@ -108,7 +108,7 @@ export default defineConfig({
   plugins: [
     copy({
       targets: [
-        { src: 'README.md', dest: packageDist },
+        { src: 'README-npm.md', dest: packageDist, rename: 'README.md' },
         {
           src: 'package.json',
           dest: packageDist,

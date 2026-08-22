@@ -7,7 +7,7 @@
   // The name must be scoped with an '@' (e.g. @username/pkgname)
   "name": "@staticcanvas/lume",
   // Must be a valid SemVer version (e.g. 0.1.0, 1.0.0-rc.1)
-  "version": "0.27.0",
+  "version": "0.27.1",
   // ---------------------------------------------------------
   // EXPORTS
   // ---------------------------------------------------------
@@ -21,7 +21,7 @@
   // ---------------------------------------------------------
   // Controls which files are uploaded to JSR.
   "publish": {
-    "include": ["src/**", "dist/**", "package.json", "README-npm.md", "LICENSE"],
+    "include": ["src/**", "dist/**", "package.json", "README.md", "LICENSE"],
     "exclude": ["src/**/*.test.js"],
   },
 }
