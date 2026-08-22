@@ -15,6 +15,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 
 - Preserved an explicitly requested tooltip direction during updates when trigger geometry is not measurable yet, while retaining smart collision handling after layout.
+- Published the registry-specific README as `README.md` in the staged package so npm and JSR display the intended package documentation.
 
 ## [0.25.0]
 
