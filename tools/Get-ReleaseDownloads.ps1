@@ -44,6 +44,22 @@ function Get-AssetKind {
     return 'file'
 }
 
+function Get-OptionalPropertyValue {
+    param(
+        [AllowNull()]
+        [object]$InputObject,
+        [Parameter(Mandatory = $true)]
+        [string]$Name
+    )
+
+    if ($null -eq $InputObject) { return $null }
+
+    $property = $InputObject.PSObject.Properties[$Name]
+    if ($null -eq $property) { return $null }
+
+    return $property.Value
+}
+
 Write-Host "Fetching GitLab releases, tags, and generic packages for $projectPath..."
 $releases = @(Invoke-GitLabPage -Path "/projects/$ProjectId/releases")
 $tags = @(Invoke-GitLabPage -Path "/projects/$ProjectId/repository/tags")
@@ -52,10 +68,12 @@ $packages = @(Invoke-GitLabPage -Path "/projects/$ProjectId/packages?package_nam
 $versions = @{}
 foreach ($tag in $tags) {
     $version = $tag.name -replace '^v', ''
+    $tagCommit = Get-OptionalPropertyValue -InputObject $tag -Name 'commit'
+    $tagReleasedAt = Get-OptionalPropertyValue -InputObject $tagCommit -Name 'created_at'
     $versions[$version] = [ordered]@{
         version = $version
         tag = $tag.name
-        released_at = $tag.commit.created_at
+        released_at = $tagReleasedAt
         release_url = "$publicProjectUrl/-/releases/$($tag.name)"
         assets = @()
     }
@@ -63,18 +81,24 @@ foreach ($tag in $tags) {
 
 foreach ($release in $releases) {
     $version = $release.tag_name -replace '^v', ''
+    $releaseDate = Get-OptionalPropertyValue -InputObject $release -Name 'released_at'
+    if (-not $releaseDate) {
+        $releaseDate = Get-OptionalPropertyValue -InputObject $release -Name 'created_at'
+    }
     if (-not $versions.ContainsKey($version)) {
         $versions[$version] = [ordered]@{
             version = $version
             tag = $release.tag_name
-            released_at = $release.released_at
+            released_at = $releaseDate
             release_url = "$publicProjectUrl/-/releases/$($release.tag_name)"
             assets = @()
         }
     }
-    if ($release.released_at) { $versions[$version].released_at = $release.released_at }
-    foreach ($link in @($release.assets.links)) {
-        $versions[$version].assets += [ordered]@{
+    if ($releaseDate) { $versions[$version]['released_at'] = $releaseDate }
+    $releaseAssets = Get-OptionalPropertyValue -InputObject $release -Name 'assets'
+    $releaseLinks = Get-OptionalPropertyValue -InputObject $releaseAssets -Name 'links'
+    foreach ($link in @($releaseLinks)) {
+        $versions[$version]['assets'] += [ordered]@{
             name = $link.name
             kind = 'release asset'
             url = $link.url
@@ -97,7 +121,7 @@ foreach ($package in $packages) {
         }
     }
     foreach ($file in $packageFiles) {
-        $versions[$version].assets += [ordered]@{
+        $versions[$version]['assets'] += [ordered]@{
             name = $file.file_name
             kind = Get-AssetKind -FileName $file.file_name
             url = $file.download_url
@@ -110,8 +134,8 @@ foreach ($package in $packages) {
 $output = [ordered]@{
     generated_at = (Get-Date).ToUniversalTime().ToString('o')
     project = $projectPath
-    versions = @($versions.Values | Sort-Object { $_.released_at } -Descending | ForEach-Object {
-        $_.assets = @($_.assets | Sort-Object name -Unique)
+    versions = @($versions.Values | Sort-Object { $_['released_at'] } -Descending | ForEach-Object {
+        $_['assets'] = @($_['assets'] | Sort-Object name -Unique)
         $_
     })
 }
