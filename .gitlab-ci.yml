@@ -490,15 +490,10 @@ release:gitlab:
       # 3. Create the description string
       # IMPORTANT: EOF must NOT be quoted so that variables like ${PROJECT_VERSION} expand.
       DESCRIPTION=$(cat <<EOF
-      # <img src="https://raw.githubusercontent.com/staticcanvas/general-resources/main/logos/logcad/dist/png/logcad-128x128.png" width="64" > ${PROJECT_NAME} ${PROJECT_VERSION} Release
 
-      ## Release Notes
+      ## **Notes**
 
       ${BACKFILL_RELEASE_NOTES}
-
-      ### Commit-generated notes
-
-      ${GENERATED_RELEASE_NOTES}
 
       ## **Package Links**
 
