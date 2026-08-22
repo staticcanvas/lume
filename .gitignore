@@ -1,8 +1,7 @@
 /node_modules
 /dist
 .npmrc
-public/libs/
-docs/public/
+public/
 docs/data/package.json
 docs/data/releases.json
 

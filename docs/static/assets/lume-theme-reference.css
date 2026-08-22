@@ -1,0 +1,57 @@
+/* Keep documentation themes on the same tooltip-native geometry as the package stylesheet. */
+.lume-tooltip[class*="lume-"] {
+  --lume-radius: 0px;
+  --lume-font-size: 12px;
+  --lume-max-width: 250px;
+  --lume-transition: 120ms ease;
+  --lume-panel: color-mix(in srgb, var(--lume-text) 7%, var(--lume-bg) 93%);
+  --lume-border: color-mix(in srgb, var(--lume-text) 18%, transparent);
+  --lume-border-hi: color-mix(in srgb, var(--lume-text) 32%, transparent);
+  --lume-muted-safe: color-mix(in srgb, var(--lume-text) 72%, var(--lume-bg) 28%);
+  --lume-faint-safe: color-mix(in srgb, var(--lume-text) 58%, var(--lume-bg) 42%);
+  --lume-accent-safe: color-mix(in srgb, var(--lume-text) 76%, var(--lume-accent) 24%);
+  max-width:min(var(--lume-max-width),calc(100vw - 20px));
+  min-width:0;
+  overflow-wrap:anywhere;
+}
+
+.lume-tooltip[class*="lume-"]::before{background:linear-gradient(90deg,transparent,var(--lume-accent-safe),transparent);content:"";height:1px;left:12px;opacity:.72;pointer-events:none;position:absolute;right:12px;top:0}
+
+.lume-tooltip.lume-heat {
+  --lume-panel: rgba(255,255,255,.1);
+  --lume-border: rgba(255,255,255,.28);
+  --lume-border-hi: rgba(255,255,255,.48);
+  --lume-muted-safe: #fff;
+  --lume-faint-safe: #fff;
+  --lume-accent-safe: #fff;
+}
+
+.lume-eyebrow{display:block;color:var(--lume-faint-safe,var(--lume-faint));font:500 10px/1.3 var(--lume-font-mono);letter-spacing:.1em;text-transform:uppercase}
+.lume-header,.lume-content{min-width:0;overflow-wrap:anywhere}
+.lume-content{max-height:calc(100vh - 56px);overflow:auto;scrollbar-width:none}
+.lume-content::-webkit-scrollbar{display:none}
+.lume-paragraph{margin:0;color:var(--lume-muted-safe,var(--lume-muted));display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.lume-row{align-items:baseline;display:flex;gap:8px;min-width:0;overflow-wrap:anywhere;font-size:11.5px}
+.lume-label{flex:0 0 64px;min-width:0;overflow-wrap:anywhere;color:var(--lume-faint-safe,var(--lume-faint));font-family:var(--lume-font-mono)}
+.lume-value{min-width:0;overflow-wrap:anywhere;color:var(--lume-text);font-family:var(--lume-font-mono)}
+.lume-chip{display:inline-block;max-width:100%;overflow-wrap:anywhere;padding:2px 6px;border:1px solid var(--lume-border-hi);background:var(--lume-panel);color:var(--lume-muted-safe,var(--lume-muted));font:10.5px/1.2 var(--lume-font-mono)}
+.lume-foot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;min-width:0;overflow-wrap:anywhere;padding-top:8px;border-top:1px solid var(--lume-border);color:var(--lume-faint-safe,var(--lume-faint));font:10.5px/1.3 var(--lume-font-mono)}
+.lume-tooltip.lume-tier-minimal{max-width:180px;padding:6px 10px;gap:0;font-family:var(--lume-font-mono);font-size:11.5px;line-height:1.4}
+.lume-tooltip.lume-tier-minimal .lume-header{display:none}
+.lume-tooltip.lume-tier-minimal .lume-content{white-space:normal;overflow-wrap:anywhere}
+.lume-tooltip.lume-tier-simple{max-width:250px}
+.lume-tooltip.lume-tier-advanced{width:340px;max-width:min(340px,calc(100vw - 20px));padding:0;gap:0}
+.lume-tooltip.lume-tier-advanced .lume-header{padding:12px 14px 10px;border-bottom:1px solid var(--lume-border)}
+.lume-tooltip.lume-tier-advanced .lume-content{display:flex;flex-direction:column;gap:8px;padding:10px 14px 12px}
+.lume-tooltip.lume-tier-advanced .lume-foot{margin:0 -14px -12px;padding:8px 14px}
+.lume-info-icon{align-items:center;border:1px solid currentColor;border-radius:50%;display:inline-grid;flex:0 0 auto;font:600 .78em/1 var(--lume-font-mono);height:1.25em;justify-content:center;width:1.25em}
+.lume-dot{background:transparent;border:1px solid currentColor;border-radius:50%;box-shadow:0 0 0 2px color-mix(in srgb,currentColor 14%,transparent);display:none;filter:saturate(.68) brightness(1.14);height:7px;opacity:.94;position:absolute;width:7px}
+.lume-tooltip.lume-has-dot .lume-dot{display:block}
+.lume-tooltip.lume-dot-left .lume-dot{left:8px;top:50%;transform:translateY(-50%)}
+.lume-tooltip.lume-dot-right .lume-dot{right:8px;top:50%;transform:translateY(-50%)}
+.lume-tooltip.lume-dot-top .lume-dot{left:50%;top:7px;transform:translateX(-50%)}
+.lume-tooltip.lume-dot-bottom .lume-dot{bottom:7px;left:50%;transform:translateX(-50%)}
+.lume-tooltip.lume-dot-left .lume-header,.lume-tooltip.lume-dot-left .lume-content{margin-left:12px}
+.lume-tooltip.lume-dot-right .lume-header,.lume-tooltip.lume-dot-right .lume-content{margin-right:12px}
+.lume-tooltip.lume-dot-top .lume-header,.lume-tooltip.lume-dot-top .lume-content{margin-top:8px}
+.lume-tooltip.lume-dot-bottom .lume-header,.lume-tooltip.lume-dot-bottom .lume-content{margin-bottom:8px}

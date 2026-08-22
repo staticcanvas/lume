@@ -8,6 +8,8 @@ eyebrow: Theme reference
 
 Each theme uses the same Lume runtime. Apply a theme by setting `data-lume-class`; no runtime registration is required.
 
+Every built-in theme also receives the same progressive grade: a derived panel surface, two border levels, contrast-safe secondary text, and a restrained accent hairline. The theme-specific background, foreground, accent, radius, and shadow remain unchanged.
+
 <div class="theme-grid">
 <article class="theme-card"><header><h3>Default</h3><span>slate</span></header><p>Neutral slate background with a shadow and rounded corners for the default theme.</p><div class="theme-stage"><button class="theme-trigger" data-lume="Default global theme, set on :root" data-lume-title="Default" data-lume-class="lume-slate" data-lume-direction="top">Preview</button></div><div class="theme-code"><span>.lume-slate</span><button type="button" data-copy=".lume-tooltip.lume-slate">Copy</button></div></article>
 <article class="theme-card"><header><h3>Danger</h3><span>danger</span></header><p>Red surface for destructive actions such as delete, revoke, and terminate.</p><div class="theme-stage"><button class="theme-trigger" data-lume="This action cannot be undone" data-lume-title="Delete project" data-lume-class="lume-danger" data-lume-direction="bottom">Preview</button></div><div class="theme-code"><span>.lume-danger</span><button type="button" data-copy=".lume-tooltip.lume-danger">Copy</button></div></article>
@@ -68,5 +70,13 @@ These custom properties form the supported styling contract:
 | `--lume-line-height` | Base line height. |
 | `--lume-max-width` | Maximum content width. |
 | `--lume-motion-duration` | Motion animation duration. |
+| `--lume-panel` | Derived panel surface used by chips and structured content. |
+| `--lume-border` | Derived low-emphasis divider color. |
+| `--lume-border-hi` | Derived high-emphasis border color. |
+| `--lume-muted-safe` | Derived secondary text color for the active theme. |
+| `--lume-faint-safe` | Derived tertiary text color for the active theme. |
+| `--lume-accent-safe` | Derived accent text color for the active theme. |
 
 Keep tooltip text and background contrast accessible. For a project-specific theme, override only the tokens that need to differ and leave the remaining defaults intact.
+
+Tooltip surfaces also constrain their width to the viewport and make unusually long content scroll within the content region. This prevents large authored values from moving the shell outside the visible area.

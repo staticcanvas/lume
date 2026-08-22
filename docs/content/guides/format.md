@@ -4,11 +4,13 @@ description: Format tooltip titles and descriptions with safe brace tokens or ex
 eyebrow: Guide · Formatting
 ---
 
-Lume formats tooltip titles and descriptions with a fixed brace-token vocabulary, while raw HTML remains text unless trusted HTML mode is explicitly enabled.
-
 ## Brace tokens
 
 Use the same token syntax in `data-lume`, `data-lume-content`, and `data-lume-title`. Lume creates DOM nodes for supported tokens without evaluating the value as HTML.
+
+The complete LIRL vocabulary includes inline styles (`b`, `i`, `c`, `s`, `l`, `u`, `mark`, `kbd`), line breaks (`br`), lists (`ul`, `ol`, `li`), semantic structures (`eyebrow`, `p`, `row`, `label`, `value`, `chip`, `foot`), and emphasis callouts (`emp`). `{emp}Important notes and feature context use a square marker.{/lme}` creates a compact, theme-aware callout.
+
+Unordered and ordered lists include a deliberate left inset so their markers and content remain readable inside the tooltip shell.
 
 ```html {title="index.html"}
 <button
@@ -46,11 +48,33 @@ Supported tokens are:
 | `{u}...{/u}` | `u` | Underlined text. |
 | `{mark}...{/mark}` | `mark` | Highlighted text. |
 | `{kbd}...{/kbd}` | `kbd` | Keyboard input. |
+| `{emp}...{/lme}` | `div.lume-emphasis` | Important note or feature callout with a square marker. |
 | `{ol}...{/ol}` | `ol` | Numbered list container. |
+| `{ul}...{/ul}` | `ul` | Compact unordered list container. |
 | `{li}...{/li}` | `li` | List item inside `{ol}`. |
 | `{br}` | `br` | Line break. |
 
+Semantic LIRL groups use the same shared terminator: `{eyebrow}...{/lme}`, `{p}...{/lme}`, `{row}{label}...{/lme}{value}...{/lme}{/lme}`, `{chip}...{/lme}`, and `{foot}...{/lme}`.
+
+### Composite tokens
+
+Combine compatible inline styles with colon-separated names and close the group with `{/lme}`. Lume nests the generated DOM elements in the order listed while retaining safe text-node rendering.
+
+The Playground toolbar uses LIRL (Lume Intermediate Representation Language): each selected style opens with its token and closes with the shared `{/lme}` terminator, for example `{b}bold{/lme}`. Existing matching closers such as `{/b}` remain supported for backwards compatibility.
+
+```html {title="composite-formatting.html"}
+<button data-lume="{sp-blue:b:u:i}Pastel emphasis{/lme}{br}{c}npm test{/c} then press {kbd}Enter{/kbd}">
+  Composite formatting
+</button>
+```
+
+Supported composite styles are `b`, `i`, `c`, `s`, `l`, `u`, `mark`, `kbd`, and the eight pastel colors `sp-blue`, `sp-mint`, `sp-peach`, `sp-lavender`, `sp-coral`, `sp-lemon`, `sp-sky`, and `sp-rose`. `ol`, `li`, and `br` remain standalone tokens. Unknown styles, malformed groups, and unmatched terminators remain literal text.
+
 Unsupported or unmatched tokens remain text. Lume does not provide a runtime registration API for arbitrary new brace names. If an application needs a custom token, transform its application-owned value before assigning it, or add a separate class to the generated tooltip.
+
+## Editor syntax support
+
+The repository includes editor definitions in `editors/`: a VS Code TextMate grammar, Neovim syntax rules, and a Zed Tree-sitter grammar/injection scaffold. These highlight LIRL inside `data-lume`, `data-lume-title`, and `data-lume-content` attributes without changing normal HTML or JavaScript highlighting.
 
 ## HTML content
 
@@ -77,7 +101,7 @@ The following examples use controlled, static HTML to show common desktop-applic
   <button class="html-demo-card html-demo-help" type="button" data-format-html data-lume-action="click" data-lume-title="Detailed help" data-lume-class="lume-info" data-format-html-content="<div class='html-tooltip-help'><strong>Positioning modes</strong><p>Use a preferred direction and let smart collision detection choose a safe fallback.</p><ul><li><code>top</code> starts above the trigger.</li><li><code>smart: true</code> flips when space is limited.</li></ul><small>Use a dialog when this content needs interaction.</small></div>">
     <span class="html-demo-icon" aria-hidden="true">?</span><span><strong>Need help?</strong><small>Positioning and collision</small></span><span class="html-demo-chevron" aria-hidden="true">↗</span>
   </button>
-  <button class="html-demo-card html-demo-status" type="button" data-format-html data-lume-action="click" data-lume-title="Build status" data-lume-class="lume-success" data-format-html-content="<div class='html-tooltip-status-panel'><span class='html-tooltip-status-dot'></span><div><strong>Production build ready</strong><small>All checks passed · 42 seconds ago</small></div><code>v0.9.0</code></div>">
+  <button class="html-demo-card html-demo-status" type="button" data-format-html data-lume-action="click" data-lume-title="Build status" data-lume-class="lume-success" data-format-html-content="<div class='html-tooltip-status-panel'><span class='html-tooltip-status-dot'></span><div><strong>Production build ready</strong><small>All checks passed · 42 seconds ago</small></div><code>v0.25.0</code></div>">
     <span class="html-demo-status-dot" aria-hidden="true"></span><span><strong>Production</strong><small>Build ready</small></span><span class="html-demo-chevron" aria-hidden="true">↗</span>
   </button>
 </div>
@@ -123,4 +147,9 @@ The [Playground]({{< relref "/playground" >}}) exposes title, description, trust
 | `data-lume-content` | `''` | Safe body override; becomes HTML only with `allowHTML: true`. |
 | `data-lume-title` | `''` | Optional safe heading with brace-token parsing. |
 | `allowHTML` | `false` | Renders trusted `data-lume-content` as HTML without sanitizing. |
+| Composite syntax | `{b:i:u}...{/lme}` | Nests compatible inline styles in declaration order. |
+| Toolbar single-style syntax | `{b}...{/lme}` | Applies one compatible style using the shared LIRL terminator. |
+| LIRL ordered list | `{ol}{li}...{/lme}{/lme}` | Creates an ordered list with compact numbered markers. |
+| Legacy ordered list | `{ol}{li}...{/li}{/ol}` | Backwards-compatible ordered-list form. |
+| Pastel color syntax | `{sp-blue:b}...{/lme}` | Applies a documented CSS class and pastel color. |
 | Unsupported tokens | Text | Preserved literally. |

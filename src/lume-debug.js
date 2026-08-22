@@ -24,18 +24,37 @@ export function createLumeDebug(lume, options = {}) {
   let enabled = options.enabled !== false;
   let disposed = false;
 
+  /**
+   * Writes one diagnostic event when debugging is enabled.
+   * @param {string} action Event category.
+   * @param {string} message Human-readable event message.
+   * @param {object|null} [detail] Structured event details.
+   * @returns {void}
+   */
   const write = (action, message, detail) => {
     if (!enabled || typeof logcad?.logd !== 'function') return;
-    logcad.logd({
-      name: `StaticCanvas/${label}`,
-      color: '#07120d',
-      bg: '#57e6aa',
-      logname: '⊖ Lume debug',
-      logcolor: '#57e6aa',
-      logbg: '#07120d',
-    }, action, message, detail || null, trace);
+    logcad.logd(
+      {
+        name: `StaticCanvas/${label}`,
+        color: '#07120d',
+        bg: '#57e6aa',
+        logname: '⊖ Lume debug',
+        logcolor: '#57e6aa',
+        logbg: '#07120d',
+      },
+      action,
+      message,
+      detail || null,
+      trace
+    );
   };
 
+  /**
+   * Wraps an available Lume method with a diagnostic callback.
+   * @param {string} name Method name.
+   * @param {(original: Function, args: unknown[]) => unknown} handler Diagnostic callback.
+   * @returns {void}
+   */
   const wrap = (name, handler) => {
     const original = lume[name];
     if (typeof original !== 'function') return;
@@ -74,10 +93,16 @@ export function createLumeDebug(lume, options = {}) {
 
   write('attach', 'debugging enabled', { options: lume.options });
 
+  /**
+   * Enables or disables diagnostic output.
+   * @param {boolean} value Whether diagnostics should be emitted.
+   * @returns {void}
+   */
   const setEnabled = (value) => {
     enabled = Boolean(value);
     write('state', enabled ? 'debugging enabled' : 'debugging disabled');
   };
+  /** Restores wrapped methods and emits a detach event. @returns {void} */
   const dispose = () => {
     if (disposed) return;
     disposed = true;
@@ -85,7 +110,13 @@ export function createLumeDebug(lume, options = {}) {
     if (enabled) write('detach', 'debugging detached');
   };
 
-  return { get enabled() { return enabled; }, setEnabled, dispose };
+  return {
+    get enabled() {
+      return enabled;
+    },
+    setEnabled,
+    dispose,
+  };
 }
 
 export default createLumeDebug;
