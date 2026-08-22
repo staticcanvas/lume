@@ -67,38 +67,41 @@ $packages = @(Invoke-GitLabPage -Path "/projects/$ProjectId/packages?package_nam
 
 $versions = @{}
 foreach ($tag in $tags) {
-    $version = $tag.name -replace '^v', ''
+    $tagName = [string](Get-OptionalPropertyValue -InputObject $tag -Name 'name')
+    $version = $tagName -replace '^v', ''
     $tagCommit = Get-OptionalPropertyValue -InputObject $tag -Name 'commit'
     $tagReleasedAt = Get-OptionalPropertyValue -InputObject $tagCommit -Name 'created_at'
-    $versions[$version] = [ordered]@{
+    $versions[$version] = [pscustomobject][ordered]@{
         version = $version
-        tag = $tag.name
+        tag = $tagName
         released_at = $tagReleasedAt
-        release_url = "$publicProjectUrl/-/releases/$($tag.name)"
+        release_url = "$publicProjectUrl/-/releases/$tagName"
         assets = @()
     }
 }
 
 foreach ($release in $releases) {
-    $version = $release.tag_name -replace '^v', ''
+    $tagName = [string](Get-OptionalPropertyValue -InputObject $release -Name 'tag_name')
+    $version = $tagName -replace '^v', ''
     $releaseDate = Get-OptionalPropertyValue -InputObject $release -Name 'released_at'
     if (-not $releaseDate) {
         $releaseDate = Get-OptionalPropertyValue -InputObject $release -Name 'created_at'
     }
     if (-not $versions.ContainsKey($version)) {
-        $versions[$version] = [ordered]@{
+        $versions[$version] = [pscustomobject][ordered]@{
             version = $version
-            tag = $release.tag_name
+            tag = $tagName
             released_at = $releaseDate
-            release_url = "$publicProjectUrl/-/releases/$($release.tag_name)"
+            release_url = "$publicProjectUrl/-/releases/$tagName"
             assets = @()
         }
     }
-    if ($releaseDate) { $versions[$version]['released_at'] = $releaseDate }
+    $versionRecord = $versions[$version]
+    if ($releaseDate) { $versionRecord.released_at = $releaseDate }
     $releaseAssets = Get-OptionalPropertyValue -InputObject $release -Name 'assets'
     $releaseLinks = Get-OptionalPropertyValue -InputObject $releaseAssets -Name 'links'
     foreach ($link in @($releaseLinks)) {
-        $versions[$version]['assets'] += [ordered]@{
+        $versionRecord.assets += [ordered]@{
             name = $link.name
             kind = 'release asset'
             url = $link.url
@@ -112,7 +115,7 @@ foreach ($package in $packages) {
     $version = [string]$package.version
     $packageFiles = @(Request-GenericPackage -ProjectId $ProjectId -PackageName $PackageName -PackageVersion $version -NameSpace $Namespace -projectName $ProjectName -ApiUrl $ApiUrl -ApiKey $ApiToken -ci)
     if (-not $versions.ContainsKey($version)) {
-        $versions[$version] = [ordered]@{
+        $versions[$version] = [pscustomobject][ordered]@{
             version = $version
             tag = "v$version"
             released_at = $package.created_at
@@ -120,8 +123,9 @@ foreach ($package in $packages) {
             assets = @()
         }
     }
+    $versionRecord = $versions[$version]
     foreach ($file in $packageFiles) {
-        $versions[$version]['assets'] += [ordered]@{
+        $versionRecord.assets += [ordered]@{
             name = $file.file_name
             kind = Get-AssetKind -FileName $file.file_name
             url = $file.download_url
@@ -134,8 +138,8 @@ foreach ($package in $packages) {
 $output = [ordered]@{
     generated_at = (Get-Date).ToUniversalTime().ToString('o')
     project = $projectPath
-    versions = @($versions.Values | Sort-Object { $_['released_at'] } -Descending | ForEach-Object {
-        $_['assets'] = @($_['assets'] | Sort-Object name -Unique)
+    versions = @($versions.Values | Sort-Object released_at -Descending | ForEach-Object {
+        $_.assets = @($_.assets | Sort-Object name -Unique)
         $_
     })
 }
