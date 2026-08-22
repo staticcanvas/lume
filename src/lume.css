@@ -4,20 +4,61 @@
  */
 
 :root {
-  --lume-bg: #1a1a1b;
-  --lume-text: #ffffff;
-  --lume-accent: rgba(255, 255, 255, 0.15);
-  --lume-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.25), 0 4px 6px -2px rgba(0, 0, 0, 0.12);
-  --lume-radius: 8px;
-  --lume-transition: 180ms cubic-bezier(0.4, 0, 0.2, 1);
+  --lume-bg: #15181d;
+  --lume-panel: #111318;
+  --lume-text: #e5e8ec;
+  --lume-muted: #8b929c;
+  --lume-faint: #565c66;
+  --lume-border: #242830;
+  --lume-border-hi: #3a4149;
+  --lume-accent: #5fb3ff;
+  --lume-shadow: 0 8px 24px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(0, 0, 0, 0.3);
+  --lume-radius: 0px;
+  --lume-transition: 120ms ease;
   --lume-arrow-size: 6px;
-  --lume-font-family:
-    -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-  --lume-font-size: 13px;
-  --lume-line-height: 1.5;
-  --lume-max-width: 280px;
-  --lume-motion-duration: 180ms;
+  --lume-font-family: 'IBM Plex Sans', ui-sans-serif, system-ui, sans-serif;
+  --lume-font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  --lume-font-size: 12px;
+  --lume-line-height: 1.45;
+  --lume-max-width: 250px;
+  --lume-motion-duration: 120ms;
   --lume-motion-intensity: 1;
+  --lume-sp-blue: #9cc9ff;
+  --lume-sp-mint: #8de3c1;
+  --lume-sp-peach: #ffc49f;
+  --lume-sp-lavender: #c9b8ff;
+  --lume-sp-coral: #ff9f9f;
+  --lume-sp-lemon: #e8dc85;
+  --lume-sp-sky: #91d8e8;
+  --lume-sp-rose: #f5a9c4;
+  --lume-list-dot: var(--lume-accent);
+  --lume-list-number-bg: var(--lume-accent);
+  --lume-list-number-text: var(--lume-text);
+}
+
+.lume-sp-blue {
+  color: var(--lume-sp-blue);
+}
+.lume-sp-mint {
+  color: var(--lume-sp-mint);
+}
+.lume-sp-peach {
+  color: var(--lume-sp-peach);
+}
+.lume-sp-lavender {
+  color: var(--lume-sp-lavender);
+}
+.lume-sp-coral {
+  color: var(--lume-sp-coral);
+}
+.lume-sp-lemon {
+  color: var(--lume-sp-lemon);
+}
+.lume-sp-sky {
+  color: var(--lume-sp-sky);
+}
+.lume-sp-rose {
+  color: var(--lume-sp-rose);
 }
 
 /* Tooltip container */
@@ -28,13 +69,14 @@
   z-index: 10000;
   background: var(--lume-bg);
   color: var(--lume-text);
-  padding: 10px 14px;
+  border: 1px solid var(--lume-border-hi);
+  padding: 10px 12px;
   border-radius: var(--lume-radius);
   box-shadow: var(--lume-shadow);
   font-family: var(--lume-font-family);
   font-size: var(--lume-font-size);
   line-height: var(--lume-line-height);
-  max-width: var(--lume-max-width);
+  max-width: min(var(--lume-max-width), calc(100vw - 20px));
   pointer-events: none;
   opacity: 0;
   visibility: hidden;
@@ -47,8 +89,48 @@
     scale(var(--lume-motion-scale, 1));
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 6px;
   box-sizing: border-box;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  /* Derive secondary text from the active foreground/background pair so themes
+     do not inherit the default slate gray on light or saturated surfaces. */
+  --lume-muted-safe: color-mix(in srgb, var(--lume-text) 68%, var(--lume-bg) 32%);
+  --lume-faint-safe: color-mix(in srgb, var(--lume-text) 58%, var(--lume-bg) 42%);
+  --lume-accent-safe: color-mix(in srgb, var(--lume-text) 76%, var(--lume-accent) 24%);
+}
+
+/* Progressive theme grade: every theme receives the same measured surface
+   hierarchy while retaining its own background, foreground, and accent. */
+.lume-tooltip[class*="lume-"] {
+  --lume-panel: color-mix(in srgb, var(--lume-text) 7%, var(--lume-bg) 93%);
+  --lume-border: color-mix(in srgb, var(--lume-text) 18%, transparent);
+  --lume-border-hi: color-mix(in srgb, var(--lume-text) 32%, transparent);
+  --lume-muted-safe: color-mix(in srgb, var(--lume-text) 72%, var(--lume-bg) 28%);
+  --lume-faint-safe: color-mix(in srgb, var(--lume-text) 58%, var(--lume-bg) 42%);
+  --lume-accent-safe: color-mix(in srgb, var(--lume-text) 76%, var(--lume-accent) 24%);
+  position: absolute;
+}
+
+.lume-tooltip[class*="lume-"]::before {
+  background: linear-gradient(90deg, transparent, var(--lume-accent-safe), transparent);
+  content: "";
+  height: 1px;
+  left: 12px;
+  opacity: .72;
+  pointer-events: none;
+  position: absolute;
+  right: 12px;
+  top: 0;
+}
+
+.lume-tooltip.lume-heat {
+  --lume-panel: rgba(255, 255, 255, .1);
+  --lume-border: rgba(255, 255, 255, .28);
+  --lume-border-hi: rgba(255, 255, 255, .48);
+  --lume-muted-safe: #ffffff;
+  --lume-faint-safe: #ffffff;
+  --lume-accent-safe: #ffffff;
 }
 
 /* Active state */
@@ -106,7 +188,9 @@
 
 .lume-tooltip.lume-motion-none {
   --lume-motion-duration: 0ms;
-  transition: opacity 0ms, visibility 0ms;
+  transition:
+    opacity 0ms,
+    visibility 0ms;
 }
 
 /* Header section */
@@ -114,11 +198,11 @@
   align-items: center;
   display: flex;
   gap: 6px;
+  color: var(--lume-text);
+  font-family: var(--lume-font-mono);
   font-weight: 600;
-  font-size: 14px;
-  border-bottom: 1px solid var(--lume-accent);
-  padding-bottom: 4px;
-  margin-bottom: 2px;
+  font-size: 12px;
+  margin: 0;
   word-break: break-word;
 }
 
@@ -128,31 +212,330 @@
   width: 1em;
 }
 
+.lume-info-icon {
+  align-items: center;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  display: inline-grid;
+  flex: 0 0 auto;
+  font: 600 0.78em/1 var(--lume-font-mono);
+  height: 1.25em;
+  justify-content: center;
+  width: 1.25em;
+}
+
+.lume-dot {
+  background: transparent;
+  border: 1px solid currentColor;
+  box-shadow: 0 0 0 2px color-mix(in srgb, currentColor 14%, transparent);
+  border-radius: 50%;
+  display: none;
+  filter: saturate(0.68) brightness(1.14);
+  height: 7px;
+  opacity: 0.94;
+  position: absolute;
+  width: 7px;
+}
+
+.lume-tooltip.lume-has-dot .lume-dot {
+  display: block;
+}
+
+.lume-tooltip.lume-dot-left .lume-dot {
+  left: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+.lume-tooltip.lume-dot-right .lume-dot {
+  right: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+.lume-tooltip.lume-dot-top .lume-dot {
+  left: 50%;
+  top: 7px;
+  transform: translateX(-50%);
+}
+
+.lume-tooltip.lume-dot-bottom .lume-dot {
+  bottom: 7px;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.lume-tooltip.lume-dot-left .lume-header,
+.lume-tooltip.lume-dot-left .lume-content {
+  margin-left: 12px;
+}
+
+.lume-tooltip.lume-dot-right .lume-header,
+.lume-tooltip.lume-dot-right .lume-content {
+  margin-right: 12px;
+}
+
+.lume-tooltip.lume-dot-top .lume-header,
+.lume-tooltip.lume-dot-top .lume-content {
+  margin-top: 8px;
+}
+
+.lume-tooltip.lume-dot-bottom .lume-header,
+.lume-tooltip.lume-dot-bottom .lume-content {
+  margin-bottom: 8px;
+}
+
 /* Content body */
 .lume-content {
+  min-width: 0;
+  max-height: calc(100vh - 56px);
+  overflow: auto;
+  scrollbar-width: none;
+  overflow-wrap: anywhere;
   word-break: break-word;
+  color: var(--lume-muted-safe, var(--lume-muted));
+}
+
+.lume-content::-webkit-scrollbar {
+  display: none;
 }
 
 .lume-content .lume-large {
-  font-size: 1.25em;
-  font-weight: 600;
+  display: block;
+  margin: 8px 0 4px;
+  color: var(--lume-faint-safe, var(--lume-faint));
+  font-family: var(--lume-font-mono);
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  line-height: 1.3;
+  text-transform: uppercase;
+}
+
+.lume-content > .lume-large:first-child {
+  margin-top: 0;
+}
+
+.lume-content strong {
+  color: var(--lume-accent-safe, var(--lume-accent));
+  font-weight: 500;
+}
+
+.lume-content ol,
+.lume-content ul {
+  margin: 2px 0 0;
+  padding-left: 18px;
+  display: grid;
+  gap: 4px;
+}
+
+.lume-content ul {
+  list-style: none;
+}
+
+.lume-content ul > li,
+.lume-content ol > li {
+  position: relative;
+}
+
+.lume-content ul > li {
+  padding-left: 12px;
+}
+
+.lume-content ul > li::before {
+  background: var(--lume-accent-safe, var(--lume-accent));
+  border-radius: 50%;
+  content: '';
+  height: 4px;
+  left: 2px;
+  position: absolute;
+  top: 0.62em;
+  width: 4px;
 }
 
 .lume-content ol {
-  margin: 4px 0 0;
-  padding-left: 20px;
+  counter-reset: lume-list;
+  list-style: none;
 }
 
-.lume-content li + li {
-  margin-top: 2px;
+.lume-content ol > li {
+  counter-increment: lume-list;
+}
+
+.lume-content ol > li::before {
+  align-items: center;
+  background: transparent;
+  border: 1px solid var(--lume-border-hi);
+  border-radius: 0;
+  color: var(--lume-muted);
+  content: counter(lume-list);
+  display: inline-flex;
+  font-size: 0.72em;
+  height: 16px;
+  justify-content: center;
+  left: -21px;
+  position: absolute;
+  top: 0.15em;
+  width: 15px;
 }
 
 .lume-content code,
 .lume-content kbd {
-  padding: 0.1em 0.3em;
-  border-radius: 3px;
-  background: var(--lume-accent);
-  font: 0.9em ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  padding: 2px 6px;
+  border: 1px solid var(--lume-border-hi);
+  border-radius: 0;
+  background: var(--lume-panel);
+  color: var(--lume-text);
+  font: 0.9em var(--lume-font-mono);
+}
+
+.lume-content p {
+  margin: 0;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+
+.lume-content a {
+  color: var(--lume-accent-safe, var(--lume-accent));
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+/* Semantic LIRL structures */
+.lume-eyebrow {
+  display: block;
+  color: var(--lume-faint-safe, var(--lume-faint));
+  font: 500 10px/1.3 var(--lume-font-mono);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.lume-paragraph {
+  margin: 0;
+  color: var(--lume-muted-safe, var(--lume-muted));
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+
+.lume-row {
+  align-items: baseline;
+  display: flex;
+  gap: 8px;
+  min-width: 0;
+  font-size: 11.5px;
+}
+
+.lume-label {
+  flex: 0 0 64px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  color: var(--lume-faint-safe, var(--lume-faint));
+  font-family: var(--lume-font-mono);
+}
+
+.lume-value {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  color: var(--lume-text);
+  font-family: var(--lume-font-mono);
+}
+
+.lume-chip {
+  display: inline-block;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  padding: 2px 6px;
+  border: 1px solid var(--lume-border-hi);
+  background: var(--lume-panel);
+  color: var(--lume-muted-safe, var(--lume-muted));
+  font: 10.5px/1.2 var(--lume-font-mono);
+}
+
+.lume-foot {
+  display: flex;
+  flex-wrap: wrap;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 8px;
+  border-top: 1px solid var(--lume-border);
+  color: var(--lume-faint-safe, var(--lume-faint));
+  font: 10.5px/1.3 var(--lume-font-mono);
+}
+
+.lume-emphasis {
+  align-items: flex-start;
+  display: flex;
+  gap: 8px;
+  margin: 4px 0 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  color: var(--lume-text);
+  font-size: 11.5px;
+  line-height: 1.4;
+}
+
+.lume-emphasis::before {
+  background: var(--lume-accent-safe, var(--lume-accent));
+  border: 1px solid color-mix(in srgb, var(--lume-accent-safe, var(--lume-accent)) 70%, var(--lume-border-hi));
+  border-radius: 2px;
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--lume-accent-safe, var(--lume-accent)) 14%, transparent);
+  content: '';
+  flex: 0 0 8px;
+  height: 8px;
+  margin-top: 0.35em;
+  width: 8px;
+}
+
+/* Reference tiers: minimal is one fact, simple is title/body, advanced is structured. */
+.lume-tooltip.lume-tier-minimal {
+  max-width: 180px;
+  padding: 6px 10px;
+  gap: 0;
+  font-family: var(--lume-font-mono);
+  font-size: 11.5px;
+  line-height: 1.4;
+}
+
+.lume-tooltip.lume-tier-minimal .lume-header {
+  display: none;
+}
+
+.lume-tooltip.lume-tier-minimal .lume-content {
+  white-space: normal;
+}
+
+.lume-tooltip.lume-tier-simple {
+  max-width: 250px;
+}
+
+.lume-tooltip.lume-tier-advanced {
+  width: 340px;
+  max-width: min(340px, calc(100vw - 20px));
+  padding: 0;
+  gap: 0;
+}
+
+.lume-tooltip.lume-tier-advanced .lume-header {
+  padding: 12px 14px 10px;
+  border-bottom: 1px solid var(--lume-border);
+}
+
+.lume-tooltip.lume-tier-advanced .lume-content {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 14px 12px;
+}
+
+.lume-tooltip.lume-tier-advanced .lume-foot {
+  margin: 0 -14px -12px;
+  padding: 8px 14px;
 }
 
 /* Arrow element */
@@ -161,6 +544,7 @@
   width: 0;
   height: 0;
   border: var(--lume-arrow-size) solid transparent;
+  filter: drop-shadow(0 1px 0 var(--lume-border-hi));
   pointer-events: none;
 }
 
@@ -204,19 +588,30 @@
   .lume-tooltip,
   .lume-tooltip.lume-motion-none {
     --lume-motion-duration: 0ms;
-    transition: opacity 90ms linear, visibility 90ms linear;
+    transition:
+      opacity 90ms linear,
+      visibility 90ms linear;
   }
 }
 
 @keyframes lume-tooltip-fade-in {
-  from { opacity: 0; }
-  to { opacity: 1; }
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
 }
 
 @keyframes lume-tooltip-motion-in {
   from {
     opacity: 0;
-    transform: translate3d(calc(var(--lume-x, 0px) + var(--lume-motion-x, 0px)), calc(var(--lume-y, 0px) + var(--lume-motion-y, 0px)), 0) scale(var(--lume-motion-scale, 0.96));
+    transform: translate3d(
+        calc(var(--lume-x, 0px) + var(--lume-motion-x, 0px)),
+        calc(var(--lume-y, 0px) + var(--lume-motion-y, 0px)),
+        0
+      )
+      scale(var(--lume-motion-scale, 0.96));
   }
   to {
     opacity: 1;
@@ -225,30 +620,78 @@
 }
 
 @keyframes lume-tooltip-pop-in {
-  0% { opacity: 0; transform: translate3d(var(--lume-x, 0px), var(--lume-y, 0px), 0) scale(var(--lume-motion-scale, 0.94)); }
-  70% { opacity: 1; transform: translate3d(var(--lume-x, 0px), var(--lume-y, 0px), 0) scale(calc(1 + (0.02 * var(--lume-motion-intensity, 1)))); }
-  100% { opacity: 1; transform: translate3d(var(--lume-x, 0px), var(--lume-y, 0px), 0) scale(1); }
+  0% {
+    opacity: 0;
+    transform: translate3d(var(--lume-x, 0px), var(--lume-y, 0px), 0)
+      scale(var(--lume-motion-scale, 0.94));
+  }
+  70% {
+    opacity: 1;
+    transform: translate3d(var(--lume-x, 0px), var(--lume-y, 0px), 0)
+      scale(calc(1 + (0.02 * var(--lume-motion-intensity, 1))));
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(var(--lume-x, 0px), var(--lume-y, 0px), 0) scale(1);
+  }
 }
 
 @keyframes lume-tooltip-blur-in {
-  from { opacity: 0; filter: blur(calc(4px * var(--lume-motion-intensity, 1))); }
-  to { opacity: 1; filter: blur(0); }
+  from {
+    opacity: 0;
+    filter: blur(calc(4px * var(--lume-motion-intensity, 1)));
+  }
+  to {
+    opacity: 1;
+    filter: blur(0);
+  }
 }
 
 @keyframes lume-tooltip-bounce-in {
-  0% { opacity: 0; transform: translate3d(var(--lume-x, 0px), calc(var(--lume-y, 0px) + (8px * var(--lume-motion-intensity, 1))), 0); }
-  55% { opacity: 1; transform: translate3d(var(--lume-x, 0px), calc(var(--lume-y, 0px) - (2px * var(--lume-motion-intensity, 1))), 0); }
-  100% { opacity: 1; transform: translate3d(var(--lume-x, 0px), var(--lume-y, 0px), 0); }
+  0% {
+    opacity: 0;
+    transform: translate3d(
+      var(--lume-x, 0px),
+      calc(var(--lume-y, 0px) + (8px * var(--lume-motion-intensity, 1))),
+      0
+    );
+  }
+  55% {
+    opacity: 1;
+    transform: translate3d(
+      var(--lume-x, 0px),
+      calc(var(--lume-y, 0px) - (2px * var(--lume-motion-intensity, 1))),
+      0
+    );
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(var(--lume-x, 0px), var(--lume-y, 0px), 0);
+  }
 }
 
 @keyframes lume-tooltip-swing-in {
-  from { opacity: 0; transform: translate3d(var(--lume-x, 0px), var(--lume-y, 0px), 0) rotate(calc(-1 * var(--lume-motion-angle, 4deg))); }
-  to { opacity: 1; transform: translate3d(var(--lume-x, 0px), var(--lume-y, 0px), 0) rotate(0); }
+  from {
+    opacity: 0;
+    transform: translate3d(var(--lume-x, 0px), var(--lume-y, 0px), 0)
+      rotate(calc(-1 * var(--lume-motion-angle, 4deg)));
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(var(--lume-x, 0px), var(--lume-y, 0px), 0) rotate(0);
+  }
 }
 
 @keyframes lume-tooltip-flip-in {
-  from { opacity: 0; transform: translate3d(var(--lume-x, 0px), var(--lume-y, 0px), 0) perspective(420px) rotateX(calc(-1 * var(--lume-motion-angle, 70deg))); }
-  to { opacity: 1; transform: translate3d(var(--lume-x, 0px), var(--lume-y, 0px), 0) perspective(420px) rotateX(0); }
+  from {
+    opacity: 0;
+    transform: translate3d(var(--lume-x, 0px), var(--lume-y, 0px), 0) perspective(420px)
+      rotateX(calc(-1 * var(--lume-motion-angle, 70deg)));
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(var(--lume-x, 0px), var(--lume-y, 0px), 0) perspective(420px) rotateX(0);
+  }
 }
 
 .lume-tooltip.lume-active.lume-motion-fade {

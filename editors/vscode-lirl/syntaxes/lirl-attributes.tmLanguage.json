@@ -1,0 +1,22 @@
+{
+  "name": "Lume LIRL attributes",
+  "scopeName": "source.lirl.injection",
+  "injectionSelector": "L:text.html, L:source.js, L:source.jsx, L:source.ts, L:source.tsx",
+  "patterns": [
+    { "include": "#lume-attribute" }
+  ],
+  "repository": {
+    "lume-attribute": {
+      "begin": "\\b(data-lume(?:-title|-content)?)(\\s*=\\s*)([\\\"'])",
+      "beginCaptures": {
+        "1": { "name": "entity.other.attribute-name.lume" },
+        "2": { "name": "keyword.operator.assignment.lume" },
+        "3": { "name": "punctuation.definition.string.begin.lume" }
+      },
+      "end": "\\3",
+      "patterns": [
+        { "include": "source.lirl" }
+      ]
+    }
+  }
+}

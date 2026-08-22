@@ -1,0 +1,5 @@
+name = "LIRL"
+grammar = "lirl"
+path_suffixes = ["lirl"]
+tab_size = 2
+hard_tabs = false

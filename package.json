@@ -1,6 +1,6 @@
 {
   "name": "@staticcanvas/lume",
-  "version": "0.20.3",
+  "version": "0.27.0",
   "description": "Zero-dependency contextual tooltip engine with smart collision detection and DOM mutation awareness.",
   "type": "module",
   "main": "./dist/lume.cjs",
@@ -30,7 +30,7 @@
     "dist",
     "src",
     "branding",
-    "README.md",
+    "README-npm.md",
     "LICENSE",
     "jsr.jsonc"
   ],
@@ -46,6 +46,7 @@
     "test": "vitest run",
     "test:coverage": "vitest run --coverage",
     "check:size": "node scripts/check-bundle-size.mjs",
+    "validate:release": "node scripts/validate-release.mjs",
     "check:quality": "npm run build && npm run check:size && npm test"
   },
   "keywords": [
@@ -72,7 +73,7 @@
     "type": "git",
     "url": "https://gitlab.com/staticcanvas/lume.git"
   },
-  "homepage": "https://gitlab.com/staticcanvas/lume",
+  "homepage": "https://staticcanvas.gitlab.ip/lume",
   "bugs": {
     "url": "https://gitlab.com/staticcanvas/lume/-/issues"
   },

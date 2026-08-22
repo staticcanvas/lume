@@ -1,0 +1,32 @@
+{
+  "name": "LIRL",
+  "scopeName": "source.lirl",
+  "patterns": [
+    { "include": "#terminator" },
+    { "include": "#token" },
+    { "include": "#brace" }
+  ],
+  "repository": {
+    "terminator": {
+      "match": "(\\{)(/lme)(\\})",
+      "captures": {
+        "1": { "name": "punctuation.definition.lirl.begin" },
+        "2": { "name": "keyword.control.lirl.terminator" },
+        "3": { "name": "punctuation.definition.lirl.end" }
+      }
+    },
+    "token": {
+      "match": "(\\{)(/?)(sp-[a-z0-9-]+(?::[a-z0-9-]+)*|[a-z][a-z0-9-]*)(\\})",
+      "captures": {
+        "1": { "name": "punctuation.definition.lirl.begin" },
+        "2": { "name": "keyword.operator.lirl.close" },
+        "3": { "name": "support.function.lirl.token" },
+        "4": { "name": "punctuation.definition.lirl.end" }
+      }
+    },
+    "brace": {
+      "match": "[{}]",
+      "name": "punctuation.definition.lirl.brace"
+    }
+  }
+}

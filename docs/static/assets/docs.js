@@ -1,8 +1,11 @@
+/** @fileoverview Documentation-site interactions, search, and Playground controls. */
+
 const root = document.documentElement;
-const packageVersion = document.body?.dataset.packageVersion || '0.9.0';
+const packageVersion = document.body?.dataset.packageVersion || '0.25.0';
 const storedTheme = localStorage.getItem('lume-docs-theme');
 if (storedTheme) root.dataset.theme = storedTheme;
 
+/** Copies a value and briefly reports success on the triggering button. @param {string} value @param {HTMLButtonElement} button @returns {Promise<void>} */
 const copy = async (value, button) => {
   try { await navigator.clipboard.writeText(value); } catch { return; }
   const original = button.textContent;
@@ -10,7 +13,9 @@ const copy = async (value, button) => {
   window.setTimeout(() => { button.textContent = original; }, 1200);
 };
 
+/** Escapes source text before syntax markup is inserted. @param {string} value @returns {string} */
 const escapeCode = (value) => value.replaceAll('<', '&lt;').replaceAll('>', '&gt;');
+/** Highlights generated HTML or JavaScript source. @param {string} source @returns {string} */
 const highlightSource = (source) => {
   const tokens = [];
   const protect = (value, className) => {
@@ -25,6 +30,20 @@ const highlightSource = (source) => {
     .replace(/\b(\d+)\b/g, '<span class="syntax-number">$1</span>');
   return output.replace(/\u0000([\ue000-\uf8ff])\u0000/g, (_, marker) => tokens[marker.charCodeAt(0) - 0xe000]);
 };
+/** Highlights CSS selectors, properties, comments, and values. @param {string} source @returns {string} */
+const highlightCss = (source) => escapeCode(source)
+  .replace(/(\/\*[\s\S]*?\*\/)/g, '<span class="syntax-comment">$1</span>')
+  .replace(/([.#]?[a-z][\w-]*|--[\w-]+)(?=\s*\{)/gi, '<span class="syntax-selector">$1</span>')
+  .replace(/([\w-]+)(?=\s*:)/g, '<span class="syntax-property">$1</span>')
+  .replace(/(#[0-9a-f]{3,8}|\b\d+(?:\.\d+)?(?:px|rem|em|%|s)?\b)/gi, '<span class="syntax-number">$1</span>');
+/** Highlights LIRL delimiters without changing the authored text. @param {string} source @returns {string} */
+const highlightLirl = (source) => escapeCode(source).replace(
+  /\{(\/?)([a-z][a-z0-9-]*(?::[a-z0-9-]+)*)\}/gi,
+  (_, slash, token) => {
+    const terminator = slash && token.toLowerCase() === 'lme' ? ' syntax-lirl-terminator' : '';
+    return `<span class="syntax-lirl-brace">{${slash}</span><span class="syntax-lirl-token${terminator}">${token}</span><span class="syntax-lirl-brace">}</span>`;
+  },
+);
 
 document.querySelectorAll('[data-copy]').forEach((button) => {
   button.addEventListener('click', () => copy(button.dataset.copy, button));
@@ -127,8 +146,11 @@ const searchResults = document.querySelector('#search-results');
 let searchIndex;
 let searchMatches = [];
 let activeSearchIndex = -1;
+/** Normalizes searchable documentation text. @param {unknown} value @returns {string} */
 const normalizeSearch = (value) => String(value || '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+/** Escapes regex metacharacters in a search term. @param {string} value @returns {string} */
 const escapeRegExp = (value) => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+/** Builds a safe highlighted text fragment for search results. @param {string} value @param {string[]} terms @returns {DocumentFragment} */
 const highlightSearchText = (value, terms) => {
   const fragment = document.createDocumentFragment();
   const pattern = terms.filter(Boolean).map(escapeRegExp).join('|');
@@ -143,6 +165,7 @@ const highlightSearchText = (value, terms) => {
   });
   return fragment;
 };
+/** Scores one indexed documentation item against a normalized query. @param {object} item @param {string} query @param {string[]} terms @returns {number} */
 const scoreSearchItem = (item, query, terms) => {
   const title = normalizeSearch(item.title);
   const description = normalizeSearch(item.description);
@@ -164,6 +187,7 @@ const scoreSearchItem = (item, query, terms) => {
   });
   return score;
 };
+/** Extracts a short context snippet around the first matching term. @param {object} item @param {string[]} terms @returns {string} */
 const searchSnippet = (item, terms) => {
   const source = item.description || item.content || 'Documentation reference';
   const lower = source.toLowerCase();
@@ -172,6 +196,7 @@ const searchSnippet = (item, terms) => {
   const end = Math.min(source.length, start + 150);
   return `${start ? '…' : ''}${source.slice(start, end)}${end < source.length ? '…' : ''}`;
 };
+/** Renders the current search results and updates their ARIA state. @param {object[]} items @param {string[]} terms @returns {void} */
 const showResults = (items, terms) => {
   searchMatches = items.slice(0, 8);
   activeSearchIndex = -1;
@@ -258,6 +283,11 @@ document.querySelectorAll('[data-lab-info]').forEach((button) => {
 });
 
 if (document.querySelector('[data-lume]')) {
+  document.querySelectorAll('.splash-reference-matrix .matrix-trigger').forEach((trigger) => {
+    trigger.dataset.lumeDirection = 'auto';
+    trigger.dataset.lumePriority = 'top,left,bottom,right';
+    trigger.dataset.lumeSmart = 'true';
+  });
   import(document.body.dataset.runtimeSrc).then(({ Lume }) => {
     window.lumeInstance = new Lume({ smart: true, offset: 14 });
     window.dispatchEvent(new Event('lume:ready'));
@@ -296,10 +326,13 @@ if (themeLab) {
     sourceType: themeLab.querySelector('[data-lab-source-type]'),
     action: themeLab.querySelector('[data-lab-action]'),
     align: themeLab.querySelector('[data-lab-align]'),
+    tier: themeLab.querySelector('[data-lab-tier]'),
     title: themeLab.querySelector('[data-lab-title]'),
+    titleField: themeLab.querySelector('[data-lab-title-field]'),
     text: themeLab.querySelector('[data-lab-text]'),
     theme: themeLab.querySelector('[data-lab-theme]'),
     direction: themeLab.querySelector('[data-lab-direction]'),
+    priority: themeLab.querySelector('[data-lab-priority]'),
     motion: themeLab.querySelector('[data-lab-motion]'),
     offset: themeLab.querySelector('[data-lab-offset]'),
     intensity: themeLab.querySelector('[data-lab-intensity]'),
@@ -317,26 +350,132 @@ if (themeLab) {
     metrics: themeLab.querySelector('[data-lab-metrics]'),
     debug: themeLab.querySelector('[data-lab-debug]'),
     html: themeLab.querySelector('[data-lab-html]'),
+    htmlCss: themeLab.querySelector('[data-lab-html-css]'),
+    htmlCssPane: themeLab.querySelector('[data-lab-html-css-pane]'),
+    htmlNote: themeLab.querySelector('[data-lab-html-note]'),
+    htmlHighlight: themeLab.querySelector('[data-lab-html-highlight]'),
+    cssHighlight: themeLab.querySelector('[data-lab-css-highlight]'),
+    contentLabel: themeLab.querySelector('[data-lab-content-label]'),
+    listToolbar: themeLab.querySelector('.format-toolbar-list'),
+    formatNotes: [...themeLab.querySelectorAll('[data-format-notes]')],
+    contentModeButtons: [...themeLab.querySelectorAll('[data-lab-content-mode]')],
     trigger: themeLab.querySelector('[data-lab-trigger]'),
     triggers: [...themeLab.querySelectorAll('[data-lab-trigger]')],
     output: themeLab.querySelector('[data-lab-output]'),
+    preview: themeLab.querySelector('.playground-preview'),
+    previewStatus: themeLab.querySelector('[data-lab-preview-status]'),
+    persistent: themeLab.querySelector('[data-lab-persistent]'),
+    formatExample: themeLab.querySelector('[data-lab-format-example]'),
+    formatExampleContainer: themeLab.querySelector('[data-lab-format-example-container]'),
     metricsOutput: themeLab.querySelector('[data-lab-metrics-output]'),
     fullscreen: themeLab.querySelector('[data-lab-fullscreen]'),
     reset: themeLab.querySelector('[data-lab-reset]'),
   };
-  const inputControls = [controls.sourceType, controls.action, controls.align, controls.title, controls.text, controls.theme, controls.direction, controls.motion, controls.offset, controls.intensity, controls.padding, controls.showDelay, controls.hideDelay, controls.icon, controls.className, controls.selector, controls.container, controls.boundary, controls.smart, controls.autoInit, controls.observeMutations, controls.metrics, controls.debug, controls.html];
+  const defaultDescription = `{l}Features{/lme}
+{ul}{li}{b}Motion{/lme}{/lme}{li}{b}Positioning{/lme}{/lme}{li}{b}Triggering{/lme}{/lme}{li}{b}Reusable instance nodes{/lme}{/lme}{/lme}
+{l}Formatting Tokens{/lme}
+{ul}{li}{b}Bold{/lme}, {i}italic{/lme}, {c}code{/lme}, {s}small{/lme}, {l}large{/lme}, and {u}underline{/lme}{/lme}{li}{mark}Highlight{/lme} and {kbd}Ctrl+K{/lme}{/lme}{li}Line breaks use {br} and lists use compact LIRL groups.{/lme}{/lme}{li}Combine inline styles with {sp-blue:b:u:i}pastel emphasis{/lme}{/lme}{/lme}
+{l}LIRL{/lme}
+{ul}{li}Lume Intermediate Representation Language uses a shared {c}lme{/lme} terminator for formatting groups.{/lme}{li}The toolbar writes compact list groups such as an ordered list with list items.{/lme}{li}Legacy matching closers remain supported for existing content.{/lme}{/lme}
+{l}Motion{/lme}
+{ul}{li}{c}fade{/lme}{/lme}{li}{c}bounce{/lme}{/lme}{li}{c}...{/lme}{/lme}{/lme}
+{l}Positioning{/lme}
+{ul}{li}{c}left{/lme}, {c}right{/lme}, {c}top{/lme}, and {c}bottom{/lme}{/lme}{li}Alignment: {c}center{/lme}, {c}left{/lme}, or {c}right{/lme}{/lme}{/lme}
+{eyebrow}reference{/lme}{p}Every LIRL structure stays safe text.{/lme}{row}{label}status{/lme}{value}ready{/lme}{chip}AA{/lme}{/lme}{emp}Important notes, feature callouts, and useful context use the square emphasis marker.{/lme}{foot}lume · LIRL example{/lme}`;
+  if (controls.text.value === 'The selected configuration is applied to this tooltip.') {
+    controls.text.value = defaultDescription;
+    controls.text.defaultValue = defaultDescription;
+  }
+  const inputControls = [controls.sourceType, controls.action, controls.align, controls.tier, controls.title, controls.text, controls.htmlCss, controls.theme, controls.direction, controls.priority, controls.motion, controls.offset, controls.intensity, controls.padding, controls.showDelay, controls.hideDelay, controls.icon, controls.className, controls.selector, controls.container, controls.boundary, controls.smart, controls.autoInit, controls.observeMutations, controls.metrics, controls.debug, controls.html];
   let metricsController;
   let debugController;
   let metricsModulePromise;
   let debugModulePromise;
   let metricsTimer;
+  let persistentPreview = false;
+  let persistentTimer;
   const sourceCode = themeLab.querySelector('[data-lab-source]');
+  const syncContentMode = () => {
+    const htmlMode = controls.html.checked;
+    themeLab.classList.toggle('html-mode', htmlMode);
+    controls.contentModeButtons.forEach((button) => button.setAttribute('aria-pressed', String(button.dataset.labContentMode === (htmlMode ? 'html' : 'text'))));
+    if (controls.htmlCssPane) controls.htmlCssPane.hidden = !htmlMode;
+    if (controls.htmlNote) controls.htmlNote.hidden = !htmlMode;
+    if (controls.contentLabel) controls.contentLabel.textContent = htmlMode ? 'HTML content' : 'Text content';
+    controls.formatNotes.forEach((note) => { note.hidden = htmlMode; });
+    if (controls.titleField) controls.titleField.hidden = htmlMode;
+    if (controls.title) controls.title.disabled = htmlMode;
+  };
+  controls.contentModeButtons.forEach((button) => {
+    button.addEventListener('click', () => {
+      controls.html.checked = button.dataset.labContentMode === 'html';
+      updateLab();
+    });
+  });
+  themeLab.querySelectorAll('[data-syntax-editor] textarea').forEach((textarea) => {
+    textarea.addEventListener('scroll', () => {
+      const preview = textarea.parentElement.querySelector('pre');
+      if (preview) { preview.scrollTop = textarea.scrollTop; preview.scrollLeft = textarea.scrollLeft; }
+    });
+  });
+  let formatTarget = controls.text;
+  const rememberFormatTarget = (event) => { formatTarget = event.currentTarget; };
+  [controls.title, controls.text].forEach((textarea) => {
+    textarea.addEventListener('focus', rememberFormatTarget);
+    textarea.addEventListener('select', rememberFormatTarget);
+  });
+  themeLab.querySelectorAll('[data-format-wrap]').forEach((button) => {
+    button.addEventListener('mousedown', (event) => event.preventDefault());
+    button.addEventListener('click', () => {
+      const target = formatTarget || controls.text;
+      const token = button.dataset.formatWrap;
+      const start = target.selectionStart ?? target.value.length;
+      const end = target.selectionEnd ?? start;
+      if (token === 'br') {
+        target.setRangeText('{br}', start, end, 'end');
+        target.focus();
+        target.dispatchEvent(new Event('input', { bubbles: true }));
+        return;
+      }
+      const closeToken = button.dataset.formatClose || 'lme';
+      const opening = `{${token}}`;
+      const closing = `{/${closeToken}}`;
+      const selected = target.value.slice(start, end);
+      target.setRangeText(`${opening}${selected}${closing}`, start, end, 'select');
+      target.focus();
+      target.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+  });
   const refreshPreview = () => {
     const instance = window.lumeInstance;
-    if (!instance || instance.activeEl !== controls.trigger) return;
+    if (!instance) return;
+    if (persistentPreview) {
+      instance.hide();
+      window.setTimeout(() => instance.show(controls.trigger), 0);
+      return;
+    }
+    if (instance.activeEl !== controls.trigger) return;
     const hideDelay = Math.max(0, Number(controls.hideDelay.value) || 0);
     instance.hide();
     window.setTimeout(() => instance.show(controls.trigger), hideDelay + 1);
+  };
+  const syncPersistentPreview = () => {
+    const instance = window.lumeInstance;
+    if (controls.persistent) {
+      controls.persistent.setAttribute('aria-pressed', String(persistentPreview));
+      controls.persistent.textContent = persistentPreview ? 'Hide tooltip' : 'Show tooltip';
+    }
+    if (!instance) return;
+    if (persistentPreview) {
+      instance.show(controls.trigger);
+      persistentTimer ||= window.setInterval(() => {
+        if (persistentPreview && instance.activeEl !== controls.trigger) instance.show(controls.trigger);
+      }, 250);
+    } else {
+      instance.hide();
+      if (persistentTimer) window.clearInterval(persistentTimer);
+      persistentTimer = undefined;
+    }
   };
   const resetLab = () => {
     inputControls.forEach((control) => {
@@ -395,30 +534,63 @@ if (themeLab) {
     }
   };
   const updateLab = () => {
+    syncContentMode();
+    const htmlMode = controls.html.checked;
+    controls.preview?.classList.toggle('preview-html-mode', htmlMode);
+    if (controls.previewStatus) controls.previewStatus.textContent = htmlMode ? 'Lume instance · HTML · allowHTML' : 'Lume instance · text';
+    if (controls.htmlHighlight) controls.htmlHighlight.innerHTML = htmlMode
+      ? highlightSource(controls.text.value)
+      : highlightLirl(controls.text.value);
+    if (controls.cssHighlight) controls.cssHighlight.innerHTML = highlightCss(controls.htmlCss?.value || '');
+    if (controls.formatExample) {
+      if (htmlMode) controls.formatExample.innerHTML = controls.text.value;
+      else if (window.lumeInstance?._parseContent) controls.formatExample.replaceChildren(window.lumeInstance._parseContent(controls.text.value));
+      else controls.formatExample.textContent = controls.text.value;
+    }
+    const contentGrid = themeLab.querySelector('.content-editor-grid');
+    const formatToolbar = themeLab.querySelector('.format-toolbar:not(.format-toolbar-list)');
+    if (formatToolbar && controls.listToolbar) formatToolbar.after(controls.listToolbar);
+    if (controls.listToolbar && controls.formatNotes.length) controls.listToolbar.after(...controls.formatNotes);
+    if (contentGrid && controls.formatExampleContainer) {
+      contentGrid.after(controls.formatExampleContainer);
+    }
+    let htmlStyle = themeLab.querySelector('[data-lab-html-style]');
+    if (!htmlStyle) { htmlStyle = document.createElement('style'); htmlStyle.dataset.labHtmlStyle = ''; themeLab.append(htmlStyle); }
+    htmlStyle.textContent = htmlMode ? `.lume-playground-html { padding: 0; }\n${controls.htmlCss.value}` : '';
     const instance = window.lumeInstance;
     controls.triggers.forEach((trigger) => {
+      if (htmlMode) delete trigger.dataset.lumeTitle;
+      else trigger.dataset.lumeTitle = controls.title.value;
+      if (controls.html.checked) {
+        trigger.dataset.lumeContent = controls.text.value;
+        delete trigger.dataset.lume;
+      } else {
+        trigger.dataset.lume = controls.text.value;
+        delete trigger.dataset.lumeContent;
+      }
       trigger.dataset.lumeDirection = controls.direction.value;
+      trigger.dataset.lumePriority = controls.priority.value.trim();
+      trigger.dataset.lumeTier = controls.tier.value;
       trigger.dataset.lumeAlign = controls.align.value;
       trigger.dataset.lumeMotion = controls.motion.value;
       trigger.dataset.lumeOffset = controls.offset.value;
       trigger.dataset.lumeIntensity = controls.intensity.value;
       trigger.dataset.lumeAction = controls.action.value;
-      trigger.dataset.lumeClass = `${controls.theme.value}${controls.className.value.trim() ? ` ${controls.className.value.trim()}` : ''}`;
+      trigger.dataset.lumeClass = `${controls.theme.value}${controls.className.value.trim() ? ` ${controls.className.value.trim()}` : ''}${htmlMode ? ' lume-playground-html' : ''}`;
       if (controls.icon.value.trim()) trigger.dataset.lumeIcon = controls.icon.value.trim();
       else delete trigger.dataset.lumeIcon;
     });
-    controls.trigger.dataset.lumeTitle = controls.title.value;
-    controls.trigger.dataset.lume = controls.text.value;
-    if (controls.html.checked) {
-      controls.trigger.dataset.lumeContent = controls.text.value;
-      delete controls.trigger.dataset.lume;
-    } else {
-      delete controls.trigger.dataset.lumeContent;
-    }
     if (instance) {
       instance.options.smart = controls.smart.checked;
-      instance.options.selector = controls.selector.value.trim() || '[data-lume], [data-lume-content]';
+      const selector = controls.selector.value.trim() || '[data-lume], [data-lume-content]';
+      try {
+        document.querySelector(selector);
+        instance.options.selector = selector;
+      } catch {
+        instance.options.selector = '[data-lume], [data-lume-content]';
+      }
       instance.options.className = controls.className.value.trim();
+      instance.options.tier = controls.tier.value;
       instance.options.icon = controls.icon.value.trim();
       instance.options.align = controls.align.value;
       instance.options.autoInit = controls.autoInit.checked;
@@ -432,23 +604,30 @@ if (themeLab) {
       const boundary = controls.boundary.value === 'preview' ? themeLab.querySelector('.playground-preview') : null;
       instance.options.container = container;
       instance.options.boundary = boundary;
+      if (controls.autoInit.checked) instance.init();
+      if (controls.observeMutations.checked && !instance.observer) instance._initObserver();
+      if (!controls.observeMutations.checked && instance.observer) {
+        instance.observer.disconnect();
+        instance.observer = null;
+      }
       if (instance.tooltip) (container || document.body).append(instance.tooltip);
     }
-    controls.output.textContent = `.${controls.theme.value} · ${controls.direction.value}/${controls.align.value} · ${controls.motion.value} · ${controls.action.value} · ${controls.offset.value}px · intensity ${controls.intensity.value}`;
+    controls.output.textContent = `.${controls.theme.value} · ${controls.tier.value} · ${controls.direction.value}/${controls.align.value} · ${controls.priority.value.trim()} · ${controls.motion.value} · ${controls.action.value} · ${controls.offset.value}px · intensity ${controls.intensity.value}`;
     if (sourceCode) {
-      const attributeName = controls.html.checked ? 'data-lume-content' : 'data-lume';
+  const attributeName = controls.html.checked ? 'data-lume-content' : 'data-lume';
       const attributeValue = controls.text.value.replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
       const titleValue = controls.title.value.replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
       const escapedIcon = controls.icon.value.trim().replaceAll('&', '&amp;').replaceAll('"', '&quot;');
-      const trigger = `<button\n  ${attributeName}="${attributeValue}"\n  data-lume-title="${titleValue}"\n  data-lume-action="${controls.action.value}"\n  data-lume-align="${controls.align.value}"\n  data-lume-class="${controls.theme.value}${controls.className.value.trim() ? ` ${controls.className.value.trim()}` : ''}"\n  data-lume-direction="${controls.direction.value}"\n  data-lume-motion="${controls.motion.value}"\n  data-lume-offset="${controls.offset.value}"\n  data-lume-intensity="${controls.intensity.value}"\n${escapedIcon ? `  data-lume-icon="${escapedIcon}"\n` : ''}>\n  ${controls.action.value === 'click' ? 'Click or tap' : 'Hover or focus'}\n</button>`;
+      const trigger = `<button\n  ${attributeName}="${attributeValue}"\n${htmlMode ? '' : `  data-lume-title="${titleValue}"\n`}  data-lume-action="${controls.action.value}"\n  data-lume-align="${controls.align.value}"\n  data-lume-tier="${controls.tier.value}"\n  data-lume-class="${controls.theme.value}${controls.className.value.trim() ? ` ${controls.className.value.trim()}` : ''}${htmlMode ? ' lume-playground-html' : ''}"\n  data-lume-direction="${controls.direction.value}"\n  data-lume-priority="${controls.priority.value.trim()}"\n  data-lume-motion="${controls.motion.value}"\n  data-lume-offset="${controls.offset.value}"\n  data-lume-intensity="${controls.intensity.value}"\n${escapedIcon ? `  data-lume-icon="${escapedIcon}"\n` : ''}>\n  ${controls.action.value === 'click' ? 'Click or tap' : 'Hover or focus'}\n</button>`;
       const containerCode = controls.container.value === 'preview' ? "document.querySelector('.playground-preview')" : 'document.body';
       const boundaryCode = controls.boundary.value === 'preview' ? "document.querySelector('.playground-preview')" : 'null';
-      const options = `  selector: '${controls.selector.value.trim() || '[data-lume], [data-lume-content]'}',\n  offset: ${Number(controls.offset.value) || 0},\n  smart: ${controls.smart.checked},\n  className: '${controls.className.value.trim()}',\n  motion: '${controls.motion.value}',\n  icon: '${controls.icon.value.trim()}',\n  align: '${controls.align.value}',\n  action: '${controls.action.value}',\n  motionIntensity: ${Number(controls.intensity.value) || 0},\n  showDelay: ${Number(controls.showDelay.value) || 0},\n  hideDelay: ${Number(controls.hideDelay.value) || 0},\n  allowHTML: ${controls.html.checked},\n  container: ${containerCode},\n  boundary: ${boundaryCode},\n  padding: ${Number(controls.padding.value) || 0},\n  autoInit: ${controls.autoInit.checked},\n  observeMutations: ${controls.observeMutations.checked},`;
+      const options = `  selector: '${controls.selector.value.trim() || '[data-lume], [data-lume-content]'}',\n  offset: ${Number(controls.offset.value) || 0},\n  smart: ${controls.smart.checked},\n  className: '${controls.className.value.trim()}',\n  motion: '${controls.motion.value}',\n  priority: '${controls.priority.value.trim()}',\n  icon: '${controls.icon.value.trim()}',\n  align: '${controls.align.value}',\n  action: '${controls.action.value}',\n  motionIntensity: ${Number(controls.intensity.value) || 0},\n  showDelay: ${Number(controls.showDelay.value) || 0},\n  hideDelay: ${Number(controls.hideDelay.value) || 0},\n  allowHTML: ${controls.html.checked},\n  container: ${containerCode},\n  boundary: ${boundaryCode},\n  padding: ${Number(controls.padding.value) || 0},\n  autoInit: ${controls.autoInit.checked},\n  observeMutations: ${controls.observeMutations.checked},`;
+      const htmlStyles = controls.html.checked && controls.htmlCss.value.trim() ? `<style>\n${controls.htmlCss.value}\n</style>\n` : '';
       const sources = {
-        browser: `<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@staticcanvas/lume@${packageVersion}/src/lume.css">\n${trigger}\n<script src="https://cdn.jsdelivr.net/npm/@staticcanvas/lume@${packageVersion}/dist/lume.js"></script>\n<script>\n  new Lume({\n${options}\n  });\n</script>`,
-        esm: `<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@staticcanvas/lume@${packageVersion}/src/lume.css">\n${trigger}\n<script type="module">\n  import Lume from 'https://cdn.jsdelivr.net/npm/@staticcanvas/lume@${packageVersion}/dist/lume.mjs';\n  new Lume({\n${options}\n  });\n</script>`,
-        npm: `npm install @staticcanvas/lume\n\nimport Lume from '@staticcanvas/lume';\nimport '@staticcanvas/lume/css';\n\n${trigger}\n\nnew Lume({\n${options}\n});`,
-        jsr: `import { Lume } from 'jsr:@staticcanvas/lume';\nimport 'jsr:@staticcanvas/lume/css';\n\n${trigger}\n\nnew Lume({\n${options}\n});`,
+        browser: `<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@staticcanvas/lume@${packageVersion}/src/lume.css">\n${htmlStyles}${trigger}\n<script src="https://cdn.jsdelivr.net/npm/@staticcanvas/lume@${packageVersion}/dist/lume.js"></script>\n<script>\n  new Lume({\n${options}\n  });\n</script>`,
+        esm: `<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@staticcanvas/lume@${packageVersion}/src/lume.css">\n${htmlStyles}${trigger}\n<script type="module">\n  import Lume from 'https://cdn.jsdelivr.net/npm/@staticcanvas/lume@${packageVersion}/dist/lume.mjs';\n  new Lume({\n${options}\n  });\n</script>`,
+        npm: `npm install @staticcanvas/lume\n\nimport Lume from '@staticcanvas/lume';\nimport '@staticcanvas/lume/css';\n\n${htmlStyles}${trigger}\n\nnew Lume({\n${options}\n});`,
+        jsr: `import { Lume } from 'jsr:@staticcanvas/lume';\nimport 'jsr:@staticcanvas/lume/css';\n\n${htmlStyles}${trigger}\n\nnew Lume({\n${options}\n});`,
       };
       const source = sources[controls.sourceType.value] || sources.browser;
       sourceCode.className = controls.sourceType.value === 'npm' || controls.sourceType.value === 'jsr' ? 'language-javascript' : 'language-html';
@@ -457,11 +636,16 @@ if (themeLab) {
     }
     void syncOptionalTools();
     refreshPreview();
+    if (persistentPreview) syncPersistentPreview();
   };
   inputControls.forEach((control) => {
     control.addEventListener(control.tagName === 'SELECT' || control.type === 'checkbox' ? 'change' : 'input', updateLab);
   });
   controls.reset?.addEventListener('click', resetLab);
+  controls.persistent?.addEventListener('click', () => {
+    persistentPreview = !persistentPreview;
+    syncPersistentPreview();
+  });
   controls.fullscreen?.addEventListener('click', async () => {
     if (!document.fullscreenElement) await themeLab.requestFullscreen?.();
     else if (document.fullscreenElement === themeLab) await document.exitFullscreen?.();

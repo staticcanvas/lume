@@ -11,6 +11,7 @@ const name = isDebug ? 'lume-debug' : 'lume-metrics';
 const entry = isDebug ? 'src/lume-debug.js' : 'src/lume-metrics.js';
 const globalName = isDebug ? 'LumeDebug' : 'LumeMetrics';
 const external = isDebug ? ['@staticcanvas/logcad'] : [];
+/** Vite plugin that copies optional bundles into the documentation web utility. */
 const stageOptionalAssets = {
   name: 'stage-optional-web-assets',
   closeBundle() {
@@ -19,6 +20,13 @@ const stageOptionalAssets = {
     cpSync(resolve(bundleDist), destination, { recursive: true });
   },
 };
+/**
+ * Builds one Rollup output configuration for an optional bundle format.
+ * @param {string} format Rollup output format.
+ * @param {string} fileName Generated file name.
+ * @param {Array<object>} [plugins=[]] Rollup plugins.
+ * @returns {object} Rollup output configuration.
+ */
 const output = (format, fileName, plugins = []) => ({
   format,
   ...(format === 'umd' ? { name: globalName } : {}),
