@@ -3,15 +3,15 @@
     Synchronizes GitLab project topics, description, and labels.
 
 .DESCRIPTION
-    Reads tools/glmeta/labels.json, tools/glmeta/topics.json, and
-    tools/glmeta/description.json. It synchronizes project topics, the project
-    description, and project labels with their descriptions and properties.
+    Reads tools/glmeta/repo_config.json and tools/glmeta/repo_meta.json. It
+    synchronizes project topics, the project description, and project labels
+    with their descriptions and visual properties.
     This script does not create Git tags or releases.
     Authentication is read from the configured environment variable, never
     from the non-sensitive JSON configuration.
 
 .PARAMETER ConfigPath
-    Path to tools/glmeta/gitlab-project-labels.json.
+    Path to tools/glmeta/repo_config.json.
 
 .PARAMETER AccessToken
     Optional GitLab token. Prefer the configured environment variable.
@@ -23,17 +23,17 @@
     Deletes project labels absent from the source catalog. Disabled by default.
 
 .EXAMPLE
-    ./generate-gitlab-tags.ps1 -DryRun
+    ./tools/glmeta/scripts/Sync-GitLabRepositoryMetadata.ps1 -DryRun
 
 .EXAMPLE
     $env:GITLAB_TOKEN = 'token-from-secure-secret-store'
-    ./generate-gitlab-tags.ps1
+    ./tools/glmeta/scripts/Sync-GitLabRepositoryMetadata.ps1
 #>
 
 [CmdletBinding(SupportsShouldProcess, ConfirmImpact = 'High')]
 param(
     [ValidateNotNullOrEmpty()]
-    [string]$ConfigPath = [System.IO.Path]::Combine($PSScriptRoot, 'gitlab-project-labels.json'),
+    [string]$ConfigPath = [System.IO.Path]::Combine($PSScriptRoot, '..', 'repo_config.json'),
 
     [string]$AccessToken,
 
@@ -140,7 +140,7 @@ function Get-ProjectLabels {
         $responseHeaders = $null
         $uri = "$ApiRoot/projects/$ProjectKey/labels?per_page=100&page=$page"
         $pageItems = Invoke-RestMethod -Method Get -Uri $uri -Headers $Headers -TimeoutSec $script:TimeoutSeconds -ResponseHeadersVariable responseHeaders
-        foreach ($item in @($pageItems)) { [void]$labels.Add($item) }
+        foreach ($item in $pageItems) { [void]$labels.Add($item) }
         $nextPage = if ($null -ne $responseHeaders -and $responseHeaders.ContainsKey('X-Next-Page')) { $responseHeaders['X-Next-Page'] } else { '' }
         $page = if ([string]::IsNullOrWhiteSpace($nextPage)) { 0 } else { [int]$nextPage }
     } while ($page -gt 0)
@@ -167,28 +167,21 @@ $configFullPath = [System.IO.Path]::GetFullPath($ConfigPath)
 $config = Read-JsonFile -Path $configFullPath
 $configDirectory = [System.IO.Path]::GetDirectoryName($configFullPath)
 $gitlab = Get-JsonProperty -Object $config -Name 'gitlab'
-$labelsSource = Resolve-PathFrom -BasePath $configDirectory -Path (Get-JsonString -Object $config -Name 'labelsSource' -Default 'labels.json')
-$topicsSource = Resolve-PathFrom -BasePath $configDirectory -Path (Get-JsonString -Object $config -Name 'topicsSource' -Default 'topics.json')
-$descriptionSource = Resolve-PathFrom -BasePath $configDirectory -Path (Get-JsonString -Object $config -Name 'descriptionSource' -Default 'description.json')
-$labelsCatalog = Read-JsonFile -Path $labelsSource
-$topicsCatalog = Read-JsonFile -Path $topicsSource
-$descriptionCatalog = Read-JsonFile -Path $descriptionSource
-$labels = Get-JsonProperty -Object $labelsCatalog -Name 'labels'
-$topics = Get-JsonProperty -Object $topicsCatalog -Name 'topics'
-$labelDescriptions = Get-JsonProperty -Object $descriptionCatalog -Name 'labelDescriptions'
+$projectConfig = Get-JsonProperty -Object $config -Name 'project'
+$metadataSource = Resolve-PathFrom -BasePath $configDirectory -Path (Get-JsonString -Object $config -Name 'metadataSource' -Default 'repo_meta.json')
+$metadata = Read-JsonFile -Path $metadataSource
+$projectMetadata = Get-JsonProperty -Object $metadata -Name 'project'
+$labels = Get-JsonProperty -Object $metadata -Name 'labels'
+$topics = Get-JsonProperty -Object $projectMetadata -Name 'topics'
 $labelScope = Get-JsonString -Object $config -Name 'labelScope' -Default 'project'
 if ($labelScope -ne 'project') { throw "Only project-scoped labels are supported; configured scope was '$labelScope'." }
-$labelsScope = Get-JsonString -Object $labelsCatalog -Name 'scope' -Default 'project'
-$topicsScope = Get-JsonString -Object $topicsCatalog -Name 'scope' -Default 'project'
-$descriptionScope = Get-JsonString -Object $descriptionCatalog -Name 'scope' -Default 'project'
-if ($labelsScope -ne 'project') { throw "The labels catalog must declare scope 'project'; configured scope was '$labelsScope'." }
-if ($topicsScope -ne 'project') { throw "The topics catalog must declare scope 'project'; configured scope was '$topicsScope'." }
-if ($descriptionScope -ne 'project') { throw "The description catalog must declare scope 'project'; configured scope was '$descriptionScope'." }
+$metadataScope = Get-JsonString -Object $metadata -Name 'scope' -Default 'project'
+if ($metadataScope -ne 'project') { throw "Repository metadata must declare scope 'project'; configured scope was '$metadataScope'." }
 $baseUri = (Get-JsonString -Object $gitlab -Name 'baseUri' -Default 'https://gitlab.com').TrimEnd('/')
 $projectId = Get-JsonString -Object $gitlab -Name 'projectId'
-$projectPath = Get-JsonString -Object $gitlab -Name 'projectPath'
+$projectPath = Get-JsonString -Object $projectConfig -Name 'path'
 if ([string]::IsNullOrWhiteSpace($projectId) -and [string]::IsNullOrWhiteSpace($projectPath)) {
-    throw 'Configure gitlab.projectId or gitlab.projectPath before running the generator.'
+    throw 'Configure gitlab.projectId or project.path before running the generator.'
 }
 $projectKey = if ([string]::IsNullOrWhiteSpace($projectId)) { [Uri]::EscapeDataString($projectPath) } else { $projectId }
 $script:TimeoutSeconds = [int](Get-JsonString -Object $config -Name 'requestTimeoutSeconds' -Default '30')
@@ -212,7 +205,7 @@ if (-not $topicsChanged) {
 }
 $projectUpdate = @{}
 if ($topicsChanged) { $projectUpdate.topics = $desiredTopics.ToArray() }
-$projectDescription = Get-JsonString -Object $descriptionCatalog -Name 'projectDescription'
+$projectDescription = Get-JsonString -Object $projectMetadata -Name 'description'
 if (-not [string]::IsNullOrWhiteSpace($projectDescription) -and [string]$project.description -ne $projectDescription) {
     $projectUpdate.description = $projectDescription
 }
@@ -230,25 +223,14 @@ if ($projectUpdate.Count -gt 0) {
 $existing = Get-ProjectLabels -ApiRoot $apiRoot -ProjectKey $projectKey -Headers $headers
 $existingByName = @{}
 foreach ($label in $existing) { $existingByName[[string]$label.name] = $label }
-$labelPropertiesByName = @{}
-foreach ($label in $labels.EnumerateArray()) {
-    $labelName = Get-JsonString -Object $label -Name 'name'
-    if ([string]::IsNullOrWhiteSpace($labelName)) { throw 'Every label property entry must have a non-empty name.' }
-    $labelPropertiesByName[$labelName] = $label
-}
-$descriptionsByName = @{}
-foreach ($descriptionEntry in $labelDescriptions.EnumerateArray()) {
-    $descriptionName = Get-JsonString -Object $descriptionEntry -Name 'name'
-    if ([string]::IsNullOrWhiteSpace($descriptionName)) { throw 'Every label description must have a non-empty name.' }
-    $descriptionsByName[$descriptionName] = Get-JsonString -Object $descriptionEntry -Name 'description'
-}
 $sourceNames = [System.Collections.Generic.HashSet[string]]::new([System.StringComparer]::OrdinalIgnoreCase)
 
-foreach ($name in $desiredTopics) {
-    $description = if ($descriptionsByName.ContainsKey($name)) { [string]$descriptionsByName[$name] } else { '' }
-    $labelProperties = $labelPropertiesByName[$name]
-    $color = if ($null -ne $labelProperties) { Get-JsonString -Object $labelProperties -Name 'color' -Default '#808080' } else { '#808080' }
-    $textColor = if ($null -ne $labelProperties) { Get-JsonString -Object $labelProperties -Name 'textColor' -Default $defaultTextColor } else { $defaultTextColor }
+foreach ($label in $labels.EnumerateArray()) {
+    $name = Get-JsonString -Object $label -Name 'name'
+    if ([string]::IsNullOrWhiteSpace($name)) { throw 'Every label must have a non-empty name.' }
+    $description = Get-JsonString -Object $label -Name 'description'
+    $color = Get-JsonString -Object $label -Name 'color' -Default '#808080'
+    $textColor = Get-JsonString -Object $label -Name 'textColor' -Default $defaultTextColor
     $body = New-LabelBody -Name $name -Description $description -Color $color -TextColor $textColor
     [void]$sourceNames.Add($name)
     $uri = "$apiRoot/projects/$projectKey/labels"

@@ -2,15 +2,22 @@
 
 ![Lume Banner](https://r2os.staticcanvas.me/logos/lume/lume-banner.svg)
 
-[![gitlab-license](https://img.shields.io/gitlab/license/staticcanvas/lume?style=flat-square&logo=gitlab&labelColor=%231c1c1c&color=%230087af&logoColor=%23ffffff)](https://gitlab.com/staticcanvas/lume)
-[![gitlab-pipeline](https://img.shields.io/gitlab/pipeline-status/staticcanvas/lume?style=flat-square&logo=gitlab&labelColor=%231c1c1c&color=%230087af&logoColor=%23ffffff)](https://gitlab.com/staticcanvas/lume)
-[![codecov](https://codecov.io/gl/staticcanvas/lume/branch/v0.20.3/graph/badge.svg?token=RSEZ733CSB)](https://codecov.io/gl/staticcanvas/lume)
-[![gitlab-issues](https://img.shields.io/gitlab/issues/open/staticcanvas/lume?style=flat-square&logo=gitlab&labelColor=%231c1c1c&color=%230087af&logoColor=%23ffffff)](https://gitlab.com/staticcanvas/lume)
+[![license](https://img.shields.io/gitlab/license/staticcanvas/lume?style=flat-square&logo=gitlab&labelColor=%231c1c1c&color=%230087af&logoColor=%23ffffff)](https://gitlab.com/staticcanvas/lume)
+[![gitlab-pipeline](https://img.shields.io/gitlab/pipeline-status/staticcanvas/lume?style=flat-square&logo=gitlab&labelColor=%231c1c1c&color=%230087af&logoColor=%23ffffff)](https://gitlab.com/staticcanvas/lume/-/pipelines)
+[![codecov](https://codecov.io/gl/staticcanvas/lume/branch/v0.27.3/graph/badge.svg?token=RSEZ733CSB)](https://codecov.io/gl/staticcanvas/lume)
+[![documentation](https://img.shields.io/badge/docs-online-0087af?style=flat-square&logo=gitbook&logoColor=ffffff)](https://staticcanvas.gitlab.io/lume)
+[![gitlab-issues](https://img.shields.io/gitlab/issues/open/staticcanvas/lume?style=flat-square&logo=gitlab&labelColor=%231c1c1c&color=%230087af&logoColor=%23ffffff)](https://gitlab.com/staticcanvas/lume/-/work_items?sort=created_date&state=opened&first_page_size=20)
+
+[![gitlab-release](https://img.shields.io/gitlab/v/release/staticcanvas/lume?style=flat-square&logo=gitlab&labelColor=%231c1c1c&color=%230087af&logoColor=%23ffffff)](https://gitlab.com/staticcanvas/lume/-/releases/permalink/latest)
+[![gitlab-tag](https://img.shields.io/gitlab/v/tag/staticcanvas/lume?sort=semver&style=flat-square&logo=gitlab&labelColor=%231c1c1c&color=%230087af&logoColor=%23ffffff)](https://gitlab.com/staticcanvas/lume/-/tags)
 
 [![npm-version](https://img.shields.io/npm/v/@staticcanvas/lume?style=flat-square&logo=npm&labelColor=%231c1c1c&color=%230087af&logoColor=%23ffffff)](https://www.npmjs.com/package/@staticcanvas/lume)
+[![npm-downloads](https://img.shields.io/npm/dw/@staticcanvas/lume?style=flat-square&logo=npm&labelColor=%231c1c1c&color=%230087af&logoColor=%23ffffff)](https://www.npmjs.com/package/@staticcanvas/lume)
+
 [![jsr-version](https://img.shields.io/jsr/v/%40staticcanvas/lume?style=flat-square&logo=jsr&labelColor=%231c1c1c&color=%230087af&logoColor=%23ffffff)](https://jsr.io/%40staticcanvas/lume)
 [![jsdelivr-hitsperweek](https://img.shields.io/jsdelivr/npm/hw/@staticcanvas/lume?style=flat-square&logo=jsdelivr&labelColor=%231c1c1c&color=%230087af&logoColor=%23ffffff)](https://cdn.jsdelivr.net/package/npm/@staticcanvas/lume)
-[![runtime-badge](https://gitlab.com/api/v4/projects/staticcanvas%2Flume/jobs/artifacts/v0.20.2/raw/runtime-badge-flat.svg?job=generate-runtime-badge)](https://gitlab.com/api/v4/projects/staticcanvas%2Flume/jobs/artifacts/develop/raw/runtime-badge-flat.svg?job=generate-runtime-badge)
+
+[![runtime-badge](https://gitlab.com/api/v4/projects/staticcanvas%2Flume/jobs/artifacts/v0.27.3/raw/runtime-badge-flat.svg?job=generate-runtime-badge)](https://gitlab.com/api/v4/projects/staticcanvas%2Flume/jobs/artifacts/develop/raw/runtime-badge-flat.svg?job=generate-runtime-badge)
 
 > **Lume** is a lightweight, zero-dependency JavaScript tooltip engine providing mutation-aware DOM lifecycle management, collision detection, and hardware-accelerated positioning.
 
@@ -18,10 +25,12 @@
 
 ---
 
-> Read the full documentation [here](https://staticcanvas.github.io/lume/api-reference/)
+> 🔹 Read the full documentation [here](https://staticcanvas.gitlab.io/lume/)
+
+> 🔹 Use the playground [here](https://staticcanvas.gitlab.io/lume/playground/)
 
 <details>
-<summary><strong>📚Table of Contents</strong></summary>
+<summary><strong>📚 Table of Contents</strong></summary>
 
 - [Features](#features)
 - [Architecture](#architecture)
@@ -36,10 +45,11 @@
   - [1. Declarative Markup](#1-declarative-markup)
     - [Basic Tooltip](#basic-tooltip)
     - [Tooltip with Header Title & Direction](#tooltip-with-header-title-direction)
+    - [Priority-Aware Automatic Placement](#priority-aware-automatic-placement)
     - [Custom Offset Distance](#custom-offset-distance)
-    - [Lightweight Formatting (`data-lume-content`)](#lightweight-formatting-data-lume-content)
-    - [Inline Help Trigger (`lume-inline`)](#inline-help-trigger-lume-inline)
-    - [Custom Element Variant (`data-lume-class`)](#custom-element-variant-data-lume-class)
+    - [Lightweight Formatting (data-lume-content)](#lightweight-formatting-data-lume-content)
+    - [Inline Help Trigger (lume-inline)](#inline-help-trigger-lume-inline)
+    - [Custom Element Variant (data-lume-class)](#custom-element-variant-data-lume-class)
   - [2. Programmatic Control](#2-programmatic-control)
   - [3. Dynamic DOM & SPA Lifecycle](#3-dynamic-dom-spa-lifecycle)
     - [Dynamic Vanilla JS Insertion](#dynamic-vanilla-js-insertion)
@@ -51,16 +61,19 @@
   - [5. Custom Animation Recipes](#5-custom-animation-recipes)
     - [Smooth Scale & Fade In](#smooth-scale-fade-in)
     - [Custom Transition Duration](#custom-transition-duration)
+- [Tools](#tools)
+  - [Repository metadata automation](#repository-metadata-automation)
+  - [CI and release scripts](#ci-and-release-scripts)
 - [API Reference](#api-reference)
   - [Constructor Options](#constructor-options)
   - [Data Attributes](#data-attributes)
   - [Instance Methods](#instance-methods)
   - [CSS Variables](#css-variables)
-- [License](#license)
+  - [License](#license)
 
 </details>
 
-## Features
+## **Features**
 
 - **Ultra-Lightweight & Zero-Dependency**: Pure vanilla JavaScript with no runtime overhead.
 - **Single-Node DOM Recycling**: Reuses a single `.lume-tooltip` node across all triggers to eliminate DOM bloat and thrashing.
@@ -80,7 +93,7 @@
 
 ---
 
-## Architecture
+## **Architecture**
 
 Lume operates as a singleton or instance-based manager that binds declarative HTML5 data attributes to viewport-aware positioning routines. DOM additions and removals are intercepted using a `MutationObserver` to prevent memory leaks and orphan tooltip instances.
 
@@ -100,7 +113,7 @@ flowchart TD
 
 ---
 
-## Installation
+## **Installation**
 
 ### Package Manager
 
@@ -158,7 +171,7 @@ Metrics include activation and dismissal counts, show/reposition timing, active 
 
 ---
 
-## Quick Start
+## **Quick Start**
 
 ### 1. Include Stylesheet & JavaScript
 
@@ -183,7 +196,7 @@ Or via HTML:
 
 ---
 
-## Practical Examples
+## **Practical Examples**
 
 ### 1. Declarative Markup
 
@@ -455,7 +468,32 @@ Override CSS custom properties on `:root` or `.lume-tooltip`:
 
 ---
 
-## API Reference
+## **Tools**
+
+Repository automation is stored under [`tools/`](tools/). The scripts support CI release metadata, generated badges, and repeatable repository maintenance.
+
+### Repository metadata automation
+
+[`tools/glmeta`](tools/glmeta/README.md) is the repository-local metadata automation suite. Its public runner calculates the next version from Conventional Commits, synchronizes `package.json` and `jsr.jsonc`, rebuilds this README's centered project header, updates the table of contents, and can optionally synchronize the GitLab project description, topics, and labels.
+
+Preview local metadata changes without writing files:
+
+```powershell
+./tools/glmeta/run.ps1 -DryRun
+```
+
+Remote GitLab changes are opt-in and use `GITLAB_API_KEY`. Configuration, command switches, script responsibilities, and dry-run examples are documented in the [glmeta reference](tools/glmeta/README.md).
+
+### CI and release scripts
+
+| Script                                                           | Purpose                                                                                                                                    |
+| ---------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| [`Calculate-Runtime.ps1`](tools/Calculate-Runtime.ps1)           | Calculates elapsed pipeline runtime from `CI_PIPELINE_CREATED_AT` for generated release metadata.                                          |
+| [`Generate-Badge.ps1`](tools/Generate-Badge.ps1)                 | Generates flat or `for-the-badge` SVG status badges with configurable labels, colors, messages, and an optional icon.                      |
+| [`Get-ReleaseDownloads.ps1`](tools/Get-ReleaseDownloads.ps1)     | Collects GitLab releases, tags, and generic-package files and writes the release-download data consumed by the documentation site.         |
+| [`Request-GenericPackage.ps1`](tools/Request-GenericPackage.ps1) | Resolves a GitLab generic package and returns its files with metadata and browser download URLs. It is used by `Get-ReleaseDownloads.ps1`. |
+
+## **API Reference**
 
 ### Constructor Options
 
