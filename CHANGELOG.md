@@ -5,6 +5,31 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.29.0]
+
+> 2026-08-24
+
+<!-- glmeta:changelog:start -->
+
+### Added
+
+- Complete repository automation tooling. ([fdafd2f](https://gitlab.com/staticcanvas/lume/-/commit/fdafd2f83054918a55f45bbe02572d18058ff2e4) — @sgkens)
+- Add repository automation workflows. ([1eec2e5](https://gitlab.com/staticcanvas/lume/-/commit/1eec2e5bf726daa37a1554911e9ec0072741884b) — @sgkens)
+- Automate repository metadata chores. ([15ba379](https://gitlab.com/staticcanvas/lume/-/commit/15ba3796e4e624ddfc11d6ed13224225d65baaa3) — @sgkens)
+
+### Changed
+
+- Refresh generated change notes. ([e60795c](https://gitlab.com/staticcanvas/lume/-/commit/e60795cf1e73b1d66ebd910b48c0b0164c24fc58) — @sgkens)
+- Finalize 0.28.0 changelog. ([cf44fe9](https://gitlab.com/staticcanvas/lume/-/commit/cf44fe94980caac674034ace627abb97ca64065f) — @sgkens)
+- Document repository automation tools. ([067eaec](https://gitlab.com/staticcanvas/lume/-/commit/067eaec87710527721415ccd93e280bb4b779804) — @sgkens)
+- Ci(fix) - Fixed the nested package-array issue in Invoke-GitLabPage. ([2b3c3e3](https://gitlab.com/staticcanvas/lume/-/commit/2b3c3e3ee594df7233e97f014a9a485611c07677) — @sgkens)
+
+### Fixed
+
+- Correct Pages sidebar navigation URLs. ([c35df51](https://gitlab.com/staticcanvas/lume/-/commit/c35df517224c43dfc894bce406fd61acd7ccae27) — @sgkens)
+
+<!-- glmeta:changelog:end -->
+
 ## [Unreleased]
 
 
@@ -16,21 +41,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 > 2026-08-23
 
-<!-- glmeta:changelog:start -->
-
-### Added
-
-- Add repository automation workflows. ([1eec2e5](https://gitlab.com/staticcanvas/lume/-/commit/1eec2e5bf726daa37a1554911e9ec0072741884b) — @sgkens)
-- Automate repository metadata chores. ([15ba379](https://gitlab.com/staticcanvas/lume/-/commit/15ba3796e4e624ddfc11d6ed13224225d65baaa3) — @sgkens)
-
-### Changed
-
-- Refresh generated change notes. ([e60795c](https://gitlab.com/staticcanvas/lume/-/commit/e60795cf1e73b1d66ebd910b48c0b0164c24fc58) — @sgkens)
-- Finalize 0.28.0 changelog. ([cf44fe9](https://gitlab.com/staticcanvas/lume/-/commit/cf44fe94980caac674034ace627abb97ca64065f) — @sgkens)
-- Document repository automation tools. ([067eaec](https://gitlab.com/staticcanvas/lume/-/commit/067eaec87710527721415ccd93e280bb4b779804) — @sgkens)
-- Ci(fix) - Fixed the nested package-array issue in Invoke-GitLabPage. ([2b3c3e3](https://gitlab.com/staticcanvas/lume/-/commit/2b3c3e3ee594df7233e97f014a9a485611c07677) — @sgkens)
-
-<!-- glmeta:changelog:end -->
 
 ### Added
 
