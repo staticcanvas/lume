@@ -490,11 +490,12 @@ For day-to-day work, start with the interactive command center:
 
 The usual repository workflow is:
 
-1. Choose **Local metadata** to preview or synchronize versions, the generated README header, and the table of contents.
-2. Choose **Conventional Commit** to select a type, scope, and exact files. glmeta suggests paths from the scope configuration, then shows the subject, extracted release note, diff totals, and patch before staging anything.
-3. Use `./tools/glmeta/run.ps1 -glo` for enriched one-line history, or add `-CommitScope core` to show only commits whose parsed Conventional Commit scope is exactly `core`.
-4. Preview changelog and release notes with `./tools/glmeta/run.ps1 -UpdateReleaseDocs -DryRun`. Entries include a linked short commit hash and GitLab `@username` mention by default.
-5. Create a CI-ignored checkpoint with `./tools/glmeta/run.ps1 -Tag -Snapshot`, then use `./tools/glmeta/run.ps1 -Tag` for the reviewed production tag and publishing pipeline.
+1. Run `./tools/glmeta/run.ps1 doctor`, then `./tools/glmeta/run.ps1 status`, to validate the repository and see its release state.
+2. Choose **Local metadata** to preview or synchronize versions, the generated README header, and the table of contents.
+3. Choose **Conventional Commit** to select a type, scope, and exact files. glmeta suggests paths from the scope configuration, then shows the subject, extracted release note, diff totals, and patch before staging anything.
+4. Use `./tools/glmeta/run.ps1 version` to explain the next version or `-glo` for enriched history. Add `-CommitScope core` for an exact scope filter.
+5. Preview changelog and release notes with `./tools/glmeta/run.ps1 -UpdateReleaseDocs -DryRun`. Entries include a linked short commit hash and GitLab `@username` mention by default.
+6. Create a CI-ignored checkpoint with `./tools/glmeta/run.ps1 -Tag -Snapshot`, then use `./tools/glmeta/run.ps1 -Tag` for atomic branch-and-tag production publication.
 
 Use `./tools/glmeta/run.ps1 help` for the grouped manual or `./tools/glmeta/run.ps1 help CommitScope` for parameter-specific guidance. Every writing or remote workflow offers a preview path; GitLab synchronization is never enabled by the default local run.
 

@@ -141,6 +141,9 @@ function Invoke-GlmetaMenu {
         (New-MenuItem 'Conventional Commit' 'commit' 'review and submit repository changes')
         (New-MenuItem 'Tag and publish' 'tag' 'snapshot checkpoint or production release')
         (New-MenuItem 'Git history' 'history' 'detailed enriched one-line log')
+        (New-MenuItem 'Repository status' 'status' 'version, upstream, worktree, and next tags')
+        (New-MenuItem 'Version report' 'version_report' 'explain baseline and bump inputs')
+        (New-MenuItem 'Doctor' 'doctor' 'validate dependencies and configuration')
         (New-MenuItem 'Help' 'help' 'manual and parameter knowledge')
         (New-MenuItem 'Exit' 'exit')
     )
@@ -253,6 +256,9 @@ function Invoke-GlmetaMenu {
                 if ($scope) { $p.CommitScope = $scope }
                 Invoke-ReviewedWorkflow -Title 'Detailed Git history' -Parameters $p
             }
+            'status' { Invoke-ReviewedWorkflow -Title 'Repository status' -Parameters ([ordered]@{ Status = $true }) }
+            'version_report' { Invoke-ReviewedWorkflow -Title 'Version explanation' -Parameters ([ordered]@{ VersionReport = $true }) }
+            'doctor' { Invoke-ReviewedWorkflow -Title 'Repository diagnostics' -Parameters ([ordered]@{ Doctor = $true }) }
             'help' {
                 $topic = Read-OptionalValue 'Parameter name or alias; blank opens overview'
                 $p = [ordered]@{ Help = $true }

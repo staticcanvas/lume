@@ -125,7 +125,7 @@ function Update-JSHeader {
     $generatedHeader = $generatedHeader.Replace("`r`n", "`n").Replace("`n", $lineEnding)
     $pattern = '(?ms)\A<div align="(?:left|center|right)">\r?\n.*?\r?\n</div>'
     if (-not [regex]::IsMatch($original, $pattern)) { throw 'A leading aligned README header was not found.' }
-    $content = [regex]::Replace($original, $pattern, [System.Text.RegularExpressions.MatchEvaluator]{ param($match) $generatedHeader.TrimEnd("`r", "`n") }, 1)
+    $content = [regex]::Replace($original, $pattern, [System.Text.RegularExpressions.MatchEvaluator]{ param($match) [void]$match; $generatedHeader.TrimEnd("`r", "`n") }, 1)
 
     if ($content -eq $original) {
         Write-Output "README header already matches configuration for $latestTag."

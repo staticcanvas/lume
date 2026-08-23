@@ -23,8 +23,8 @@ function Update-JSLibSemver {
         if (-not [System.IO.File]::Exists($path)) { throw "Required version file not found: $path" }
         $content = [System.IO.File]::ReadAllText($path)
         $pattern = '(?m)^(\s*"version"\s*:\s*)"[^"]+"'
-        $matches = [regex]::Matches($content, $pattern)
-        if ($matches.Count -ne 1) { throw "Expected one top-level version field in '$relativePath'; found $($matches.Count)." }
+        $versionMatches = [regex]::Matches($content, $pattern)
+        if ($versionMatches.Count -ne 1) { throw "Expected one top-level version field in '$relativePath'; found $($versionMatches.Count)." }
         $updated = [regex]::Replace($content, $pattern, "`$1`"$Version`"", 1)
         if ($updated -eq $content) {
             Write-Output "$relativePath already uses $Version"

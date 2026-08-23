@@ -47,6 +47,9 @@
       "maxDiffLines": 240
     }
   },
+  "authors": {
+    "mappings": []
+  },
   "tagging": {
     "prefix": "v",
     "snapshotSuffix": "-snapshot",

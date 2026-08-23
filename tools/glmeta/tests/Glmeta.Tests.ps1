@@ -1,0 +1,149 @@
+BeforeAll {
+    $script:GlmetaRoot = [System.IO.Path]::GetFullPath([System.IO.Path]::Combine($PSScriptRoot, '..'))
+    $script:ScriptsRoot = [System.IO.Path]::Combine($script:GlmetaRoot, 'scripts')
+    foreach ($name in @(
+        'asciitokenizer.ps1',
+        'Get-GlmetaConfiguration.ps1',
+        'ConvertFrom-ConventionalCommit.ps1',
+        'Get-ConventionalCommitVersion.ps1',
+        'Invoke-RepositoryCommit.ps1',
+        'Invoke-RepositoryTag.ps1',
+        'Update-ReleaseDocumentation.ps1'
+    )) { . ([System.IO.Path]::Combine($script:ScriptsRoot, $name)) }
+
+    function Invoke-TestGit {
+        param([string]$Root, [Parameter(ValueFromRemainingArguments)][string[]]$Arguments)
+        $output = @(& git -C $Root @Arguments 2>&1)
+        if ($LASTEXITCODE -ne 0) { throw "git $($Arguments -join ' ') failed: $($output -join ' ')" }
+        return $output
+    }
+
+    function New-TestRepository {
+        param([string]$Root, [string]$Version = '1.0.0')
+        [System.IO.Directory]::CreateDirectory($Root) | Out-Null
+        Invoke-TestGit $Root init --initial-branch=main | Out-Null
+        Invoke-TestGit $Root config user.name testuser | Out-Null
+        Invoke-TestGit $Root config user.email test@example.invalid | Out-Null
+        [System.IO.File]::WriteAllText([System.IO.Path]::Combine($Root, 'package.json'), "{`"version`":`"$Version`"}")
+        [System.IO.File]::WriteAllText([System.IO.Path]::Combine($Root, 'jsr.jsonc'), "{`"version`":`"$Version`"}")
+        [System.IO.File]::WriteAllText([System.IO.Path]::Combine($Root, 'README.md'), '# Test')
+        [System.IO.File]::WriteAllText([System.IO.Path]::Combine($Root, 'CHANGELOG.md'), "# Changelog`n`n## [Unreleased]`n`n<!-- glmeta:changelog:start -->`n<!-- glmeta:changelog:end -->`n")
+        [System.IO.File]::WriteAllText([System.IO.Path]::Combine($Root, 'release-notes.md'), "<!-- glmeta:release-notes:start -->`n<!-- glmeta:release-notes:end -->`n")
+        Invoke-TestGit $Root add --all | Out-Null
+        Invoke-TestGit $Root commit -m 'chore: initialize fixture' | Out-Null
+        Invoke-TestGit $Root tag "v$Version" | Out-Null
+    }
+
+    function New-TestConfig {
+        param([string]$Path, [string]$Remote = 'origin')
+        $document = [ordered]@{
+            project = [ordered]@{ displayName = 'Fixture'; path = 'group/fixture' }
+            gitlab = [ordered]@{ baseUri = 'https://gitlab.example'; projectId = ''; tokenEnvironmentVariable = 'GLMETA_TEST_TOKEN' }
+            requestTimeoutSeconds = 5
+            commit = [ordered]@{
+                defaultType = 'feat'; defaultScope = 'core'; defaultDescription = 'fixture change'
+                types = @([ordered]@{ name = 'feat'; description = 'feature' }, [ordered]@{ name = 'fix'; description = 'fix' })
+                scopes = @([ordered]@{ name = 'core'; description = 'core'; paths = @('**') }, [ordered]@{ name = 'none'; description = 'none'; paths = @('**') })
+                preview = [ordered]@{ maxDiffLines = 40 }
+            }
+            authors = [ordered]@{ mappings = @([ordered]@{ email = 'test@example.invalid'; username = 'fixture-user' }) }
+            tagging = [ordered]@{ prefix = 'v'; snapshotSuffix = '-snapshot'; remote = $Remote }
+        }
+        [System.IO.File]::WriteAllText($Path, ($document | ConvertTo-Json -Depth 12))
+    }
+}
+
+Describe 'ConvertFrom-ConventionalCommit' {
+    It 'parses exact scopes and breaking changes' {
+        $result = ConvertFrom-ConventionalCommit -Subject 'feat(core)!: add workflow'
+        $result.Scope | Should -Be 'core'
+        $result.Category | Should -Be 'Added'
+        $result.Breaking | Should -BeTrue
+    }
+}
+
+Describe 'Get-ConventionalCommitVersion' {
+    It 'applies the highest bump once from the latest stable tag' {
+        $repo = Join-Path $TestDrive 'version-repo'
+        New-TestRepository -Root $repo -Version '1.2.3'
+        [System.IO.File]::AppendAllText((Join-Path $repo 'README.md'), "`nfix")
+        Invoke-TestGit $repo add --all | Out-Null
+        Invoke-TestGit $repo commit -m 'fix(core): correct fixture' | Out-Null
+        [System.IO.File]::AppendAllText((Join-Path $repo 'README.md'), "`nfeat")
+        Invoke-TestGit $repo add --all | Out-Null
+        Invoke-TestGit $repo commit -m 'feat(core): extend fixture' | Out-Null
+        $result = Get-ConventionalCommitVersion -RepositoryRoot $repo
+        $result.Version | Should -Be '1.3.0'
+        $result.BumpType | Should -Be 'minor'
+    }
+}
+
+Describe 'Invoke-RepositoryCommit' {
+    It 'selects a changed filename containing spaces without staging it in dry-run mode' {
+        $repo = Join-Path $TestDrive 'commit-repo'
+        New-TestRepository -Root $repo
+        $config = Join-Path $repo 'repo_config.json'
+        New-TestConfig -Path $config
+        $path = 'file with spaces.txt'
+        [System.IO.File]::WriteAllText((Join-Path $repo $path), 'content')
+        $result = Invoke-RepositoryCommit -RepositoryRoot $repo -ConfigPath $config -Type feat -Scope core -Description 'add spaced file' -Files $path -DryRun
+        $result.Files | Should -Contain $path
+        (Invoke-TestGit $repo diff --cached --name-only) | Should -BeNullOrEmpty
+    }
+}
+
+Describe 'Update-ReleaseDocumentation' {
+    It 'generates GitLab commit links and mapped author mentions' {
+        $repo = Join-Path $TestDrive 'release-repo'
+        New-TestRepository -Root $repo
+        $config = Join-Path $repo 'repo_config.json'
+        New-TestConfig -Path $config
+        [System.IO.File]::AppendAllText((Join-Path $repo 'README.md'), "`nfeature")
+        Invoke-TestGit $repo add --all | Out-Null
+        Invoke-TestGit $repo commit -m 'feat(core): add fixture feature' | Out-Null
+        Update-ReleaseDocumentation -RepositoryRoot $repo -ConfigPath $config -FromTag v1.0.0 -Version 1.1.0 -Confirm:$false | Out-Null
+        $content = [System.IO.File]::ReadAllText((Join-Path $repo 'CHANGELOG.md'))
+        $content | Should -Match '\[.{7}\]\(https://gitlab\.example/group/fixture/-/commit/[0-9a-f]{40}\)'
+        $content | Should -Match '@fixture-user'
+    }
+}
+
+Describe 'Invoke-RepositoryTag' {
+    It 'reports dirty worktree blockers during dry-run' {
+        $repo = Join-Path $TestDrive 'tag-repo'
+        $remote = Join-Path $TestDrive 'tag-remote.git'
+        New-TestRepository -Root $repo
+        & git init --bare $remote | Out-Null
+        Invoke-TestGit $repo remote add origin $remote | Out-Null
+        Invoke-TestGit $repo push --set-upstream origin main | Out-Null
+        $config = Join-Path $repo 'repo_config.json'
+        New-TestConfig -Path $config
+        [System.IO.File]::AppendAllText((Join-Path $repo 'README.md'), "`ndirty")
+        $result = Invoke-RepositoryTag -RepositoryRoot $repo -ConfigPath $config -Version 1.0.0 -Snapshot -DryRun
+        $result.Ready | Should -BeFalse
+        $result.Blockers -join ' ' | Should -Match 'worktree must be clean'
+    }
+
+    It 'atomically publishes an ahead branch and its tag to a bare remote' {
+        $repo = Join-Path $TestDrive 'publish-repo'
+        $remote = Join-Path $TestDrive 'publish-remote.git'
+        New-TestRepository -Root $repo
+        & git init --bare $remote | Out-Null
+        Invoke-TestGit $repo remote add origin $remote | Out-Null
+        Invoke-TestGit $repo push --set-upstream origin main | Out-Null
+        $config = Join-Path $repo 'repo_config.json'
+        New-TestConfig -Path $config
+        [System.IO.File]::WriteAllText((Join-Path $repo 'package.json'), '{"version":"1.1.0"}')
+        [System.IO.File]::WriteAllText((Join-Path $repo 'jsr.jsonc'), '{"version":"1.1.0"}')
+        Invoke-TestGit $repo add --all | Out-Null
+        Invoke-TestGit $repo commit -m 'feat(core): prepare publication' | Out-Null
+        $head = (Invoke-TestGit $repo rev-parse HEAD).Trim()
+        $result = Invoke-RepositoryTag -RepositoryRoot $repo -ConfigPath $config -Version 1.1.0 -Snapshot -Force
+        $result.Pushed | Should -BeTrue
+        (Invoke-TestGit $repo ls-remote origin refs/heads/main) | Should -Match $head
+        (Invoke-TestGit $repo ls-remote origin refs/tags/v1.1.0-snapshot) | Should -Not -BeNullOrEmpty
+        $retry = Invoke-RepositoryTag -RepositoryRoot $repo -ConfigPath $config -Version 1.1.0 -Snapshot -DryRun
+        $retry.Ready | Should -BeFalse
+        $retry.Blockers -join ' ' | Should -Match 'already exists on remote'
+    }
+}

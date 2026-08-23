@@ -8,10 +8,13 @@
 [CmdletBinding()]
 param(
     [Parameter(Position = 0)]
-    [ValidateSet('help', 'menu')]
+    [ValidateSet('help', 'menu', 'doctor', 'status', 'version')]
     [string]$Command,
     [switch]$Help,
     [switch]$Menu,
+    [switch]$Doctor,
+    [switch]$Status,
+    [switch]$VersionReport,
     [Parameter(Position = 1)]
     [Alias('Param')]
     [string]$HelpParameter,
@@ -36,6 +39,7 @@ param(
     [switch]$CommitAll,
     [switch]$Tag,
     [switch]$Snapshot,
+    [switch]$TagForce,
     [ValidatePattern('^v?\d+\.\d+\.\d+$')][string]$TagVersion,
     [Alias('glo')][switch]$GitLog,
     [ValidateRange(1, 500)][int]$GitLogCount = 25,
@@ -84,6 +88,7 @@ $repositoryRoot = [System.IO.Path]::GetFullPath([System.IO.Path]::Combine($PSScr
 $scriptsRoot = [System.IO.Path]::Combine($PSScriptRoot, 'scripts')
 . ([System.IO.Path]::Combine($scriptsRoot, 'asciitokenizer.ps1'))
 . ([System.IO.Path]::Combine($scriptsRoot, 'lazylog.ps1'))
+. ([System.IO.Path]::Combine($scriptsRoot, 'Get-GlmetaConfiguration.ps1'))
 . ([System.IO.Path]::Combine($scriptsRoot, 'ConvertFrom-ConventionalCommit.ps1'))
 . ([System.IO.Path]::Combine($scriptsRoot, 'Get-ConventionalCommitVersion.ps1'))
 . ([System.IO.Path]::Combine($scriptsRoot, 'Update-JSLibSemver.ps1'))
@@ -95,6 +100,9 @@ $scriptsRoot = [System.IO.Path]::Combine($PSScriptRoot, 'scripts')
 . ([System.IO.Path]::Combine($scriptsRoot, 'Invoke-RepositoryCommit.ps1'))
 . ([System.IO.Path]::Combine($scriptsRoot, 'Write-PrettyGitLog.ps1'))
 . ([System.IO.Path]::Combine($scriptsRoot, 'Invoke-RepositoryTag.ps1'))
+. ([System.IO.Path]::Combine($scriptsRoot, 'Write-GlmetaVersionReport.ps1'))
+. ([System.IO.Path]::Combine($scriptsRoot, 'Write-GlmetaRepositoryStatus.ps1'))
+. ([System.IO.Path]::Combine($scriptsRoot, 'Test-GlmetaRepository.ps1'))
 
 $reportRows = [System.Collections.Generic.List[object]]::new(7)
 $failure = $null
@@ -115,17 +123,32 @@ foreach ($line in @(ConvertTo-GradientAsciiLines -TokenObject $bannerTokens -Mod
     [Console]::WriteLine($line)
 }
 [Console]::WriteLine('')
+if ($Command -eq 'doctor' -or $Doctor) {
+    $doctorResult = Test-GlmetaRepository -RepositoryRoot $repositoryRoot -ConfigPath ([System.IO.Path]::Combine($PSScriptRoot, 'repo_config.json'))
+    if (-not $doctorResult.Ready) { throw "glmeta doctor found $(@($doctorResult.Failures).Count) failed check(s)." }
+    return
+}
+if ($Command -eq 'status' -or $Status) {
+    $null = Write-GlmetaRepositoryStatus -RepositoryRoot $repositoryRoot -ConfigPath ([System.IO.Path]::Combine($PSScriptRoot, 'repo_config.json'))
+    return
+}
+if ($Command -eq 'version' -or $VersionReport) {
+    $null = Write-GlmetaVersionReport -RepositoryRoot $repositoryRoot
+    return
+}
 if ($GitLog) {
     Write-PrettyGitLog -RepositoryRoot $repositoryRoot -Count $GitLogCount -All:$GitLogAll -NoMerges:$GitLogNoMerges -Scope $CommitScope
     return
 }
 if ($Snapshot -and -not $Tag) { throw '-Snapshot requires -Tag.' }
+if ($TagForce -and -not $Tag) { throw '-TagForce requires -Tag.' }
 if (-not [string]::IsNullOrWhiteSpace($TagVersion) -and -not $Tag) { throw '-TagVersion requires -Tag.' }
 if ($Tag) {
     $tagParameters = @{
         RepositoryRoot = $repositoryRoot
         ConfigPath = [System.IO.Path]::Combine($PSScriptRoot, 'repo_config.json')
         Snapshot = $Snapshot
+        Force = $TagForce
         DryRun = $DryRun
     }
     if (-not [string]::IsNullOrWhiteSpace($TagVersion)) { $tagParameters.Version = $TagVersion }
@@ -195,6 +218,7 @@ if (-not ($UpdateReleaseDocs -or $FinalizeRelease)) {
         Write-LazyLog -Level act -Title 'RELEASE' -Message "Generating changelog and release notes from $rangeMessage." -Log
         $releaseParameters = @{
             RepositoryRoot = $repositoryRoot
+            ConfigPath     = [System.IO.Path]::Combine($PSScriptRoot, 'repo_config.json')
             Finalize       = $FinalizeRelease
             IncludeCommitHash = $IncludeCommitHash
             IncludeAuthor  = $IncludeAuthor
@@ -222,6 +246,7 @@ if (-not $UpdateMergeRequest) {
         Write-LazyLog -Level act -Title 'MR' -Message 'Generating mr.md from its managed template sections.' -Log
         $mergeRequestParameters = @{
             RepositoryRoot   = $repositoryRoot
+            ConfigPath       = [System.IO.Path]::Combine($PSScriptRoot, 'repo_config.json')
             TargetBranch     = $MergeTargetBranch
             IncludeCommitHash = $IncludeCommitHash
             IncludeAuthor    = $IncludeAuthor

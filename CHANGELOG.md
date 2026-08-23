@@ -25,6 +25,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Refresh generated change notes. ([e60795c](https://gitlab.com/staticcanvas/lume/-/commit/e60795cf1e73b1d66ebd910b48c0b0164c24fc58) — @sgkens)
 - Finalize 0.28.0 changelog. ([cf44fe9](https://gitlab.com/staticcanvas/lume/-/commit/cf44fe94980caac674034ace627abb97ca64065f) — @sgkens)
 - Document repository automation tools. ([067eaec](https://gitlab.com/staticcanvas/lume/-/commit/067eaec87710527721415ccd93e280bb4b779804) — @sgkens)
 - Ci(fix) - Fixed the nested package-array issue in Invoke-GitLabPage. ([2b3c3e3](https://gitlab.com/staticcanvas/lume/-/commit/2b3c3e3ee594df7233e97f014a9a485611c07677) — @sgkens)

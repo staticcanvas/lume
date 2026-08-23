@@ -55,8 +55,6 @@ function Get-ConventionalCommitVersion {
 
     $minorLookup = [System.Collections.Generic.HashSet[string]]::new($MinorTypes, [System.StringComparer]::OrdinalIgnoreCase)
     $patchLookup = [System.Collections.Generic.HashSet[string]]::new($PatchTypes, [System.StringComparer]::OrdinalIgnoreCase)
-    $subjectPattern = '^(?<type>[a-z][a-z0-9-]*)(?:\([^)]*\))?(?<breaking>!)?:\s+\S'
-    $footerPattern = '(?im)^BREAKING[ -]CHANGE:\s*\S'
     $bumpType = 'none'
     $commitsScanned = 0
 

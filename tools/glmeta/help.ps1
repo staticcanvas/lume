@@ -51,9 +51,12 @@ function New-HelpEntry {
 }
 
 $entries = @(
-    New-HelpEntry 'Command' 'string' 'unset' 'Select a positional runner command.' 'Provides command-style routing without duplicating implementation in run.ps1. Help opens the manual and menu opens the interactive command center.' './tools/glmeta/run.ps1 menu' -Values 'help or menu.' -Interactions 'The help command accepts an optional second positional parameter name.'
+    New-HelpEntry 'Command' 'string' 'unset' 'Select a positional runner command.' 'Provides command-style routing without duplicating implementation in run.ps1.' './tools/glmeta/run.ps1 status' -Values 'help, menu, doctor, status, or version.' -Interactions 'The help command accepts an optional second positional parameter name.'
     New-HelpEntry 'Help' 'switch' 'false' 'Open the complete glmeta manual.' 'Dispatches directly to help.ps1 and exits before the metadata runner initializes.' './tools/glmeta/run.ps1 -Help' -Interactions 'Combine with -Param to open one detailed parameter page.'
     New-HelpEntry 'Menu' 'switch' 'false' 'Open the interactive glmeta command center.' 'Dispatches to the persistent Show-SMenu workflow interface. Each workflow collects relevant options, prints the exact runner command, and requires review before execution.' './tools/glmeta/run.ps1 menu' -Interactions 'Requires an interactive terminal. Escape returns to the preceding menu or exits from the command center.'
+    New-HelpEntry 'Doctor' 'switch' 'false' 'Validate glmeta repository readiness.' 'Checks PowerShell, Git, configuration, required files, commit defaults, and optional GitLab credentials without changing repository state.' './tools/glmeta/run.ps1 doctor' -Interactions 'Missing optional GitLab credentials are warnings; required failures return an error.'
+    New-HelpEntry 'Status' 'switch' 'false' 'Show repository and release state.' 'Displays branch, HEAD, upstream counts, worktree count, version baseline, calculated version, and next production and snapshot tags.' './tools/glmeta/run.ps1 status' -Interactions 'Read-only and exclusive.'
+    New-HelpEntry 'VersionReport' 'switch' 'false' 'Explain the next version calculation.' 'Shows the stable tag baseline and classifies each subsequent commit as major, minor, patch, or no bump.' './tools/glmeta/run.ps1 version' -Interactions 'Read-only and exclusive.'
     New-HelpEntry 'HelpParameter' 'string' 'unset' 'Select a detailed parameter manual page.' 'Passes a parameter name or alias to help.ps1. The Param alias supplies the command-style spelling.' './tools/glmeta/run.ps1 help -Param Commit' -Aliases @('Param') -Values 'Any run.ps1 parameter name or alias.' -Interactions 'Can be used with the help command or -Help. Using -Param help opens the overview.'
     New-HelpEntry 'SkipVersion' 'switch' 'false' 'Skip SemVer and manifest synchronization.' 'Prevents Conventional Commit scanning and leaves package.json and jsr.jsonc versions unchanged.' './tools/glmeta/run.ps1 -SkipVersion' -Interactions 'Does not disable header or TOC generation.'
     New-HelpEntry 'SkipReadmeMetadata' 'switch' 'false' 'Skip the generated README project header.' 'Leaves the leading centered README metadata block unchanged.' './tools/glmeta/run.ps1 -SkipReadmeMetadata' -Interactions 'Does not disable README table-of-contents generation.'
@@ -74,8 +77,9 @@ $entries = @(
     New-HelpEntry 'CommitDescription' 'string' 'interactive configured default' 'Supply the commit subject description.' 'Bypasses the description prompt. The final Conventional Commit subject is limited to 100 characters and trailing periods are removed.' "./tools/glmeta/run.ps1 -Commit -CommitDescription 'add repository manual'" -Values 'One non-empty line.' -Interactions 'Requires Commit to execute the workflow.'
     New-HelpEntry 'CommitFiles' 'string array' 'interactive selection' 'Stage only explicitly selected changed paths.' 'The review shows their diff and leaves every unselected change untouched.' "./tools/glmeta/run.ps1 -Commit -CommitFiles 'src/core.js','tests/core.test.js'" -Values 'Changed repository-relative paths.' -Interactions 'Requires Commit and cannot be combined with CommitAll.'
     New-HelpEntry 'CommitAll' 'switch' 'false' 'Select every changed path for the commit.' 'Bypasses file selection but still previews the complete selection and requires confirmation.' './tools/glmeta/run.ps1 -Commit -CommitAll -DryRun' -Interactions 'Requires Commit and cannot be combined with CommitFiles.'
-    New-HelpEntry 'Tag' 'switch' 'false' 'Review, create, and push a release tag.' 'Runs as an exclusive action. It calculates the next Conventional Commit version unless TagVersion is supplied, verifies repository state, creates one annotated tag, and pushes only that tag ref to the configured remote.' './tools/glmeta/run.ps1 -Tag -DryRun' -Interactions 'Production tags trigger CI publishing and release jobs. DryRun performs no tag creation or push.'
+    New-HelpEntry 'Tag' 'switch' 'false' 'Review, create, and push a release tag.' 'Runs as an exclusive action. It calculates the version, rejects a behind or diverged branch, pushes locally ahead commits first, then creates and pushes one annotated tag.' './tools/glmeta/run.ps1 -Tag -DryRun' -Interactions 'Production tags trigger CI publishing and release jobs. DryRun performs no branch, tag, or remote writes.'
     New-HelpEntry 'Snapshot' 'switch' 'false' 'Append the configured snapshot suffix to a tag.' 'Creates a tag such as v0.28.0-snapshot. The repository CI SemVer rules intentionally ignore this suffix, so it acts as a pushed checkpoint without publishing or production release jobs.' './tools/glmeta/run.ps1 -Tag -Snapshot -DryRun' -Interactions 'Requires Tag. The configured suffix is read from repo_config.json.'
+    New-HelpEntry 'TagForce' 'switch' 'false' 'Allow non-interactive tag publication.' 'Bypasses only the final keyboard confirmation; all worktree, upstream, manifest, duplicate-tag, and remote checks remain enforced.' './tools/glmeta/run.ps1 -Tag -Snapshot -TagForce' -Interactions 'Requires Tag. Intended for reviewed CI or scripted automation.'
     New-HelpEntry 'TagVersion' 'string' 'calculated next version' 'Override the version used for a tag.' 'Accepts a stable MAJOR.MINOR.PATCH value with an optional leading v. Prefix and snapshot suffix formatting remain configuration-driven.' './tools/glmeta/run.ps1 -Tag -TagVersion 0.29.0 -DryRun' -Values 'MAJOR.MINOR.PATCH or vMAJOR.MINOR.PATCH.' -Interactions 'Requires Tag. Manifest versions must match before an applied tag can be created.'
     New-HelpEntry 'GitLog' 'switch' 'false' 'Open the exclusive detailed Git history view.' 'Prints repository state, enriched one-line commits, aggregate history details, and changed paths, then exits without running metadata actions.' './tools/glmeta/run.ps1 -glo' -Aliases @('glo') -Interactions 'GitLogCount, GitLogAll, and GitLogNoMerges alter this view.'
     New-HelpEntry 'GitLogCount' 'integer' '25' 'Set the maximum displayed commit count.' 'Limits the number of commits parsed, rendered, and included in aggregate history totals.' './tools/glmeta/run.ps1 -glo -GitLogCount 75' -Values '1 through 500.' -Interactions 'Used only by GitLog/glo.'
@@ -87,12 +91,12 @@ $entries = @(
 function Get-HelpGroup {
     param([Parameter(Mandatory)][string]$Name)
     switch -Regex ($Name) {
-        '^(Command|Help|Menu|HelpParameter|DryRun)$' { return 'HELP AND EXECUTION' }
+        '^(Command|Help|Menu|HelpParameter|Doctor|Status|VersionReport|DryRun)$' { return 'HELP AND EXECUTION' }
         '^(SkipVersion|SkipReadmeMetadata|SkipTableOfContents)$' { return 'LOCAL METADATA' }
         '^(UpdateReleaseDocs|FinalizeRelease|UpdateMergeRequest|ReleaseVersion|FromTag|MergeTargetBranch|IncludeCommitHash|IncludeAuthor)$' { return 'RELEASE AND MERGE REQUEST' }
         '^(SyncGitLabMetadata|DeleteMissingLabels)$' { return 'GITLAB METADATA' }
         '^(Commit|CommitType|CommitScope|CommitDescription|CommitFiles|CommitAll)$' { return 'CONVENTIONAL COMMIT' }
-        '^(Tag|Snapshot|TagVersion)$' { return 'TAGGING AND PUBLISHING' }
+        '^(Tag|Snapshot|TagForce|TagVersion)$' { return 'TAGGING AND PUBLISHING' }
         '^(GitLog|GitLogCount|GitLogAll|GitLogNoMerges)$' { return 'GIT HISTORY' }
         default { return 'OTHER' }
     }
@@ -160,6 +164,9 @@ foreach ($group in $groupOrder) {
 [Console]::WriteLine((Format-AnsiText -Text 'EXAMPLES' -Color @(210, 120, 255) -Bold))
 $examples = @(
     [pscustomobject]@{ Title = 'Open the interactive glmeta command center'; Command = './tools/glmeta/run.ps1 menu' }
+    [pscustomobject]@{ Title = 'Validate local glmeta readiness'; Command = './tools/glmeta/run.ps1 doctor' }
+    [pscustomobject]@{ Title = 'Show repository and release state'; Command = './tools/glmeta/run.ps1 status' }
+    [pscustomobject]@{ Title = 'Explain the calculated version'; Command = './tools/glmeta/run.ps1 version' }
     [pscustomobject]@{ Title = 'Preview all default local metadata actions'; Command = './tools/glmeta/run.ps1 -DryRun' }
     [pscustomobject]@{ Title = 'Apply the default local metadata actions'; Command = './tools/glmeta/run.ps1' }
     [pscustomobject]@{ Title = 'Generate draft release documents from an explicit tag'; Command = './tools/glmeta/run.ps1 -UpdateReleaseDocs -FromTag v0.27.3' }

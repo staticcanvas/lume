@@ -26,6 +26,7 @@ function Invoke-RepositoryTag {
         [Parameter(Mandatory)][string]$ConfigPath,
         [ValidatePattern('^v?\d+\.\d+\.\d+$')][string]$Version,
         [switch]$Snapshot,
+        [switch]$Force,
         [switch]$DryRun
     )
 
@@ -59,8 +60,17 @@ function Invoke-RepositoryTag {
     $remoteUrl = & git -C $repositoryPath remote get-url $remote 2>$null
     if ($LASTEXITCODE -ne 0 -or [string]::IsNullOrWhiteSpace($remoteUrl)) { throw "Git remote '$remote' is not configured." }
 
+    # Refresh remote-tracking refs before calculating release safety. A stale
+    # local upstream can otherwise report a branch as synchronized incorrectly.
+    $fetchOutput = @(& git -C $repositoryPath fetch --quiet $remote 2>&1)
+    if ($LASTEXITCODE -ne 0) {
+        $safeFetchOutput = @($fetchOutput | ForEach-Object { ([string]$_) -replace '(?i)(https?://)[^/@\s]+@', '$1***@' })
+        throw "Unable to refresh remote '$remote'. $($safeFetchOutput -join ' ')"
+    }
+
     $null = & git -C $repositoryPath show-ref --verify --quiet "refs/tags/$tagName"
     $localTagExists = $LASTEXITCODE -eq 0
+    $localTagTarget = if ($localTagExists) { (& git -C $repositoryPath rev-list -n 1 $tagName).Trim() } else { $null }
     $upstream = & git -C $repositoryPath rev-parse --abbrev-ref '@{upstream}' 2>$null
     $upstreamState = 'not configured'
     $ahead = 0
@@ -92,36 +102,62 @@ function Invoke-RepositoryTag {
     [Console]::WriteLine("  upstream   $upstreamState")
     [Console]::WriteLine("  manifests  $($manifestVersions -join ' | ')")
     [Console]::WriteLine("  worktree   $(if ($worktree.Count) { "$($worktree.Count) changed path(s)" } else { 'clean' })")
-    if ($localTagExists) { [Console]::WriteLine((Format-AnsiText -Text '  warning    tag already exists locally' -Color @(255, 90, 105) -Bold)) }
+    if ($localTagExists) {
+        $tagState = if ($localTagTarget -eq $head) { 'existing local tag targets HEAD; remote retry is available' } else { "existing local tag targets $localTagTarget" }
+        [Console]::WriteLine((Format-AnsiText -Text "  warning    $tagState" -Color @(255, 90, 105) -Bold))
+    }
     if ($worktree.Count) { foreach ($change in $worktree) { [Console]::WriteLine("             $change") } }
 
-    if ($DryRun) {
-        return [pscustomobject]@{ Tag = $tagName; Snapshot = [bool]$Snapshot; Pushed = $false; Target = $head; Remote = $remote }
-    }
-    if ([Console]::IsInputRedirected -or [Console]::IsOutputRedirected) { throw 'Tag submission requires an interactive terminal. Use -DryRun for automation previews.' }
-    if ($localTagExists) { throw "Tag '$tagName' already exists locally." }
-    if ($worktree.Count) { throw 'The worktree must be clean before creating a tag.' }
-    if ([string]::IsNullOrWhiteSpace([string]$upstream)) { throw 'The current branch must have an upstream before tagging.' }
-    if ($ahead -ne 0 -or $behind -ne 0) { throw "HEAD must match its upstream before tagging; ahead $ahead, behind $behind." }
+    $blockers = [System.Collections.Generic.List[string]]::new()
+    if ($worktree.Count) { $blockers.Add('The worktree must be clean before creating a tag.') }
+    if ([string]::IsNullOrWhiteSpace([string]$upstream)) { $blockers.Add('The current branch must have an upstream before tagging.') }
+    if ($behind -ne 0) { $blockers.Add("The branch is behind or diverged; ahead $ahead, behind $behind. Pull or rebase before tagging.") }
+    if ($localTagExists -and $localTagTarget -ne $head) { $blockers.Add("Tag '$tagName' already exists locally and does not target HEAD.") }
     $versionMismatches = @($manifestVersions | Where-Object { ($_ -split '=', 2)[1] -ne $baseVersion })
-    if ($versionMismatches.Count) { throw "Manifest versions must equal $baseVersion before tagging: $($versionMismatches -join ', ')" }
+    if ($versionMismatches.Count) { $blockers.Add("Manifest versions must equal ${baseVersion}: $($versionMismatches -join ', ')") }
 
     $remoteTagOutput = @(& git -C $repositoryPath ls-remote --exit-code --tags $remote "refs/tags/$tagName" 2>&1)
     $remoteTagExitCode = $LASTEXITCODE
     $safeRemoteTagOutput = @($remoteTagOutput | ForEach-Object { ([string]$_) -replace '(?i)(https?://)[^/@\s]+@', '$1***@' })
-    if ($remoteTagExitCode -eq 0) { throw "Tag '$tagName' already exists on remote '$remote'." }
-    if ($remoteTagExitCode -ne 2) { throw "Unable to verify tag '$tagName' on remote '$remote'. $($safeRemoteTagOutput -join ' ')" }
+    if ($remoteTagExitCode -eq 0) { $blockers.Add("Tag '$tagName' already exists on remote '$remote'.") }
+    if ($remoteTagExitCode -ne 0 -and $remoteTagExitCode -ne 2) { throw "Unable to verify tag '$tagName' on remote '$remote'. $($safeRemoteTagOutput -join ' ')" }
 
-    $answer = Read-Host "Create and push $mode tag '$tagName'? [y/N]"
-    if ($answer -notmatch '^(?i:y|yes)$') {
+    if ($DryRun) {
+        foreach ($blocker in $blockers) { [Console]::WriteLine((Format-AnsiText -Text "  blocker    $blocker" -Color @(255, 90, 105) -Bold)) }
+        return [pscustomobject]@{ Tag = $tagName; Snapshot = [bool]$Snapshot; Pushed = $false; Target = $head; Remote = $remote; Ready = $blockers.Count -eq 0; Blockers = $blockers.ToArray() }
+    }
+    if (-not $Force -and ([Console]::IsInputRedirected -or [Console]::IsOutputRedirected)) { throw 'Tag submission requires an interactive terminal, -Force, or -DryRun.' }
+    if ($blockers.Count) { throw ($blockers -join ' ') }
+
+    $pushPlan = if ($ahead -gt 0) { "push $branch ($ahead commit(s)), then create and push" } else { 'create and push' }
+    $approved = $Force
+    if (-not $approved) { $approved = (Read-Host "$pushPlan $mode tag '$tagName'? [y/N]") -match '^(?i:y|yes)$' }
+    if (-not $approved) {
         return [pscustomobject]@{ Tag = $tagName; Snapshot = [bool]$Snapshot; Pushed = $false; Target = $head; Remote = $remote }
     }
     $message = if ($Snapshot) { "Snapshot $baseVersion" } else { "Release $baseVersion" }
-    $tagOutput = @(& git -C $repositoryPath tag --annotate $tagName --message $message)
-    if ($LASTEXITCODE -ne 0) { throw "Unable to create tag '$tagName'. $($tagOutput -join ' ')" }
-    $pushOutput = @(& git -C $repositoryPath push $remote "refs/tags/$tagName" 2>&1)
+    $createdLocalTag = $false
+    if (-not $localTagExists) {
+        $tagOutput = @(& git -C $repositoryPath tag --annotate $tagName --message $message)
+        if ($LASTEXITCODE -ne 0) { throw "Unable to create tag '$tagName'. $($tagOutput -join ' ')" }
+        $createdLocalTag = $true
+    }
+    $pushArguments = [System.Collections.Generic.List[string]]::new()
+    $pushArguments.AddRange([string[]]@('-C', $repositoryPath, 'push'))
+    if ($ahead -gt 0) { $pushArguments.Add('--atomic') }
+    $pushArguments.Add($remote)
+    if ($ahead -gt 0) {
+        if ($branch -eq '(detached HEAD)') { throw 'A detached HEAD cannot be pushed as a release branch.' }
+        $pushArguments.Add("refs/heads/${branch}:refs/heads/${branch}")
+    }
+    $pushArguments.Add("refs/tags/$tagName")
+    $pushOutput = @(& git @pushArguments 2>&1)
     $safePushOutput = @($pushOutput | ForEach-Object { ([string]$_) -replace '(?i)(https?://)[^/@\s]+@', '$1***@' })
-    if ($LASTEXITCODE -ne 0) { throw "Tag '$tagName' was created locally but could not be pushed. $($safePushOutput -join ' ')" }
+    if ($LASTEXITCODE -ne 0) {
+        if ($createdLocalTag) { $null = & git -C $repositoryPath tag --delete $tagName }
+        $rollbackDetail = if ($createdLocalTag) { ' The newly created local tag was removed.' } else { ' The pre-existing local tag was retained.' }
+        throw "Atomic publication of '$tagName' failed.$rollbackDetail $($safePushOutput -join ' ')"
+    }
     foreach ($line in $safePushOutput) { [Console]::WriteLine($line) }
     return [pscustomobject]@{ Tag = $tagName; Snapshot = [bool]$Snapshot; Pushed = $true; Target = $head; Remote = $remote }
 }

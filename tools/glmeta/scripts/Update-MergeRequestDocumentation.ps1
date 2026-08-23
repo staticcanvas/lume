@@ -28,6 +28,7 @@ function Update-MergeRequestDocumentation {
     [CmdletBinding(SupportsShouldProcess)]
     param(
         [string]$RepositoryRoot = (Get-Location).Path,
+        [string]$ConfigPath,
         [string]$FromTag,
         [ValidatePattern('^v?\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$')]
         [string]$Version,
@@ -41,6 +42,11 @@ function Update-MergeRequestDocumentation {
     $ErrorActionPreference = 'Stop'
     $repositoryPath = [System.IO.Path]::GetFullPath($RepositoryRoot)
     if (-not (Get-Command git -ErrorAction SilentlyContinue)) { throw 'Git is required to generate merge-request documentation.' }
+    if ([string]::IsNullOrWhiteSpace($ConfigPath)) { $ConfigPath = [System.IO.Path]::Combine($repositoryPath, 'tools', 'glmeta', 'repo_config.json') }
+    $config = Get-GlmetaConfiguration -ConfigPath $ConfigPath
+    $baseUri = ([string]$config.gitlab.baseUri).TrimEnd('/')
+    $projectPath = ([string]$config.project.path).Trim('/')
+    $projectName = [string]$config.project.displayName
 
     if ([string]::IsNullOrWhiteSpace($FromTag)) {
         $FromTag = @(& git -C $repositoryPath tag --merged HEAD --list 'v[0-9]*' --sort=-version:refname) |
@@ -61,20 +67,24 @@ function Update-MergeRequestDocumentation {
     if ([string]::IsNullOrWhiteSpace($sourceBranch)) { $sourceBranch = 'HEAD' }
 
     $changes = [System.Collections.Generic.List[string]]::new()
-    $rawLog = (& git -C $repositoryPath log --no-merges "${FromTag}..HEAD" '--format=%H%x1f%an%x1f%s%x1e') -join "`n"
+    $rawLog = (& git -C $repositoryPath log --no-merges "${FromTag}..HEAD" '--format=%H%x1f%an%x1f%ae%x1f%s%x1e') -join "`n"
     if ($LASTEXITCODE -ne 0) { throw "Unable to read commits in range '$FromTag..HEAD'." }
     foreach ($record in ($rawLog -split [char]0x1e)) {
         if ([string]::IsNullOrWhiteSpace($record)) { continue }
-        $fields = $record.Trim() -split [char]0x1f, 3
-        if ($fields.Count -lt 3) { continue }
+        $fields = $record.Trim() -split [char]0x1f, 4
+        if ($fields.Count -lt 4) { continue }
         $hash = $fields[0].Trim()
         $author = $fields[1].Trim()
-        $parsed = ConvertFrom-ConventionalCommit -Subject $fields[2].Trim()
+        $authorEmail = $fields[2].Trim()
+        $parsed = ConvertFrom-ConventionalCommit -Subject $fields[3].Trim()
         if (-not [string]::IsNullOrWhiteSpace($Scope) -and $parsed.Scope -ine $Scope) { continue }
         $text = $parsed.ReleaseNote
         $metadata = [System.Collections.Generic.List[string]]::new(2)
-        if ($IncludeCommitHash) { $metadata.Add("``$($hash.Substring(0, [Math]::Min(7, $hash.Length)))``") }
-        if ($IncludeAuthor) { $metadata.Add($author) }
+        if ($IncludeCommitHash) {
+            $shortHash = $hash.Substring(0, [Math]::Min(7, $hash.Length))
+            $metadata.Add("[$shortHash]($baseUri/$projectPath/-/commit/$hash)")
+        }
+        if ($IncludeAuthor) { $metadata.Add((Resolve-GitLabAuthorReference -Config $config -Name $author -Email $authorEmail)) }
         if ($metadata.Count -gt 0) { $text += " ($($metadata -join ' — '))" }
         $changes.Add("- $text")
     }
@@ -91,7 +101,7 @@ function Update-MergeRequestDocumentation {
     }
     $lineEnding = if ($content.Contains("`r`n")) { "`r`n" } else { "`n" }
     $updated = $content
-    $updated = [regex]::Replace($updated, '(?ms)(^## Title\s+).*?(?=^## Source branch)', "`$1Release Lume $Version`n`n".Replace("`n", $lineEnding), 1)
+    $updated = [regex]::Replace($updated, '(?ms)(^## Title\s+).*?(?=^## Source branch)', "`$1Release $projectName $Version`n`n".Replace("`n", $lineEnding), 1)
     $updated = [regex]::Replace($updated, '(?ms)(^## Source branch\s+).*?(?=^## Target branch)', "`$1``$sourceBranch```n`n".Replace("`n", $lineEnding), 1)
     $updated = [regex]::Replace($updated, '(?ms)(^## Target branch\s+).*?(?=^## Change range)', "`$1``$TargetBranch```n`n".Replace("`n", $lineEnding), 1)
     $updated = [regex]::Replace($updated, '(?ms)(^## Change range\s+).*?(?=^## Summary)', "`$1All changes after ``$FromTag`` through the current ``$sourceBranch`` branch.`n`n".Replace("`n", $lineEnding), 1)
@@ -101,7 +111,7 @@ function Update-MergeRequestDocumentation {
     $summaryBlock = "$summaryStart`n`n$($changes -join "`n")`n`n$summaryEnd".Replace("`n", $lineEnding)
     $summaryPattern = '(?ms)<!-- glmeta:mr-changes:start -->.*?<!-- glmeta:mr-changes:end -->'
     if ([regex]::IsMatch($updated, $summaryPattern)) {
-        $updated = [regex]::Replace($updated, $summaryPattern, [System.Text.RegularExpressions.MatchEvaluator]{ param($match) $summaryBlock }, 1)
+        $updated = [regex]::Replace($updated, $summaryPattern, [System.Text.RegularExpressions.MatchEvaluator]{ param($match) [void]$match; $summaryBlock }, 1)
     } else {
         $updated = [regex]::Replace($updated, '(?ms)(^## Summary\s+).*?(?=^## Compatibility)', "`$1$summaryBlock`n`n".Replace("`n", $lineEnding), 1)
     }

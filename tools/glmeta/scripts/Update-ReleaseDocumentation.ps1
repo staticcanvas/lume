@@ -30,6 +30,7 @@ function Update-ReleaseDocumentation {
     [CmdletBinding(SupportsShouldProcess)]
     param(
         [string]$RepositoryRoot = (Get-Location).Path,
+        [string]$ConfigPath,
         [string]$FromTag,
         [ValidatePattern('^v?\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$')]
         [string]$Version,
@@ -44,20 +45,14 @@ function Update-ReleaseDocumentation {
     $repositoryPath = [System.IO.Path]::GetFullPath($RepositoryRoot)
     if (-not (Get-Command git -ErrorAction SilentlyContinue)) { throw 'Git is required to generate release documentation.' }
 
-    $configPath = [System.IO.Path]::Combine($repositoryPath, 'tools', 'glmeta', 'repo_config.json')
-    $configDocument = [System.Text.Json.JsonDocument]::Parse([System.IO.File]::ReadAllText($configPath))
-    try {
-        $configRoot = $configDocument.RootElement
-        $gitlabConfig = $configRoot.GetProperty('gitlab')
-        $projectConfig = $configRoot.GetProperty('project')
-        $baseUri = $gitlabConfig.GetProperty('baseUri').GetString().TrimEnd('/')
-        $projectId = $gitlabConfig.GetProperty('projectId').GetString()
-        $projectPath = $projectConfig.GetProperty('path').GetString().Trim('/')
-        $tokenVariable = $gitlabConfig.GetProperty('tokenEnvironmentVariable').GetString()
-        $timeoutSeconds = $configRoot.GetProperty('requestTimeoutSeconds').GetInt32()
-    } finally {
-        $configDocument.Dispose()
-    }
+    if ([string]::IsNullOrWhiteSpace($ConfigPath)) { $ConfigPath = [System.IO.Path]::Combine($repositoryPath, 'tools', 'glmeta', 'repo_config.json') }
+    $config = Get-GlmetaConfiguration -ConfigPath $ConfigPath
+    $baseUri = ([string]$config.gitlab.baseUri).TrimEnd('/')
+    $projectId = [string]$config.gitlab.projectId
+    $projectPath = ([string]$config.project.path).Trim('/')
+    $projectName = [string]$config.project.displayName
+    $tokenVariable = [string]$config.gitlab.tokenEnvironmentVariable
+    $timeoutSeconds = [int]$config.requestTimeoutSeconds
 
     if ([string]::IsNullOrWhiteSpace($FromTag)) {
         $projectKey = if ([string]::IsNullOrWhiteSpace($projectId)) { [Uri]::EscapeDataString($projectPath) } else { $projectId }
@@ -97,7 +92,7 @@ function Update-ReleaseDocumentation {
     }
     $Version = $Version.TrimStart('v')
 
-    $format = '%H%x1f%an%x1f%s%x1f%b%x1e'
+    $format = '%H%x1f%an%x1f%ae%x1f%s%x1f%b%x1e'
     $rawLog = (& git -C $repositoryPath log --no-merges "${FromTag}..HEAD" "--format=$format") -join "`n"
     if ($LASTEXITCODE -ne 0) { throw "Unable to read commits in range '$FromTag..HEAD'." }
 
@@ -109,12 +104,13 @@ function Update-ReleaseDocumentation {
 
     foreach ($record in ($rawLog -split [char]0x1e)) {
         if ([string]::IsNullOrWhiteSpace($record)) { continue }
-        $fields = $record.Trim() -split [char]0x1f, 4
-        if ($fields.Count -lt 3) { continue }
+        $fields = $record.Trim() -split [char]0x1f, 5
+        if ($fields.Count -lt 4) { continue }
         $commitHash = $fields[0].Trim()
         $author = $fields[1].Trim()
-        $subject = $fields[2].Trim()
-        $body = if ($fields.Count -gt 3) { $fields[3] } else { '' }
+        $authorEmail = $fields[2].Trim()
+        $subject = $fields[3].Trim()
+        $body = if ($fields.Count -gt 4) { $fields[4] } else { '' }
         $parsed = ConvertFrom-ConventionalCommit -Subject $subject -Body $body
         if (-not [string]::IsNullOrWhiteSpace($Scope) -and $parsed.Scope -ine $Scope) { continue }
         $category = $parsed.Category
@@ -125,8 +121,7 @@ function Update-ReleaseDocumentation {
             $metadata.Add("[$shortHash]($baseUri/$projectPath/-/commit/$commitHash)")
         }
         if ($IncludeAuthor) {
-            $authorReference = if ($author -match '^[A-Za-z0-9_.-]+$') { "@$author" } else { $author }
-            $metadata.Add($authorReference)
+            $metadata.Add((Resolve-GitLabAuthorReference -Config $config -Name $author -Email $authorEmail))
         }
         if ($metadata.Count -gt 0) { $text += " ($($metadata -join ' — '))" }
         if (-not $entries[$category].Contains($text)) { [void]$entries[$category].Add($text) }
@@ -142,7 +137,7 @@ function Update-ReleaseDocumentation {
     }
     if ($sections.Count -eq 0) { $sections.Add('- No release-note commits were found in the selected range.') }
     $generatedBody = ($sections -join "`n").TrimEnd()
-    $rangeSummary = "Generated from ``$FromTag..HEAD`` for Lume ``$Version``."
+    $rangeSummary = "Generated from ``$FromTag..HEAD`` for $projectName ``$Version``."
 
     $changelogPath = [System.IO.Path]::Combine($repositoryPath, 'CHANGELOG.md')
     $releaseNotesPath = [System.IO.Path]::Combine($repositoryPath, 'release-notes.md')
@@ -164,7 +159,7 @@ function Update-ReleaseDocumentation {
         $markerInTargetSection = $markerMatch.Index -gt $headingMatch.Index -and (-not $nextHeading.Success -or $markerMatch.Index -lt $nextHeading.Index)
     }
     if ($markerMatch.Success -and (-not $Finalize -or $markerInTargetSection)) {
-        $updatedChangelog = [regex]::Replace($changelog, $changelogPattern, [System.Text.RegularExpressions.MatchEvaluator]{ param($match) $changelogBlock }, 1)
+        $updatedChangelog = [regex]::Replace($changelog, $changelogPattern, [System.Text.RegularExpressions.MatchEvaluator]{ param($match) [void]$match; $changelogBlock }, 1)
     } else {
         $baseChangelog = if ($Finalize) {
             [regex]::Replace($changelog, "(?ms)\r?\n?$changelogPattern\r?\n?", $lineEnding, 1)
@@ -201,7 +196,7 @@ $notesEnd
 "@.TrimEnd().Replace("`r`n", "`n").Replace("`n", $lineEnding)
     $notesPattern = '(?ms)<!-- glmeta:release-notes:start -->.*?<!-- glmeta:release-notes:end -->'
     $updatedReleaseNotes = if ([regex]::IsMatch($releaseNotes, $notesPattern)) {
-        [regex]::Replace($releaseNotes, $notesPattern, [System.Text.RegularExpressions.MatchEvaluator]{ param($match) $notesBlock }, 1)
+        [regex]::Replace($releaseNotes, $notesPattern, [System.Text.RegularExpressions.MatchEvaluator]{ param($match) [void]$match; $notesBlock }, 1)
     } else {
         $releaseNotes.TrimEnd() + $lineEnding + $lineEnding + $notesBlock + $lineEnding
     }
