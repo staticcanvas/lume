@@ -11,11 +11,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Added the `{emp}` LIRL semantic token for theme-aware emphasis callouts.
 - Added LIRL syntax definitions and setup guidance for VS Code, Neovim, and Zed.
+- Added repo-local PowerShell automation for Conventional Commit versioning, canonical README badges, coverage tags, table-of-contents generation, and opt-in GitLab project metadata synchronization, with a public runner, dedicated scripts directory, and separate repository configuration and metadata files.
+- Added an ANSI truecolor ASCII header, live LazyLog messages for every metadata action, and a separate color-coded final execution report.
+- Added a configuration-driven README header generator with shared project identity, badge styling, colors, package paths, and GitLab description metadata.
 
 ### Fixed
 
 - Preserved an explicitly requested tooltip direction during updates when trigger geometry is not measurable yet, while retaining smart collision handling after layout.
 - Published the registry-specific README as `README.md` in the staged package so npm and JSR display the intended package documentation.
+- Corrected copied GitLab metadata catalogs and configuration so they target Lume instead of TypeFlow.
 
 ## [0.25.0]
 

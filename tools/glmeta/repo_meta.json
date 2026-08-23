@@ -1,0 +1,131 @@
+{
+  "schemaVersion": 1,
+  "provider": "gitlab",
+  "scope": "project",
+  "project": {
+    "description": "Lume is a lightweight, zero-dependency JavaScript tooltip engine providing mutation-aware DOM lifecycle management, collision detection, and hardware-accelerated positioning.",
+    "topics": [
+      "core",
+      "positioning",
+      "formatting",
+      "accessibility",
+      "performance",
+      "typescript",
+      "tests",
+      "build",
+      "release",
+      "docs",
+      "playground",
+      "ui",
+      "branding",
+      "security",
+      "tooling",
+      "ci",
+      "maintenance"
+    ]
+  },
+  "labels": [
+    {
+      "name": "core",
+      "description": "Tooltip runtime, lifecycle, configuration, and public API.",
+      "color": "#1f77b4",
+      "textColor": "#FFFFFF"
+    },
+    {
+      "name": "positioning",
+      "description": "Direction priorities, collision detection, alignment, boundaries, and viewport containment.",
+      "color": "#0d6efd",
+      "textColor": "#FFFFFF"
+    },
+    {
+      "name": "formatting",
+      "description": "Safe formatting tokens, LIRL semantics, trusted HTML, and content rendering.",
+      "color": "#9467bd",
+      "textColor": "#FFFFFF"
+    },
+    {
+      "name": "accessibility",
+      "description": "Keyboard, focus, ARIA, touch, reduced-motion, and contrast behavior.",
+      "color": "#17becf",
+      "textColor": "#1c1c1c"
+    },
+    {
+      "name": "performance",
+      "description": "Rendering efficiency, bundle size, memory, layout stability, and metrics.",
+      "color": "#bcbd22",
+      "textColor": "#1c1c1c"
+    },
+    {
+      "name": "typescript",
+      "description": "Type declarations, public types, and TypeScript documentation.",
+      "color": "#3178c6",
+      "textColor": "#FFFFFF"
+    },
+    {
+      "name": "tests",
+      "description": "Unit, integration, regression, browser, and coverage tests.",
+      "color": "#198754",
+      "textColor": "#FFFFFF"
+    },
+    {
+      "name": "build",
+      "description": "Vite, Rollup, package exports, generated bundles, and build configuration.",
+      "color": "#fd7e14",
+      "textColor": "#1c1c1c"
+    },
+    {
+      "name": "release",
+      "description": "Versions, publishing, release metadata, distribution assets, and validation.",
+      "color": "#6f42c1",
+      "textColor": "#FFFFFF"
+    },
+    {
+      "name": "docs",
+      "description": "README files, API references, guides, downloads, and changelogs.",
+      "color": "#0d6efd",
+      "textColor": "#FFFFFF"
+    },
+    {
+      "name": "playground",
+      "description": "Interactive documentation playground, examples, previews, and controls.",
+      "color": "#20c997",
+      "textColor": "#1c1c1c"
+    },
+    {
+      "name": "ui",
+      "description": "Documentation layout, styling, navigation, search, themes, and visual behavior.",
+      "color": "#d63384",
+      "textColor": "#FFFFFF"
+    },
+    {
+      "name": "branding",
+      "description": "Logos, banners, badges, favicons, and project identity assets.",
+      "color": "#6c757d",
+      "textColor": "#FFFFFF"
+    },
+    {
+      "name": "security",
+      "description": "Dependency security, sanitization boundaries, and vulnerability remediation.",
+      "color": "#dc3545",
+      "textColor": "#FFFFFF"
+    },
+    {
+      "name": "tooling",
+      "description": "Developer utilities, metadata scripts, and workflow automation.",
+      "color": "#495057",
+      "textColor": "#FFFFFF"
+    },
+    {
+      "name": "ci",
+      "description": "Continuous integration, deployment, quality gates, and automated checks.",
+      "color": "#6610f2",
+      "textColor": "#FFFFFF"
+    },
+    {
+      "name": "maintenance",
+      "description": "Repository cleanup, refactors, dependency housekeeping, and maintenance.",
+      "color": "#adb5bd",
+      "textColor": "#1c1c1c"
+    }
+  ]
+}

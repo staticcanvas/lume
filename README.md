@@ -2,15 +2,22 @@
 
 ![Lume Banner](https://r2os.staticcanvas.me/logos/lume/lume-banner.svg)
 
-[![gitlab-license](https://img.shields.io/gitlab/license/staticcanvas/lume?style=flat-square&logo=gitlab&labelColor=%231c1c1c&color=%230087af&logoColor=%23ffffff)](https://gitlab.com/staticcanvas/lume)
-[![gitlab-pipeline](https://img.shields.io/gitlab/pipeline-status/staticcanvas/lume?style=flat-square&logo=gitlab&labelColor=%231c1c1c&color=%230087af&logoColor=%23ffffff)](https://gitlab.com/staticcanvas/lume)
-[![codecov](https://codecov.io/gl/staticcanvas/lume/branch/v0.20.3/graph/badge.svg?token=RSEZ733CSB)](https://codecov.io/gl/staticcanvas/lume)
-[![gitlab-issues](https://img.shields.io/gitlab/issues/open/staticcanvas/lume?style=flat-square&logo=gitlab&labelColor=%231c1c1c&color=%230087af&logoColor=%23ffffff)](https://gitlab.com/staticcanvas/lume)
+[![license](https://img.shields.io/gitlab/license/staticcanvas/lume?style=flat-square&logo=gitlab&labelColor=%231c1c1c&color=%230087af&logoColor=%23ffffff)](https://gitlab.com/staticcanvas/lume)
+[![gitlab-pipeline](https://img.shields.io/gitlab/pipeline-status/staticcanvas/lume?style=flat-square&logo=gitlab&labelColor=%231c1c1c&color=%230087af&logoColor=%23ffffff)](https://gitlab.com/staticcanvas/lume/-/pipelines)
+[![codecov](https://codecov.io/gl/staticcanvas/lume/branch/v0.27.3/graph/badge.svg?token=RSEZ733CSB)](https://codecov.io/gl/staticcanvas/lume)
+[![documentation](https://img.shields.io/badge/docs-online-0087af?style=flat-square&logo=gitbook&logoColor=ffffff)](https://staticcanvas.gitlab.io/lume)
+[![gitlab-issues](https://img.shields.io/gitlab/issues/open/staticcanvas/lume?style=flat-square&logo=gitlab&labelColor=%231c1c1c&color=%230087af&logoColor=%23ffffff)](https://gitlab.com/staticcanvas/lume/-/work_items?sort=created_date&state=opened&first_page_size=20)
+
+[![gitlab-release](https://img.shields.io/gitlab/v/release/staticcanvas/lume?style=flat-square&logo=gitlab&labelColor=%231c1c1c&color=%230087af&logoColor=%23ffffff)](https://gitlab.com/staticcanvas/lume/-/releases/permalink/latest)
+[![gitlab-tag](https://img.shields.io/gitlab/v/tag/staticcanvas/lume?sort=semver&style=flat-square&logo=gitlab&labelColor=%231c1c1c&color=%230087af&logoColor=%23ffffff)](https://gitlab.com/staticcanvas/lume/-/tags)
 
 [![npm-version](https://img.shields.io/npm/v/@staticcanvas/lume?style=flat-square&logo=npm&labelColor=%231c1c1c&color=%230087af&logoColor=%23ffffff)](https://www.npmjs.com/package/@staticcanvas/lume)
+[![npm-downloads](https://img.shields.io/npm/dw/@staticcanvas/lume?style=flat-square&logo=npm&labelColor=%231c1c1c&color=%230087af&logoColor=%23ffffff)](https://www.npmjs.com/package/@staticcanvas/lume)
+
 [![jsr-version](https://img.shields.io/jsr/v/%40staticcanvas/lume?style=flat-square&logo=jsr&labelColor=%231c1c1c&color=%230087af&logoColor=%23ffffff)](https://jsr.io/%40staticcanvas/lume)
 [![jsdelivr-hitsperweek](https://img.shields.io/jsdelivr/npm/hw/@staticcanvas/lume?style=flat-square&logo=jsdelivr&labelColor=%231c1c1c&color=%230087af&logoColor=%23ffffff)](https://cdn.jsdelivr.net/package/npm/@staticcanvas/lume)
-[![runtime-badge](https://gitlab.com/api/v4/projects/staticcanvas%2Flume/jobs/artifacts/v0.20.2/raw/runtime-badge-flat.svg?job=generate-runtime-badge)](https://gitlab.com/api/v4/projects/staticcanvas%2Flume/jobs/artifacts/develop/raw/runtime-badge-flat.svg?job=generate-runtime-badge)
+
+[![runtime-badge](https://gitlab.com/api/v4/projects/staticcanvas%2Flume/jobs/artifacts/v0.27.3/raw/runtime-badge-flat.svg?job=generate-runtime-badge)](https://gitlab.com/api/v4/projects/staticcanvas%2Flume/jobs/artifacts/develop/raw/runtime-badge-flat.svg?job=generate-runtime-badge)
 
 > **Lume** is a lightweight, zero-dependency JavaScript tooltip engine providing mutation-aware DOM lifecycle management, collision detection, and hardware-accelerated positioning.
 
@@ -18,7 +25,7 @@
 
 ---
 
-> Read the full documentation [here](https://staticcanvas.github.io/lume/api-reference/)
+> Read the full documentation [here](https://staticcanvas.gitlab.io/lume/)
 
 <details>
 <summary><strong>📚Table of Contents</strong></summary>
@@ -36,10 +43,11 @@
   - [1. Declarative Markup](#1-declarative-markup)
     - [Basic Tooltip](#basic-tooltip)
     - [Tooltip with Header Title & Direction](#tooltip-with-header-title-direction)
+    - [Priority-Aware Automatic Placement](#priority-aware-automatic-placement)
     - [Custom Offset Distance](#custom-offset-distance)
-    - [Lightweight Formatting (`data-lume-content`)](#lightweight-formatting-data-lume-content)
-    - [Inline Help Trigger (`lume-inline`)](#inline-help-trigger-lume-inline)
-    - [Custom Element Variant (`data-lume-class`)](#custom-element-variant-data-lume-class)
+    - [Lightweight Formatting (data-lume-content)](#lightweight-formatting-data-lume-content)
+    - [Inline Help Trigger (lume-inline)](#inline-help-trigger-lume-inline)
+    - [Custom Element Variant (data-lume-class)](#custom-element-variant-data-lume-class)
   - [2. Programmatic Control](#2-programmatic-control)
   - [3. Dynamic DOM & SPA Lifecycle](#3-dynamic-dom-spa-lifecycle)
     - [Dynamic Vanilla JS Insertion](#dynamic-vanilla-js-insertion)
@@ -56,7 +64,7 @@
   - [Data Attributes](#data-attributes)
   - [Instance Methods](#instance-methods)
   - [CSS Variables](#css-variables)
-- [License](#license)
+  - [License](#license)
 
 </details>
 
