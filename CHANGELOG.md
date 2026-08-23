@@ -21,6 +21,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Published the registry-specific README as `README.md` in the staged package so npm and JSR display the intended package documentation.
 - Corrected copied GitLab metadata catalogs and configuration so they target Lume instead of TypeFlow.
 
+### Changed
+
+- Documented the glmeta script responsibilities and added a root README tools reference for repository metadata, CI runtime, badge, release-download, and generic-package automation.
+
 ## [0.25.0]
 
 > 2026-08-19

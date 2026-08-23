@@ -25,10 +25,12 @@
 
 ---
 
-> Read the full documentation [here](https://staticcanvas.gitlab.io/lume/)
+> 🔹 Read the full documentation [here](https://staticcanvas.gitlab.io/lume/)
+
+> 🔹 Use the playground [here](https://staticcanvas.gitlab.io/lume/playground/)
 
 <details>
-<summary><strong>📚Table of Contents</strong></summary>
+<summary><strong>📚 Table of Contents</strong></summary>
 
 - [Features](#features)
 - [Architecture](#architecture)
@@ -59,6 +61,9 @@
   - [5. Custom Animation Recipes](#5-custom-animation-recipes)
     - [Smooth Scale & Fade In](#smooth-scale-fade-in)
     - [Custom Transition Duration](#custom-transition-duration)
+- [Tools](#tools)
+  - [Repository metadata automation](#repository-metadata-automation)
+  - [CI and release scripts](#ci-and-release-scripts)
 - [API Reference](#api-reference)
   - [Constructor Options](#constructor-options)
   - [Data Attributes](#data-attributes)
@@ -68,7 +73,7 @@
 
 </details>
 
-## Features
+## **Features**
 
 - **Ultra-Lightweight & Zero-Dependency**: Pure vanilla JavaScript with no runtime overhead.
 - **Single-Node DOM Recycling**: Reuses a single `.lume-tooltip` node across all triggers to eliminate DOM bloat and thrashing.
@@ -88,7 +93,7 @@
 
 ---
 
-## Architecture
+## **Architecture**
 
 Lume operates as a singleton or instance-based manager that binds declarative HTML5 data attributes to viewport-aware positioning routines. DOM additions and removals are intercepted using a `MutationObserver` to prevent memory leaks and orphan tooltip instances.
 
@@ -108,7 +113,7 @@ flowchart TD
 
 ---
 
-## Installation
+## **Installation**
 
 ### Package Manager
 
@@ -166,7 +171,7 @@ Metrics include activation and dismissal counts, show/reposition timing, active 
 
 ---
 
-## Quick Start
+## **Quick Start**
 
 ### 1. Include Stylesheet & JavaScript
 
@@ -191,7 +196,7 @@ Or via HTML:
 
 ---
 
-## Practical Examples
+## **Practical Examples**
 
 ### 1. Declarative Markup
 
@@ -463,7 +468,32 @@ Override CSS custom properties on `:root` or `.lume-tooltip`:
 
 ---
 
-## API Reference
+## **Tools**
+
+Repository automation is stored under [`tools/`](tools/). The scripts support CI release metadata, generated badges, and repeatable repository maintenance.
+
+### Repository metadata automation
+
+[`tools/glmeta`](tools/glmeta/README.md) is the repository-local metadata automation suite. Its public runner calculates the next version from Conventional Commits, synchronizes `package.json` and `jsr.jsonc`, rebuilds this README's centered project header, updates the table of contents, and can optionally synchronize the GitLab project description, topics, and labels.
+
+Preview local metadata changes without writing files:
+
+```powershell
+./tools/glmeta/run.ps1 -DryRun
+```
+
+Remote GitLab changes are opt-in and use `GITLAB_API_KEY`. Configuration, command switches, script responsibilities, and dry-run examples are documented in the [glmeta reference](tools/glmeta/README.md).
+
+### CI and release scripts
+
+| Script                                                           | Purpose                                                                                                                                    |
+| ---------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| [`Calculate-Runtime.ps1`](tools/Calculate-Runtime.ps1)           | Calculates elapsed pipeline runtime from `CI_PIPELINE_CREATED_AT` for generated release metadata.                                          |
+| [`Generate-Badge.ps1`](tools/Generate-Badge.ps1)                 | Generates flat or `for-the-badge` SVG status badges with configurable labels, colors, messages, and an optional icon.                      |
+| [`Get-ReleaseDownloads.ps1`](tools/Get-ReleaseDownloads.ps1)     | Collects GitLab releases, tags, and generic-package files and writes the release-download data consumed by the documentation site.         |
+| [`Request-GenericPackage.ps1`](tools/Request-GenericPackage.ps1) | Resolves a GitLab generic package and returns its files with metadata and browser download URLs. It is used by `Get-ReleaseDownloads.ps1`. |
+
+## **API Reference**
 
 ### Constructor Options
 
