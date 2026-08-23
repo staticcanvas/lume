@@ -1,4 +1,4 @@
-<div align="center">
+<div align="left">
 
 ![Lume Banner](https://r2os.staticcanvas.me/logos/lume/lume-banner.svg)
 
@@ -474,7 +474,7 @@ Repository automation is stored under [`tools/`](tools/). The scripts support CI
 
 ### Repository metadata automation
 
-[`tools/glmeta`](tools/glmeta/README.md) is the repository-local metadata automation suite. Its public runner calculates the next version from Conventional Commits, synchronizes `package.json` and `jsr.jsonc`, rebuilds this README's centered project header, updates the table of contents, and can optionally synchronize the GitLab project description, topics, and labels.
+[`tools/glmeta`](tools/glmeta/README.md) is the repository-local metadata automation suite. Its public runner calculates the next version from Conventional Commits, synchronizes `package.json` and `jsr.jsonc`, rebuilds this README's centered project header, updates the table of contents, generates marker-bounded changelog and release notes, offers a reviewed interactive commit workflow, and can optionally synchronize the GitLab project description, topics, and labels.
 
 Preview local metadata changes without writing files:
 
@@ -482,7 +482,33 @@ Preview local metadata changes without writing files:
 ./tools/glmeta/run.ps1 -DryRun
 ```
 
+For day-to-day work, start with the interactive command center:
+
+```powershell
+./tools/glmeta/run.ps1 menu
+```
+
+The usual repository workflow is:
+
+1. Choose **Local metadata** to preview or synchronize versions, the generated README header, and the table of contents.
+2. Choose **Conventional Commit** to select a type, scope, and exact files. glmeta suggests paths from the scope configuration, then shows the subject, extracted release note, diff totals, and patch before staging anything.
+3. Use `./tools/glmeta/run.ps1 -glo` for enriched one-line history, or add `-CommitScope core` to show only commits whose parsed Conventional Commit scope is exactly `core`.
+4. Preview changelog and release notes with `./tools/glmeta/run.ps1 -UpdateReleaseDocs -DryRun`. Entries include a linked short commit hash and GitLab `@username` mention by default.
+5. Create a CI-ignored checkpoint with `./tools/glmeta/run.ps1 -Tag -Snapshot`, then use `./tools/glmeta/run.ps1 -Tag` for the reviewed production tag and publishing pipeline.
+
+Use `./tools/glmeta/run.ps1 help` for the grouped manual or `./tools/glmeta/run.ps1 help CommitScope` for parameter-specific guidance. Every writing or remote workflow offers a preview path; GitLab synchronization is never enabled by the default local run.
+
 Remote GitLab changes are opt-in and use `GITLAB_API_KEY`. Configuration, command switches, script responsibilities, and dry-run examples are documented in the [glmeta reference](tools/glmeta/README.md).
+
+Run `./tools/glmeta/run.ps1 -Commit` to select a Conventional Commit type and scope, accept or replace the configured description, review the subject and changed files, and explicitly confirm submission.
+
+Run `./tools/glmeta/run.ps1 -glo` for the read-only detailed Git history view with enriched one-line commits, branch and upstream state, aggregate history statistics, and current worktree details.
+
+Run `./tools/glmeta/run.ps1 help` for the colored terminal manual or `./tools/glmeta/run.ps1 help <parameter>` for full behavior, constraints, interactions, and examples for an individual runner parameter. Direct `help.ps1` invocation remains available for reuse.
+
+Run `./tools/glmeta/run.ps1 menu` to open the reusable interactive command center. It covers local metadata, releases, merge requests, GitLab synchronization, Conventional Commits, snapshot and production tags, Git history, and help, with workflow-specific safe defaults and command review before execution.
+
+Use `./tools/glmeta/run.ps1 -Tag -Snapshot` for a pushed checkpoint tag ignored by CI, or `./tools/glmeta/run.ps1 -Tag` for a strict SemVer production tag that starts publishing and release pipelines. Add `-DryRun` to either command for a non-writing review.
 
 ### CI and release scripts
 

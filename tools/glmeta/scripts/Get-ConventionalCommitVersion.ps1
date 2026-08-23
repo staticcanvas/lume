@@ -66,17 +66,17 @@ function Get-ConventionalCommitVersion {
         $parts = $commit -split [char]0x1f, 2
         $subject = $parts[0].Trim()
         $body = if ($parts.Count -gt 1) { $parts[1] } else { '' }
-        $match = [Regex]::Match($subject, $subjectPattern, [RegexOptions]::IgnoreCase)
+        $parsedCommit = ConvertFrom-ConventionalCommit -Subject $subject -Body $body
 
-        if (($match.Success -and $match.Groups['breaking'].Success) -or [Regex]::IsMatch($body, $footerPattern)) {
+        if ($parsedCommit.Breaking) {
             $bumpType = 'major'
             break
         }
-        if ($match.Success -and $minorLookup.Contains($match.Groups['type'].Value)) {
+        if ($parsedCommit.IsConventional -and $minorLookup.Contains($parsedCommit.Type)) {
             $bumpType = 'minor'
             continue
         }
-        if ($bumpType -eq 'none' -and $match.Success -and $patchLookup.Contains($match.Groups['type'].Value)) {
+        if ($bumpType -eq 'none' -and $parsedCommit.IsConventional -and $patchLookup.Contains($parsedCommit.Type)) {
             $bumpType = 'patch'
         }
     }

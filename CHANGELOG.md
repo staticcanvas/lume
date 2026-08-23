@@ -5,9 +5,33 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+
+### Added
+
+- Added opt-in glmeta changelog and release-note generation with protected manual content, Conventional Commit categorization, finalization support, automatic GitLab release baselines, and an explicit historical `FromTag` override.
+
 ## [0.28.0]
 
 > 2026-08-23
+
+<!-- glmeta:changelog:start -->
+
+### Added
+
+- Automate repository metadata chores. (`15ba379` — sgkens)
+
+### Changed
+
+- Finalize 0.28.0 changelog. (`cf44fe9` — sgkens)
+- Document repository automation tools. (`067eaec` — sgkens)
+
+### Fixed
+
+- Fixed the nested package-array issue in Invoke-GitLabPage. (`2b3c3e3` — sgkens)
+
+<!-- glmeta:changelog:end -->
 
 ### Added
 

@@ -7,16 +7,64 @@
 #>
 [CmdletBinding()]
 param(
+    [Parameter(Position = 0)]
+    [ValidateSet('help', 'menu')]
+    [string]$Command,
+    [switch]$Help,
+    [switch]$Menu,
+    [Parameter(Position = 1)]
+    [Alias('Param')]
+    [string]$HelpParameter,
     [switch]$SkipVersion,
     [switch]$SkipReadmeMetadata,
     [switch]$SkipTableOfContents,
+    [switch]$UpdateReleaseDocs,
+    [switch]$FinalizeRelease,
+    [switch]$UpdateMergeRequest,
+    [string]$ReleaseVersion,
+    [string]$FromTag,
+    [string]$MergeTargetBranch = 'main',
+    [switch]$IncludeCommitHash = $true,
+    [switch]$IncludeAuthor = $true,
     [switch]$SyncGitLabMetadata,
     [switch]$DeleteMissingLabels,
+    [switch]$Commit,
+    [string]$CommitType,
+    [string]$CommitScope,
+    [string]$CommitDescription,
+    [string[]]$CommitFiles,
+    [switch]$CommitAll,
+    [switch]$Tag,
+    [switch]$Snapshot,
+    [ValidatePattern('^v?\d+\.\d+\.\d+$')][string]$TagVersion,
+    [Alias('glo')][switch]$GitLog,
+    [ValidateRange(1, 500)][int]$GitLogCount = 25,
+    [switch]$GitLogAll,
+    [switch]$GitLogNoMerges,
     [switch]$DryRun
 )
 
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
+
+if ($Command -eq 'help' -or $Help -or $PSBoundParameters.ContainsKey('HelpParameter')) {
+    $helpScript = [System.IO.Path]::Combine($PSScriptRoot, 'help.ps1')
+    if (-not [string]::IsNullOrWhiteSpace($HelpParameter) -and $HelpParameter -ine 'help') {
+        & $helpScript -Param $HelpParameter
+    } else {
+        & $helpScript
+    }
+    return
+}
+
+if ($Command -eq 'menu' -or $Menu) {
+    $menuScriptsRoot = [System.IO.Path]::Combine($PSScriptRoot, 'scripts')
+    . ([System.IO.Path]::Combine($menuScriptsRoot, 'asciitokenizer.ps1'))
+    . ([System.IO.Path]::Combine($menuScriptsRoot, 'smenu.ps1'))
+    . ([System.IO.Path]::Combine($menuScriptsRoot, 'Invoke-GlmetaMenu.ps1'))
+    Invoke-GlmetaMenu -RunnerPath $PSCommandPath -ConfigPath ([System.IO.Path]::Combine($PSScriptRoot, 'repo_config.json'))
+    return
+}
 
 $asciiBanner = @'
           /$$                           /$$
@@ -36,12 +84,19 @@ $repositoryRoot = [System.IO.Path]::GetFullPath([System.IO.Path]::Combine($PSScr
 $scriptsRoot = [System.IO.Path]::Combine($PSScriptRoot, 'scripts')
 . ([System.IO.Path]::Combine($scriptsRoot, 'asciitokenizer.ps1'))
 . ([System.IO.Path]::Combine($scriptsRoot, 'lazylog.ps1'))
+. ([System.IO.Path]::Combine($scriptsRoot, 'ConvertFrom-ConventionalCommit.ps1'))
 . ([System.IO.Path]::Combine($scriptsRoot, 'Get-ConventionalCommitVersion.ps1'))
 . ([System.IO.Path]::Combine($scriptsRoot, 'Update-JSLibSemver.ps1'))
 . ([System.IO.Path]::Combine($scriptsRoot, 'jsheader.ps1'))
 . ([System.IO.Path]::Combine($scriptsRoot, 'New-MarkdownTOC.ps1'))
+. ([System.IO.Path]::Combine($scriptsRoot, 'Update-ReleaseDocumentation.ps1'))
+. ([System.IO.Path]::Combine($scriptsRoot, 'Update-MergeRequestDocumentation.ps1'))
+. ([System.IO.Path]::Combine($scriptsRoot, 'smenu.ps1'))
+. ([System.IO.Path]::Combine($scriptsRoot, 'Invoke-RepositoryCommit.ps1'))
+. ([System.IO.Path]::Combine($scriptsRoot, 'Write-PrettyGitLog.ps1'))
+. ([System.IO.Path]::Combine($scriptsRoot, 'Invoke-RepositoryTag.ps1'))
 
-$reportRows = [System.Collections.Generic.List[object]]::new(4)
+$reportRows = [System.Collections.Generic.List[object]]::new(7)
 $failure = $null
 $stopwatch = [System.Diagnostics.Stopwatch]::StartNew()
 
@@ -60,6 +115,23 @@ foreach ($line in @(ConvertTo-GradientAsciiLines -TokenObject $bannerTokens -Mod
     [Console]::WriteLine($line)
 }
 [Console]::WriteLine('')
+if ($GitLog) {
+    Write-PrettyGitLog -RepositoryRoot $repositoryRoot -Count $GitLogCount -All:$GitLogAll -NoMerges:$GitLogNoMerges -Scope $CommitScope
+    return
+}
+if ($Snapshot -and -not $Tag) { throw '-Snapshot requires -Tag.' }
+if (-not [string]::IsNullOrWhiteSpace($TagVersion) -and -not $Tag) { throw '-TagVersion requires -Tag.' }
+if ($Tag) {
+    $tagParameters = @{
+        RepositoryRoot = $repositoryRoot
+        ConfigPath = [System.IO.Path]::Combine($PSScriptRoot, 'repo_config.json')
+        Snapshot = $Snapshot
+        DryRun = $DryRun
+    }
+    if (-not [string]::IsNullOrWhiteSpace($TagVersion)) { $tagParameters.Version = $TagVersion }
+    $null = Invoke-RepositoryTag @tagParameters
+    return
+}
 [Console]::WriteLine((Format-AnsiText -Text 'ACTION LOG' -Color @(0, 200, 255) -Bold))
 
 if ($SkipVersion) {
@@ -114,6 +186,61 @@ if ($SkipTableOfContents) {
     }
 }
 
+if (-not ($UpdateReleaseDocs -or $FinalizeRelease)) {
+    Write-LazyLog -Level skip -Title 'RELEASE' -Message 'Release-document generation was not requested.' -Log
+    Add-ReportRow -State 'SKIP' -Label 'RELEASE' -Detail 'release-document generation not requested'
+} else {
+    try {
+        $rangeMessage = if ($FromTag) { "the explicit $FromTag baseline" } else { 'the latest reachable GitLab release tag' }
+        Write-LazyLog -Level act -Title 'RELEASE' -Message "Generating changelog and release notes from $rangeMessage." -Log
+        $releaseParameters = @{
+            RepositoryRoot = $repositoryRoot
+            Finalize       = $FinalizeRelease
+            IncludeCommitHash = $IncludeCommitHash
+            IncludeAuthor  = $IncludeAuthor
+            DryRun         = $DryRun
+        }
+        if (-not [string]::IsNullOrWhiteSpace($FromTag)) { $releaseParameters.FromTag = $FromTag }
+        if (-not [string]::IsNullOrWhiteSpace($ReleaseVersion)) { $releaseParameters.Version = $ReleaseVersion }
+        if (-not [string]::IsNullOrWhiteSpace($CommitScope)) { $releaseParameters.Scope = $CommitScope }
+        $null = @(Update-ReleaseDocumentation @releaseParameters *>&1)
+        $modeDetail = if ($DryRun) { 'release documentation previewed' } elseif ($FinalizeRelease) { 'release documentation finalized' } else { 'draft release documentation synchronized' }
+        Write-LazyLog -Level suc -Title 'RELEASE' -Message $modeDetail -Log
+        Add-ReportRow -State 'OK' -Label 'RELEASE' -Detail $modeDetail
+    } catch {
+        Write-LazyLog -Level fail -Title 'RELEASE' -Message $_.Exception.Message -Log
+        Add-ReportRow -State 'FAIL' -Label 'RELEASE' -Detail $_.Exception.Message
+        if ($null -eq $failure) { $failure = $_ }
+    }
+}
+
+if (-not $UpdateMergeRequest) {
+    Write-LazyLog -Level skip -Title 'MR' -Message 'Merge-request generation was not requested.' -Log
+    Add-ReportRow -State 'SKIP' -Label 'MR' -Detail 'merge-request generation not requested'
+} else {
+    try {
+        Write-LazyLog -Level act -Title 'MR' -Message 'Generating mr.md from its managed template sections.' -Log
+        $mergeRequestParameters = @{
+            RepositoryRoot   = $repositoryRoot
+            TargetBranch     = $MergeTargetBranch
+            IncludeCommitHash = $IncludeCommitHash
+            IncludeAuthor    = $IncludeAuthor
+            DryRun           = $DryRun
+        }
+        if (-not [string]::IsNullOrWhiteSpace($FromTag)) { $mergeRequestParameters.FromTag = $FromTag }
+        if (-not [string]::IsNullOrWhiteSpace($ReleaseVersion)) { $mergeRequestParameters.Version = $ReleaseVersion }
+        if (-not [string]::IsNullOrWhiteSpace($CommitScope)) { $mergeRequestParameters.Scope = $CommitScope }
+        $null = @(Update-MergeRequestDocumentation @mergeRequestParameters *>&1)
+        $modeDetail = if ($DryRun) { 'merge-request documentation previewed' } else { 'merge-request documentation synchronized' }
+        Write-LazyLog -Level suc -Title 'MR' -Message $modeDetail -Log
+        Add-ReportRow -State 'OK' -Label 'MR' -Detail $modeDetail
+    } catch {
+        Write-LazyLog -Level fail -Title 'MR' -Message $_.Exception.Message -Log
+        Add-ReportRow -State 'FAIL' -Label 'MR' -Detail $_.Exception.Message
+        if ($null -eq $failure) { $failure = $_ }
+    }
+}
+
 if (-not $SyncGitLabMetadata) {
     Write-LazyLog -Level skip -Title 'GITLAB' -Message 'Remote synchronization was not requested.' -Log
     Add-ReportRow -State 'SKIP' -Label 'GITLAB' -Detail 'remote synchronization not requested'
@@ -128,6 +255,36 @@ if (-not $SyncGitLabMetadata) {
     } catch {
         Write-LazyLog -Level fail -Title 'GITLAB' -Message $_.Exception.Message -Log
         Add-ReportRow -State 'FAIL' -Label 'GITLAB' -Detail $_.Exception.Message
+        if ($null -eq $failure) { $failure = $_ }
+    }
+}
+
+if (-not $Commit) {
+    Write-LazyLog -Level skip -Title 'COMMIT' -Message 'Interactive commit was not requested.' -Log
+    Add-ReportRow -State 'SKIP' -Label 'COMMIT' -Detail 'interactive commit not requested'
+} elseif ($null -ne $failure) {
+    Write-LazyLog -Level skip -Title 'COMMIT' -Message 'Skipped because an earlier action failed.' -Log
+    Add-ReportRow -State 'SKIP' -Label 'COMMIT' -Detail 'earlier action failed'
+} else {
+    try {
+        Write-LazyLog -Level act -Title 'COMMIT' -Message 'Preparing a Conventional Commit review.' -Log
+        $commitParameters = @{
+            RepositoryRoot = $repositoryRoot
+            ConfigPath     = [System.IO.Path]::Combine($PSScriptRoot, 'repo_config.json')
+            DryRun         = $DryRun
+        }
+        if (-not [string]::IsNullOrWhiteSpace($CommitType)) { $commitParameters.Type = $CommitType }
+        if (-not [string]::IsNullOrWhiteSpace($CommitScope)) { $commitParameters.Scope = $CommitScope }
+        if (-not [string]::IsNullOrWhiteSpace($CommitDescription)) { $commitParameters.Description = $CommitDescription }
+        if (@($CommitFiles).Count) { $commitParameters.Files = $CommitFiles }
+        if ($CommitAll) { $commitParameters.All = $true }
+        $commitResult = Invoke-RepositoryCommit @commitParameters
+        $commitDetail = if ($commitResult.Submitted) { "submitted | $($commitResult.Subject)" } elseif ($DryRun) { "previewed | $($commitResult.Subject)" } else { 'cancelled by user' }
+        Write-LazyLog -Level $(if ($commitResult.Submitted) { 'suc' } else { 'skip' }) -Title 'COMMIT' -Message $commitDetail -Log
+        Add-ReportRow -State $(if ($commitResult.Submitted) { 'OK' } else { 'SKIP' }) -Label 'COMMIT' -Detail $commitDetail
+    } catch {
+        Write-LazyLog -Level fail -Title 'COMMIT' -Message $_.Exception.Message -Log
+        Add-ReportRow -State 'FAIL' -Label 'COMMIT' -Detail $_.Exception.Message
         if ($null -eq $failure) { $failure = $_ }
     }
 }

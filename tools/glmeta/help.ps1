@@ -1,0 +1,182 @@
+<#
+.SYNOPSIS
+    Displays the glmeta terminal manual.
+.DESCRIPTION
+    Renders a colored overview for run.ps1 or detailed knowledge and examples
+    for one parameter. Parameter lookup is case-insensitive and accepts aliases.
+.PARAMETER Param
+    Runner parameter or alias to explain in detail.
+.EXAMPLE
+    ./tools/glmeta/help.ps1
+.EXAMPLE
+    ./tools/glmeta/help.ps1 -Param glo
+#>
+[CmdletBinding()]
+param(
+    [Alias('Parameter')]
+    [string]$Param
+)
+
+Set-StrictMode -Version Latest
+$ErrorActionPreference = 'Stop'
+
+$scriptsRoot = [System.IO.Path]::Combine($PSScriptRoot, 'scripts')
+. ([System.IO.Path]::Combine($scriptsRoot, 'asciitokenizer.ps1'))
+
+$asciiBanner = @'
+          /$$                           /$$
+          | $$                          | $$
+  /$$$$$$ | $$ /$$$$$$/$$$$   /$$$$$$  /$$$$$$    /$$$$$$
+ /$$__  $$| $$| $$_  $$_  $$ /$$__  $$|_  $$_/   |____  $$
+| $$  \ $$| $$| $$ \ $$ \ $$| $$$$$$$$  | $$      /$$$$$$$
+| $$  | $$| $$| $$ | $$ | $$| $$_____/  | $$ /$$ /$$__  $$
+|  $$$$$$$| $$| $$ | $$ | $$|  $$$$$$$  |  $$$$/|  $$$$$$$
+\____  $$|__/|__/ |__/ |__/ \_______/   \___/   \_______/
+      /$$ / glmeta manual
+|  $$$$$$/  Repository automation reference
+ \______/   ./help.ps1 -Param <name>
+'@
+
+function New-HelpEntry {
+    param(
+        [string]$Name, [string]$Type, [string]$Default, [string]$Summary,
+        [string]$Details, [string]$Example, [string[]]$Aliases = @(),
+        [string]$Values = 'Not restricted', [string]$Interactions = 'None.'
+    )
+    [pscustomobject]@{
+        Name = $Name; Type = $Type; Default = $Default; Summary = $Summary
+        Details = $Details; Example = $Example; Aliases = $Aliases
+        Values = $Values; Interactions = $Interactions
+    }
+}
+
+$entries = @(
+    New-HelpEntry 'Command' 'string' 'unset' 'Select a positional runner command.' 'Provides command-style routing without duplicating implementation in run.ps1. Help opens the manual and menu opens the interactive command center.' './tools/glmeta/run.ps1 menu' -Values 'help or menu.' -Interactions 'The help command accepts an optional second positional parameter name.'
+    New-HelpEntry 'Help' 'switch' 'false' 'Open the complete glmeta manual.' 'Dispatches directly to help.ps1 and exits before the metadata runner initializes.' './tools/glmeta/run.ps1 -Help' -Interactions 'Combine with -Param to open one detailed parameter page.'
+    New-HelpEntry 'Menu' 'switch' 'false' 'Open the interactive glmeta command center.' 'Dispatches to the persistent Show-SMenu workflow interface. Each workflow collects relevant options, prints the exact runner command, and requires review before execution.' './tools/glmeta/run.ps1 menu' -Interactions 'Requires an interactive terminal. Escape returns to the preceding menu or exits from the command center.'
+    New-HelpEntry 'HelpParameter' 'string' 'unset' 'Select a detailed parameter manual page.' 'Passes a parameter name or alias to help.ps1. The Param alias supplies the command-style spelling.' './tools/glmeta/run.ps1 help -Param Commit' -Aliases @('Param') -Values 'Any run.ps1 parameter name or alias.' -Interactions 'Can be used with the help command or -Help. Using -Param help opens the overview.'
+    New-HelpEntry 'SkipVersion' 'switch' 'false' 'Skip SemVer and manifest synchronization.' 'Prevents Conventional Commit scanning and leaves package.json and jsr.jsonc versions unchanged.' './tools/glmeta/run.ps1 -SkipVersion' -Interactions 'Does not disable header or TOC generation.'
+    New-HelpEntry 'SkipReadmeMetadata' 'switch' 'false' 'Skip the generated README project header.' 'Leaves the leading centered README metadata block unchanged.' './tools/glmeta/run.ps1 -SkipReadmeMetadata' -Interactions 'Does not disable README table-of-contents generation.'
+    New-HelpEntry 'SkipTableOfContents' 'switch' 'false' 'Skip README table-of-contents generation.' 'Leaves the marker-managed table of contents unchanged.' './tools/glmeta/run.ps1 -SkipTableOfContents' -Interactions 'Does not disable README header generation.'
+    New-HelpEntry 'UpdateReleaseDocs' 'switch' 'false' 'Generate draft changelog and release notes.' 'Updates only glmeta marker-bounded content using commits after the selected release baseline.' './tools/glmeta/run.ps1 -UpdateReleaseDocs -DryRun' -Interactions 'FromTag, ReleaseVersion, IncludeCommitHash, IncludeAuthor, and DryRun alter this action.'
+    New-HelpEntry 'FinalizeRelease' 'switch' 'false' 'Generate finalized, dated release documentation.' 'Implies release-document generation and writes the result beneath the finalized version heading.' './tools/glmeta/run.ps1 -FinalizeRelease -ReleaseVersion 0.29.0' -Interactions 'ReleaseVersion can override the calculated package version.'
+    New-HelpEntry 'UpdateMergeRequest' 'switch' 'false' 'Generate the working merge-request document.' 'Seeds mr.md when missing and updates its generated identity and change-list regions while preserving manual sections.' './tools/glmeta/run.ps1 -UpdateMergeRequest -MergeTargetBranch main' -Interactions 'FromTag, ReleaseVersion, MergeTargetBranch, IncludeCommitHash, IncludeAuthor, and DryRun alter this action.'
+    New-HelpEntry 'ReleaseVersion' 'string' 'calculated package version' 'Override the displayed release version.' 'Supplies an explicit SemVer identity to release and merge-request document generation.' './tools/glmeta/run.ps1 -FinalizeRelease -ReleaseVersion 0.29.0' -Values 'SemVer without a leading v, for example 0.29.0.' -Interactions 'Used only by requested release or merge-request actions.'
+    New-HelpEntry 'FromTag' 'string' 'action-specific baseline' 'Select an explicit reachable Git baseline.' 'Overrides automatic range selection. Release documents normally use the latest reachable GitLab release; merge-request generation normally uses the latest stable tag.' './tools/glmeta/run.ps1 -UpdateReleaseDocs -FromTag v0.27.3' -Interactions 'The ref must resolve and be an ancestor of HEAD.'
+    New-HelpEntry 'MergeTargetBranch' 'string' 'main' 'Set the merge-request target branch.' 'Controls the target branch written into generated mr.md metadata.' './tools/glmeta/run.ps1 -UpdateMergeRequest -MergeTargetBranch develop' -Interactions 'Used only with UpdateMergeRequest.'
+    New-HelpEntry 'IncludeCommitHash' 'switch' 'true' 'Include linked short hashes in generated change lists.' 'Each short hash is a Markdown link to its GitLab commit; explicitly pass :$false to omit it.' './tools/glmeta/run.ps1 -UpdateReleaseDocs -IncludeCommitHash:$false' -Values '$true or $false.' -Interactions 'Affects release and merge-request document generation.'
+    New-HelpEntry 'IncludeAuthor' 'switch' 'true' 'Include GitLab author mentions in generated change lists.' 'A valid username is emitted as @username for GitLab auto-linking; names containing spaces remain plain text.' './tools/glmeta/run.ps1 -UpdateReleaseDocs -IncludeAuthor:$false' -Values '$true or $false.' -Interactions 'Affects release and merge-request document generation.'
+    New-HelpEntry 'SyncGitLabMetadata' 'switch' 'false' 'Synchronize configured GitLab project metadata.' 'Applies the configured description, topics, and managed project labels using the token environment variable.' './tools/glmeta/run.ps1 -SyncGitLabMetadata -DryRun' -Interactions 'Remote access requires GITLAB_API_KEY. DryRun suppresses writes.'
+    New-HelpEntry 'DeleteMissingLabels' 'switch' 'false' 'Delete managed GitLab labels absent from config.' 'Expands synchronization to remove remote project labels not present in the authoritative catalog.' './tools/glmeta/run.ps1 -SyncGitLabMetadata -DeleteMissingLabels -DryRun' -Interactions 'Has effect only with SyncGitLabMetadata. Preview with DryRun first.'
+    New-HelpEntry 'Commit' 'switch' 'false' 'Open the reviewed Conventional Commit workflow.' 'Selects type, exact scope, and files; previews the subject, extracted release note, totals, and patch before staging only reviewed paths.' './tools/glmeta/run.ps1 -Commit' -Interactions 'CommitType, CommitScope, CommitDescription, CommitFiles, and CommitAll control selection. DryRun never stages or commits.'
+    New-HelpEntry 'CommitType' 'string' 'interactive configured default' 'Supply the Conventional Commit type.' 'Bypasses the type menu and validates the value against commit.types in repo_config.json.' './tools/glmeta/run.ps1 -Commit -CommitType feat' -Values 'Configured values such as feat, fix, docs, refactor, perf, test, build, ci, chore, or revert.' -Interactions 'Requires Commit to execute the workflow.'
+    New-HelpEntry 'CommitScope' 'string' 'interactive configured default' 'Supply an exact Conventional Commit scope.' 'Suggests changed files using configured path patterns. The same value filters -glo, release documents, and merge-request changes by exact parsed scope.' './tools/glmeta/run.ps1 -glo -CommitScope core' -Values 'A configured scope or none.' -Interactions 'With Commit, none omits parentheses from the subject.'
+    New-HelpEntry 'CommitDescription' 'string' 'interactive configured default' 'Supply the commit subject description.' 'Bypasses the description prompt. The final Conventional Commit subject is limited to 100 characters and trailing periods are removed.' "./tools/glmeta/run.ps1 -Commit -CommitDescription 'add repository manual'" -Values 'One non-empty line.' -Interactions 'Requires Commit to execute the workflow.'
+    New-HelpEntry 'CommitFiles' 'string array' 'interactive selection' 'Stage only explicitly selected changed paths.' 'The review shows their diff and leaves every unselected change untouched.' "./tools/glmeta/run.ps1 -Commit -CommitFiles 'src/core.js','tests/core.test.js'" -Values 'Changed repository-relative paths.' -Interactions 'Requires Commit and cannot be combined with CommitAll.'
+    New-HelpEntry 'CommitAll' 'switch' 'false' 'Select every changed path for the commit.' 'Bypasses file selection but still previews the complete selection and requires confirmation.' './tools/glmeta/run.ps1 -Commit -CommitAll -DryRun' -Interactions 'Requires Commit and cannot be combined with CommitFiles.'
+    New-HelpEntry 'Tag' 'switch' 'false' 'Review, create, and push a release tag.' 'Runs as an exclusive action. It calculates the next Conventional Commit version unless TagVersion is supplied, verifies repository state, creates one annotated tag, and pushes only that tag ref to the configured remote.' './tools/glmeta/run.ps1 -Tag -DryRun' -Interactions 'Production tags trigger CI publishing and release jobs. DryRun performs no tag creation or push.'
+    New-HelpEntry 'Snapshot' 'switch' 'false' 'Append the configured snapshot suffix to a tag.' 'Creates a tag such as v0.28.0-snapshot. The repository CI SemVer rules intentionally ignore this suffix, so it acts as a pushed checkpoint without publishing or production release jobs.' './tools/glmeta/run.ps1 -Tag -Snapshot -DryRun' -Interactions 'Requires Tag. The configured suffix is read from repo_config.json.'
+    New-HelpEntry 'TagVersion' 'string' 'calculated next version' 'Override the version used for a tag.' 'Accepts a stable MAJOR.MINOR.PATCH value with an optional leading v. Prefix and snapshot suffix formatting remain configuration-driven.' './tools/glmeta/run.ps1 -Tag -TagVersion 0.29.0 -DryRun' -Values 'MAJOR.MINOR.PATCH or vMAJOR.MINOR.PATCH.' -Interactions 'Requires Tag. Manifest versions must match before an applied tag can be created.'
+    New-HelpEntry 'GitLog' 'switch' 'false' 'Open the exclusive detailed Git history view.' 'Prints repository state, enriched one-line commits, aggregate history details, and changed paths, then exits without running metadata actions.' './tools/glmeta/run.ps1 -glo' -Aliases @('glo') -Interactions 'GitLogCount, GitLogAll, and GitLogNoMerges alter this view.'
+    New-HelpEntry 'GitLogCount' 'integer' '25' 'Set the maximum displayed commit count.' 'Limits the number of commits parsed, rendered, and included in aggregate history totals.' './tools/glmeta/run.ps1 -glo -GitLogCount 75' -Values '1 through 500.' -Interactions 'Used only by GitLog/glo.'
+    New-HelpEntry 'GitLogAll' 'switch' 'false' 'Read history from every Git ref.' 'Adds git log --all so commits reachable from all local and remote refs can be displayed.' './tools/glmeta/run.ps1 -glo -GitLogAll' -Interactions 'Used only by GitLog/glo.'
+    New-HelpEntry 'GitLogNoMerges' 'switch' 'false' 'Omit merge commits from history.' 'Adds git log --no-merges before parsing the detailed history.' './tools/glmeta/run.ps1 -glo -GitLogNoMerges' -Interactions 'Used only by GitLog/glo.'
+    New-HelpEntry 'DryRun' 'switch' 'false' 'Preview supported actions without applying writes.' 'Passes preview mode into manifest, README, documentation, GitLab, and commit actions. Git history mode is always read-only.' './tools/glmeta/run.ps1 -DryRun' -Interactions 'Use with destructive or remote options before applying changes.'
+)
+
+function Get-HelpGroup {
+    param([Parameter(Mandatory)][string]$Name)
+    switch -Regex ($Name) {
+        '^(Command|Help|Menu|HelpParameter|DryRun)$' { return 'HELP AND EXECUTION' }
+        '^(SkipVersion|SkipReadmeMetadata|SkipTableOfContents)$' { return 'LOCAL METADATA' }
+        '^(UpdateReleaseDocs|FinalizeRelease|UpdateMergeRequest|ReleaseVersion|FromTag|MergeTargetBranch|IncludeCommitHash|IncludeAuthor)$' { return 'RELEASE AND MERGE REQUEST' }
+        '^(SyncGitLabMetadata|DeleteMissingLabels)$' { return 'GITLAB METADATA' }
+        '^(Commit|CommitType|CommitScope|CommitDescription|CommitFiles|CommitAll)$' { return 'CONVENTIONAL COMMIT' }
+        '^(Tag|Snapshot|TagVersion)$' { return 'TAGGING AND PUBLISHING' }
+        '^(GitLog|GitLogCount|GitLogAll|GitLogNoMerges)$' { return 'GIT HISTORY' }
+        default { return 'OTHER' }
+    }
+}
+
+$bannerTokens = ConvertTo-AsciiTokens -Lines ($asciiBanner -split '\r?\n') -Connectivity 8
+foreach ($line in @(ConvertTo-GradientAsciiLines -TokenObject $bannerTokens -Mode Horizontal -StartColor @(0, 180, 255) -EndColor @(255, 60, 180))) { [Console]::WriteLine($line) }
+[Console]::WriteLine('')
+
+function Write-ManualField([string]$Label, [string]$Value) {
+    [Console]::WriteLine("$(Format-AnsiText -Text $Label.PadRight(14) -Color @(145, 155, 175))$Value")
+}
+
+if (-not [string]::IsNullOrWhiteSpace($Param)) {
+    $lookup = $Param.TrimStart('-')
+    $entry = $entries | Where-Object { $_.Name -ieq $lookup -or $_.Aliases -icontains $lookup } | Select-Object -First 1
+    if ($null -eq $entry) {
+        $names = ($entries.Name | Sort-Object) -join ', '
+        throw "Unknown run.ps1 parameter '$Param'. Available parameters: $names"
+    }
+    [Console]::WriteLine((Format-AnsiText -Text "-$($entry.Name)" -Color @(0, 200, 255) -Bold))
+    [Console]::WriteLine((Format-AnsiText -Text $entry.Summary -Color @(220, 225, 235) -Bold))
+    [Console]::WriteLine('')
+    Write-ManualField 'GROUP' (Get-HelpGroup -Name $entry.Name)
+    Write-ManualField 'TYPE' $entry.Type
+    Write-ManualField 'DEFAULT' $entry.Default
+    Write-ManualField 'ALIASES' $(if ($entry.Aliases.Count) { ($entry.Aliases -join ', ') } else { 'none' })
+    Write-ManualField 'VALUES' $entry.Values
+    [Console]::WriteLine('')
+    [Console]::WriteLine((Format-AnsiText -Text 'DETAIL' -Color @(210, 120, 255) -Bold))
+    [Console]::WriteLine($entry.Details)
+    [Console]::WriteLine('')
+    [Console]::WriteLine((Format-AnsiText -Text 'INTERACTIONS' -Color @(210, 120, 255) -Bold))
+    [Console]::WriteLine($entry.Interactions)
+    [Console]::WriteLine('')
+    [Console]::WriteLine((Format-AnsiText -Text 'EXAMPLE' -Color @(80, 220, 150) -Bold))
+    [Console]::WriteLine("  $($entry.Example)")
+    return
+}
+
+[Console]::WriteLine((Format-AnsiText -Text 'GLMETA MANUAL' -Color @(0, 200, 255) -Bold))
+[Console]::WriteLine('Repository-local JavaScript metadata, release, GitLab, commit, and history automation.')
+[Console]::WriteLine('')
+Write-ManualField 'RUN' './tools/glmeta/run.ps1 [parameters]'
+Write-ManualField 'HELP' './tools/glmeta/run.ps1 help [parameter]'
+Write-ManualField 'MENU' './tools/glmeta/run.ps1 menu'
+Write-ManualField 'PARAM HELP' './tools/glmeta/help.ps1 -Param <name>'
+Write-ManualField 'HISTORY' './tools/glmeta/run.ps1 -glo'
+Write-ManualField 'COMMIT' './tools/glmeta/run.ps1 -Commit'
+[Console]::WriteLine('')
+[Console]::WriteLine((Format-AnsiText -Text 'PARAMETER GROUPS' -Color @(210, 120, 255) -Bold))
+$groupOrder = @('HELP AND EXECUTION', 'LOCAL METADATA', 'RELEASE AND MERGE REQUEST', 'GITLAB METADATA', 'CONVENTIONAL COMMIT', 'TAGGING AND PUBLISHING', 'GIT HISTORY', 'OTHER')
+foreach ($group in $groupOrder) {
+    $groupEntries = @($entries | Where-Object { (Get-HelpGroup -Name $_.Name) -eq $group })
+    if ($groupEntries.Count -eq 0) { continue }
+    [Console]::WriteLine('')
+    [Console]::WriteLine((Format-AnsiText -Text "  $group" -Color @(0, 200, 255) -Bold))
+    foreach ($entry in $groupEntries) {
+        $aliasText = if ($entry.Aliases.Count) { " / -$($entry.Aliases -join ', -')" } else { '' }
+        $name = "-$($entry.Name)$aliasText"
+        [Console]::WriteLine("    $(Format-AnsiText -Text $name.PadRight(30) -Color @(255, 195, 75))$($entry.Summary)")
+    }
+}
+[Console]::WriteLine('')
+[Console]::WriteLine((Format-AnsiText -Text 'EXAMPLES' -Color @(210, 120, 255) -Bold))
+$examples = @(
+    [pscustomobject]@{ Title = 'Open the interactive glmeta command center'; Command = './tools/glmeta/run.ps1 menu' }
+    [pscustomobject]@{ Title = 'Preview all default local metadata actions'; Command = './tools/glmeta/run.ps1 -DryRun' }
+    [pscustomobject]@{ Title = 'Apply the default local metadata actions'; Command = './tools/glmeta/run.ps1' }
+    [pscustomobject]@{ Title = 'Generate draft release documents from an explicit tag'; Command = './tools/glmeta/run.ps1 -UpdateReleaseDocs -FromTag v0.27.3' }
+    [pscustomobject]@{ Title = 'Finalize release documentation with an explicit version'; Command = './tools/glmeta/run.ps1 -FinalizeRelease -ReleaseVersion 0.29.0' }
+    [pscustomobject]@{ Title = 'Generate the merge-request working document'; Command = './tools/glmeta/run.ps1 -UpdateMergeRequest -MergeTargetBranch main' }
+    [pscustomobject]@{ Title = 'Preview GitLab metadata synchronization and label deletion'; Command = './tools/glmeta/run.ps1 -SyncGitLabMetadata -DeleteMissingLabels -DryRun' }
+    [pscustomobject]@{ Title = 'Open the interactive Conventional Commit workflow'; Command = './tools/glmeta/run.ps1 -Commit' }
+    [pscustomobject]@{ Title = 'Preview a commit with non-interactive values'; Command = "./tools/glmeta/run.ps1 -Commit -CommitType feat -CommitScope glmeta -CommitDescription 'add repository automation' -DryRun" }
+    [pscustomobject]@{ Title = 'Preview a snapshot checkpoint tag ignored by CI'; Command = './tools/glmeta/run.ps1 -Tag -Snapshot -DryRun' }
+    [pscustomobject]@{ Title = 'Preview a production publishing tag'; Command = './tools/glmeta/run.ps1 -Tag -TagVersion 0.29.0 -DryRun' }
+    [pscustomobject]@{ Title = 'Show 50 detailed commits across all refs'; Command = './tools/glmeta/run.ps1 -glo -GitLogCount 50 -GitLogAll' }
+    [pscustomobject]@{ Title = 'Open detailed help for one parameter or alias'; Command = './tools/glmeta/run.ps1 help glo' }
+)
+foreach ($example in $examples) {
+    [Console]::WriteLine('')
+    [Console]::WriteLine("  $(Format-AnsiText -Text $example.Title -Color @(220, 225, 235) -Bold)")
+    [Console]::WriteLine("    $(Format-AnsiText -Text $example.Command -Color @(80, 220, 150))")
+}
+[Console]::WriteLine('')
+[Console]::WriteLine((Format-AnsiText -Text "Use -Param for full behavior, constraints, interactions, and an example." -Color @(145, 155, 175)))

@@ -48,3 +48,4 @@ branding/dist
 
 # merge request templates
 mr.md
+!tools/glmeta/templates/mr.md

@@ -1,9 +1,9 @@
 function Update-JSHeader {
     <#
     .SYNOPSIS
-        Builds the centered README project header from repository metadata.
+        Builds the configured README project header from repository metadata.
     .DESCRIPTION
-        Replaces the leading div align="center" block in README.md. Project
+        Replaces the leading aligned div block in README.md. Project
         identity, package paths, badge presentation, URLs, and colors come from
         repo_config.json. The description comes from repo_meta.json and is also
         consumed by GitLab metadata synchronization.
@@ -64,6 +64,9 @@ function Update-JSHeader {
         $bannerUrl = $project.GetProperty('bannerUrl').GetString()
         $documentationUrl = $project.GetProperty('documentationUrl').GetString()
         $baseUri = $gitlab.GetProperty('baseUri').GetString().TrimEnd('/')
+        $alignmentElement = [System.Text.Json.JsonElement]::new()
+        $alignment = if ($header.TryGetProperty('alignment', [ref]$alignmentElement)) { $alignmentElement.GetString() } else { 'center' }
+        if ($alignment -notin @('left', 'center', 'right')) { throw "readmeHeader.alignment must be left, center, or right; received '$alignment'." }
         $badgeStyle = $header.GetProperty('badgeStyle').GetString()
         $badgeColor = $header.GetProperty('badgeColor').GetString().TrimStart('#').ToLowerInvariant()
         $labelColor = $header.GetProperty('labelColor').GetString().TrimStart('#').ToLowerInvariant()
@@ -91,7 +94,7 @@ function Update-JSHeader {
     $descriptionSuffix = $description.Substring($name.Length)
 
     $generatedHeader = @"
-<div align="center">
+<div align="$alignment">
 
 ![$name Banner]($bannerUrl)
 
@@ -120,8 +123,8 @@ function Update-JSHeader {
     $original = [System.IO.File]::ReadAllText($readmePath)
     $lineEnding = if ($original.Contains("`r`n")) { "`r`n" } else { "`n" }
     $generatedHeader = $generatedHeader.Replace("`r`n", "`n").Replace("`n", $lineEnding)
-    $pattern = '(?ms)\A<div align="center">\r?\n.*?\r?\n</div>'
-    if (-not [regex]::IsMatch($original, $pattern)) { throw 'The leading centered README header was not found.' }
+    $pattern = '(?ms)\A<div align="(?:left|center|right)">\r?\n.*?\r?\n</div>'
+    if (-not [regex]::IsMatch($original, $pattern)) { throw 'A leading aligned README header was not found.' }
     $content = [regex]::Replace($original, $pattern, [System.Text.RegularExpressions.MatchEvaluator]{ param($match) $generatedHeader.TrimEnd("`r", "`n") }, 1)
 
     if ($content -eq $original) {
@@ -130,7 +133,7 @@ function Update-JSHeader {
     }
     if ($DryRun) {
         Write-Output "Would rebuild README header for $latestTag."
-    } elseif ($PSCmdlet.ShouldProcess($readmePath, "Rebuild centered project header for $latestTag")) {
+    } elseif ($PSCmdlet.ShouldProcess($readmePath, "Rebuild $alignment-aligned project header for $latestTag")) {
         [System.IO.File]::WriteAllText($readmePath, $content, [System.Text.UTF8Encoding]::new($false))
         Write-Output "Rebuilt README header for $latestTag."
     }
