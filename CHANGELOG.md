@@ -5,7 +5,9 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [0.28.0]
+
+> 2026-08-23
 
 ### Added
 
@@ -15,20 +17,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Added an ANSI truecolor ASCII header, live LazyLog messages for every metadata action, and a separate color-coded final execution report.
 - Added a configuration-driven README header generator with shared project identity, badge styling, colors, package paths, and GitLab description metadata.
 
+### Changed
+
+- Documented the glmeta script responsibilities and added a root README tools reference for repository metadata, CI runtime, badge, release-download, and generic-package automation.
+
 ### Fixed
 
 - Preserved an explicitly requested tooltip direction during updates when trigger geometry is not measurable yet, while retaining smart collision handling after layout.
 - Published the registry-specific README as `README.md` in the staged package so npm and JSR display the intended package documentation.
 - Corrected copied GitLab metadata catalogs and configuration so they target Lume instead of TypeFlow.
-
-### Changed
-
-- Documented the glmeta script responsibilities and added a root README tools reference for repository metadata, CI runtime, badge, release-download, and generic-package automation.
+- Corrected GitLab release metadata generation so paginated package responses remain separate records instead of becoming a nested package array.
 
 ## [0.25.0]
 
 > 2026-08-19
-> [![codecov](https://codecov.io/gl/staticcanvas/lume/branch/v0.20.3/graph/badge.svg?token=RSEZ733CSB)](https://codecov.io/gl/staticcanvas/lume)
 
 ### Added
 
