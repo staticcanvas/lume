@@ -36,74 +36,74 @@ disableKinds = ['taxonomy', 'term']
     weight = 10
   [[menu.main]]
     name = 'Get started'
-    pageRef = '/getting-started/'
+    pageRef = '/getting-started'
     weight = 20
   [[menu.main]]
     name = 'Guides'
     identifier = 'guides'
-    pageRef = '/guides/'
+    pageRef = '/guides'
     weight = 30
   [[menu.main]]
     name = 'HTML attributes'
     parent = 'guides'
-    pageRef = '/guides/attributes/'
+    pageRef = '/guides/attributes'
     weight = 31
   [[menu.main]]
     name = 'Content formatting'
     parent = 'guides'
-    pageRef = '/guides/format/'
+    pageRef = '/guides/format'
     weight = 32
   [[menu.main]]
     name = 'Editor syntax support'
     parent = 'guides'
-    pageRef = '/guides/editor-syntax/'
+    pageRef = '/guides/editor-syntax'
     weight = 33
   [[menu.main]]
     name = 'Positioning'
     parent = 'guides'
-    pageRef = '/guides/positioning/'
+    pageRef = '/guides/positioning'
     weight = 34
   [[menu.main]]
     name = 'Integration lifecycle'
     parent = 'guides'
-    pageRef = '/guides/integration/'
+    pageRef = '/guides/integration'
     weight = 35
   [[menu.main]]
     name = 'Dynamic data'
     parent = 'guides'
-    pageRef = '/guides/integration/'
+    pageRef = '/guides/integration'
     weight = 36
   [[menu.main]]
     name = 'Motion and accessibility'
     parent = 'guides'
-    pageRef = '/guides/motion/'
+    pageRef = '/guides/motion'
     weight = 37
   [[menu.main]]
     name = 'Accessibility'
     parent = 'guides'
-    pageRef = '/guides/accessibility/'
+    pageRef = '/guides/accessibility'
     weight = 38
   [[menu.main]]
     name = 'API reference'
-    pageRef = '/api/'
+    pageRef = '/api'
     weight = 40
   [[menu.main]]
     name = 'Themes'
-    pageRef = '/themes/'
+    pageRef = '/themes'
     weight = 50
   [[menu.main]]
     name = 'Playground'
-    pageRef = '/playground/'
+    pageRef = '/playground'
     weight = 60
   [[menu.main]]
     name = 'Downloads'
-    pageRef = '/downloads/'
+    pageRef = '/downloads'
     weight = 65
   [[menu.main]]
     name = 'FAQ'
-    pageRef = '/faq/'
+    pageRef = '/faq'
     weight = 70
   [[menu.main]]
     name = 'Browser support'
-    pageRef = '/browser-support/'
+    pageRef = '/browser-support'
     weight = 80
