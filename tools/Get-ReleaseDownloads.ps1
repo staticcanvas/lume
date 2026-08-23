@@ -20,17 +20,23 @@ $publicProjectUrl = "https://gitlab.com/$projectPath"
 function Invoke-GitLabPage {
     param([Parameter(Mandatory = $true)][string]$Path)
 
-    $results = @()
+    $results = [System.Collections.Generic.List[object]]::new()
     $page = 1
     do {
         $separator = if ($Path.Contains('?')) { '&' } else { '?' }
         $uri = "$ApiUrl$Path${separator}per_page=100&page=$page"
-        $pageResults = @(Invoke-RestMethod -Uri $uri -Method Get -Headers @{ 'JOB-TOKEN' = $ApiToken })
-        $results += $pageResults
+        $pageResponse = Invoke-RestMethod -Uri $uri -Method Get -Headers @{ 'JOB-TOKEN' = $ApiToken }
+        $pageResultCount = 0
+        foreach ($pageResult in $pageResponse) {
+            $results.Add($pageResult)
+            $pageResultCount++
+        }
         $page++
-    } while ($pageResults.Count -eq 100)
+    } while ($pageResultCount -eq 100)
 
-    return $results
+    foreach ($result in $results) {
+        Write-Output $result
+    }
 }
 
 function Get-AssetKind {
