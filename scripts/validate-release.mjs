@@ -58,7 +58,9 @@ for (const source of ['dataset.metricsSrc', 'dataset.debugSrc']) {
   if (!docsRuntime.includes(source)) throw new Error(`Documentation runtime is missing ${source}.`);
 }
 if (docsRuntime.includes("runtimeSrc.replace('lume.mjs'")) {
-  throw new Error('Optional documentation modules must use explicit URLs instead of filename inference.');
+  throw new Error(
+    'Optional documentation modules must use explicit URLs instead of filename inference.'
+  );
 }
 
 const jsrManifest = readFileSync(join(projectRoot, 'jsr.jsonc'), 'utf8');
@@ -85,8 +87,15 @@ if (existsSync(releaseDataPath)) {
   if (!Array.isArray(releaseData.versions))
     throw new Error('Release metadata must contain a versions array.');
   for (const version of releaseData.versions) {
-    if (!version.version || !version.release_url || !version.source_url || !Array.isArray(version.assets)) {
-      throw new Error('Each release metadata entry requires version, release_url, source_url, and assets.');
+    if (
+      !version.version ||
+      !version.release_url ||
+      !version.source_url ||
+      !Array.isArray(version.assets)
+    ) {
+      throw new Error(
+        'Each release metadata entry requires version, release_url, source_url, and assets.'
+      );
     }
     for (const asset of version.assets) {
       if (!asset.name || !/^https:\/\//.test(asset.url))
