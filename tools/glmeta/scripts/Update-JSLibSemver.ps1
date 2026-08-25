@@ -1,7 +1,8 @@
 function Update-JSLibSemver {
     <#
     .SYNOPSIS
-        Synchronizes package.json and jsr.jsonc to one SemVer version.
+        Synchronizes package.json, jsr.jsonc, and the root package-lock.json
+        package identity to one SemVer version.
     #>
     [CmdletBinding(SupportsShouldProcess)]
     param(
@@ -35,6 +36,26 @@ function Update-JSLibSemver {
         } elseif ($PSCmdlet.ShouldProcess($path, "Set version to $Version")) {
             [System.IO.File]::WriteAllText($path, $updated, [System.Text.UTF8Encoding]::new($false))
             Write-Output "Updated $relativePath to $Version"
+        }
+    }
+
+    $lockPath = [System.IO.Path]::Combine($repositoryPath, 'package-lock.json')
+    if ([System.IO.File]::Exists($lockPath)) {
+        $lockContent = [System.IO.File]::ReadAllText($lockPath)
+        $rootPattern = '(?m)^(  "version"\s*:\s*")[^"]+("\s*,)$'
+        $packagePattern = '(?ms)("packages"\s*:\s*\{\s*""\s*:\s*\{\s*"name"\s*:\s*"[^"]+"\s*,\s*"version"\s*:\s*")[^"]+("\s*,)'
+        if (-not [regex]::IsMatch($lockContent, $rootPattern) -or -not [regex]::IsMatch($lockContent, $packagePattern)) {
+            throw "Unable to locate root package versions in 'package-lock.json'."
+        }
+        $updatedLock = [regex]::Replace($lockContent, $rootPattern, "`$1$Version`$2", 1)
+        $updatedLock = [regex]::Replace($updatedLock, $packagePattern, "`$1$Version`$2", 1)
+        if ($updatedLock -eq $lockContent) {
+            Write-Output "package-lock.json already uses $Version"
+        } elseif ($DryRun) {
+            Write-Output "Would update package-lock.json to $Version"
+        } elseif ($PSCmdlet.ShouldProcess($lockPath, "Set root package versions to $Version")) {
+            [System.IO.File]::WriteAllText($lockPath, $updatedLock, [System.Text.UTF8Encoding]::new($false))
+            Write-Output "Updated package-lock.json to $Version"
         }
     }
 }

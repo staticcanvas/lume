@@ -394,7 +394,7 @@ if (-not $Commit) {
         if (-not [string]::IsNullOrWhiteSpace($CommitScope)) { $commitParameters.Scope = $CommitScope }
         if (-not [string]::IsNullOrWhiteSpace($CommitDescription)) { $commitParameters.Description = $CommitDescription }
         if ($prepReleaseDefaultCommitSelection) {
-            $releaseFileSet = [System.Collections.Generic.HashSet[string]]::new(@('package.json', 'jsr.jsonc', 'CHANGELOG.md', 'release-notes.md', 'README.md', 'README-npm.md'), [System.StringComparer]::Ordinal)
+            $releaseFileSet = [System.Collections.Generic.HashSet[string]]::new(@('package.json', 'package-lock.json', 'jsr.jsonc', 'CHANGELOG.md', 'release-notes.md', 'README.md', 'README-npm.md'), [System.StringComparer]::Ordinal)
             $changedReleaseFiles = @(& git -C $repositoryRoot status --porcelain=v1 --untracked-files=all) | ForEach-Object {
                 if ($_.Length -gt 3) { $_.Substring(3).Trim('"') }
             } | Where-Object { $releaseFileSet.Contains($_) }

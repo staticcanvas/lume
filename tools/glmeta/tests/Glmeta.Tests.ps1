@@ -8,6 +8,7 @@ BeforeAll {
         'Test-ReadmeStructure.ps1',
         'ConvertFrom-ConventionalCommit.ps1',
         'Get-ConventionalCommitVersion.ps1',
+        'Update-JSLibSemver.ps1',
         'Invoke-RepositoryCommit.ps1',
         'Invoke-RepositoryTag.ps1',
         'Invoke-GitLabMergeRequest.ps1',
@@ -141,6 +142,34 @@ Describe 'Get-ConventionalCommitVersion' {
         $result.Version | Should -Be '1.3.1'
         $result.LastTag | Should -Be 'v1.2.3-release'
         $result.BumpType | Should -Be 'minor'
+    }
+}
+
+Describe 'Update-JSLibSemver' {
+    It 'synchronizes both root package-lock identities' {
+        $repo = Join-Path $TestDrive 'manifest-repo'
+        New-TestRepository -Root $repo
+        $lock = @'
+{
+  "name": "@fixture/library",
+  "version": "0.1.0",
+  "lockfileVersion": 3,
+  "packages": {
+    "": {
+      "name": "@fixture/library",
+      "version": "0.1.0",
+      "license": "MIT"
+    }
+  }
+}
+'@
+        [System.IO.File]::WriteAllText((Join-Path $repo 'package-lock.json'), $lock)
+        Update-JSLibSemver -RepositoryRoot $repo -Version 1.2.0 -Confirm:$false | Out-Null
+        $document = [System.Text.Json.JsonDocument]::Parse([System.IO.File]::ReadAllText((Join-Path $repo 'package-lock.json')))
+        try {
+            $document.RootElement.GetProperty('version').GetString() | Should -Be '1.2.0'
+            $document.RootElement.GetProperty('packages').GetProperty('').GetProperty('version').GetString() | Should -Be '1.2.0'
+        } finally { $document.Dispose() }
     }
 }
 
