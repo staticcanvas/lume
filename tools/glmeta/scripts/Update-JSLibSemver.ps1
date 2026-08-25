@@ -23,7 +23,11 @@ function Update-JSLibSemver {
         $path = [System.IO.Path]::Combine($repositoryPath, $relativePath)
         if (-not [System.IO.File]::Exists($path)) { throw "Required version file not found: $path" }
         $content = [System.IO.File]::ReadAllText($path)
-        $pattern = '(?m)^(\s*"version"\s*:\s*)"[^"]+"'
+        $pattern = if ($relativePath -eq 'package.json') {
+            '(?s)^(\s*\{\s*"name"\s*:\s*"[^"]+"\s*,\s*"version"\s*:\s*)"[^"]+"'
+        } else {
+            '("version"\s*:\s*)"[^"]+"'
+        }
         $versionMatches = [regex]::Matches($content, $pattern)
         if ($versionMatches.Count -ne 1) { throw "Expected one top-level version field in '$relativePath'; found $($versionMatches.Count)." }
         $updated = [regex]::Replace($content, $pattern, "`$1`"$Version`"", 1)
@@ -47,8 +51,8 @@ function Update-JSLibSemver {
         if (-not [regex]::IsMatch($lockContent, $rootPattern) -or -not [regex]::IsMatch($lockContent, $packagePattern)) {
             throw "Unable to locate root package versions in 'package-lock.json'."
         }
-        $updatedLock = [regex]::Replace($lockContent, $rootPattern, "`$1$Version`$2", 1)
-        $updatedLock = [regex]::Replace($updatedLock, $packagePattern, "`$1$Version`$2", 1)
+        $updatedLock = [regex]::Replace($lockContent, $rootPattern, "`${1}$Version`${2}", 1)
+        $updatedLock = [regex]::Replace($updatedLock, $packagePattern, "`${1}$Version`${2}", 1)
         if ($updatedLock -eq $lockContent) {
             Write-Output "package-lock.json already uses $Version"
         } elseif ($DryRun) {
