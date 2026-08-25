@@ -38,6 +38,18 @@ for (const marker of ['site.Data.releases', 'release_url', '.assets', '.url']) {
     throw new Error(`Downloads shortcode is missing metadata marker: ${marker}`);
 }
 
+const docsLayout = readFileSync(join(projectRoot, 'docs/layouts/_default/baseof.html'), 'utf8');
+const docsRuntime = readFileSync(join(projectRoot, 'docs/static/assets/docs.js'), 'utf8');
+for (const source of ['data-metrics-src', 'data-debug-src']) {
+  if (!docsLayout.includes(source)) throw new Error(`Documentation layout is missing ${source}.`);
+}
+for (const source of ['dataset.metricsSrc', 'dataset.debugSrc']) {
+  if (!docsRuntime.includes(source)) throw new Error(`Documentation runtime is missing ${source}.`);
+}
+if (docsRuntime.includes("runtimeSrc.replace('lume.mjs'")) {
+  throw new Error('Optional documentation modules must use explicit URLs instead of filename inference.');
+}
+
 const jsrManifest = readFileSync(join(projectRoot, 'jsr.jsonc'), 'utf8');
 const jsrVersion = jsrManifest.match(/^\s*"version"\s*:\s*"([^"]+)"/m)?.[1];
 if (!jsrVersion || jsrVersion !== packageVersion) {

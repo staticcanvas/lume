@@ -502,7 +502,7 @@ if (themeLab) {
     const instance = window.lumeInstance;
     if (!instance) return;
     if (controls.metrics.checked && !metricsController) {
-      metricsModulePromise ||= import(document.body.dataset.runtimeSrc.replace('lume.mjs', 'lume-metrics.mjs'));
+      metricsModulePromise ||= import(document.body.dataset.metricsSrc);
       try {
         const { createLumeMetrics } = await metricsModulePromise;
         if (controls.metrics.checked && instance === window.lumeInstance) {
@@ -521,7 +521,7 @@ if (themeLab) {
       renderMetrics();
     }
     if (controls.debug.checked && !debugController) {
-      debugModulePromise ||= import(document.body.dataset.runtimeSrc.replace('lume.mjs', 'lume-debug.mjs'));
+      debugModulePromise ||= import(document.body.dataset.debugSrc);
       try {
         const { createLumeDebug } = await debugModulePromise;
         if (controls.debug.checked && instance === window.lumeInstance) debugController = createLumeDebug(instance, { label: 'Playground', trace: true });

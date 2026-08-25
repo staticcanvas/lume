@@ -57,7 +57,7 @@
     <link rel="stylesheet" href="{{ "assets/format.css" | relURL }}?v={{ $cacheBust }}">
     {{ block "head" . }}{{ end }}
   </head>
-    <body data-package-version="{{ $version }}" data-search-index="{{ "index.json" | relURL }}?v={{ $cacheBust }}" data-runtime-src="{{ "webutil/libs/lume.esm.js" | relURL }}?v={{ $cacheBust }}">
+    <body data-package-version="{{ $version }}" data-search-index="{{ "index.json" | relURL }}?v={{ $cacheBust }}" data-runtime-src="{{ "webutil/libs/lume.esm.js" | relURL }}?v={{ $cacheBust }}" data-metrics-src="{{ "webutil/libs/lume-metrics.mjs" | relURL }}?v={{ $cacheBust }}" data-debug-src="{{ "webutil/libs/lume-debug.mjs" | relURL }}?v={{ $cacheBust }}">
     <a class="skip-link" href="#main-content">Skip to content</a>
     <header class="site-header"><div class="shell header-inner">
       <a class="brand" href="{{ "" | relURL }}" aria-label="Lume home"><img src="{{ "assets/branding/lume-logo.svg" | relURL }}" alt="" width="30" height="30"><span>Lume</span><small>v{{ $version }}</small></a>
