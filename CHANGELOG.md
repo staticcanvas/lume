@@ -21,6 +21,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Update glmeta document targets. ([be3dd8a](https://gitlab.com/staticcanvas/lume/-/commit/be3dd8adfe190d5559e4214818c3f793b3007e79) — @sgkens)
 - Update glmeta targets. ([adadac5](https://gitlab.com/staticcanvas/lume/-/commit/adadac5287327c1af6c7a3dee371c49d3775125b) — @sgkens)
 - Update readme.md codecov coverage tag. ([93f77e1](https://gitlab.com/staticcanvas/lume/-/commit/93f77e13f9356efa8a4e99da3eb2c4928f9a0b54) — @sgkens)
 - Synchronize debug bundles and sourcemaps. ([654477c](https://gitlab.com/staticcanvas/lume/-/commit/654477cdf16f163a16d66750b7119fdfe22f275f) — @sgkens)

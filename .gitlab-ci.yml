@@ -12,6 +12,8 @@ variables:
   AUTOMATOR_DEVOPS_REF: 'cec29eddec3c78342c75d7b18360a8da61db158a'
   NPM_CONFIG_CACHE: '$CI_PROJECT_DIR/.npm'
   NPM_CONFIG_PRODUCTION: 'false'
+  NPM_CONFIG_AUDIT: 'false'
+  NPM_CONFIG_PREFER_OFFLINE: 'true'
 
 cache:
   key: ${CI_COMMIT_REF_SLUG}
@@ -23,8 +25,8 @@ workflow:
     - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
     - if: '$CI_COMMIT_BRANCH && $CI_OPEN_MERGE_REQUESTS && $CI_PIPELINE_SOURCE == "push"'
       when: never
-    - if: '$CI_COMMIT_BRANCH == "main" || $CI_COMMIT_BRANCH == "develop"'
-    - if: '$CI_COMMIT_TAG =~ /^v?\d+\.\d+\.\d+(?:-(?:alpha|beta|rc|preview|prerelease|release)(?:\.\d+[a-z]*)?)?(?:\+[a-zA-Z0-9.-]+)?$/'
+    - if: '$CI_COMMIT_BRANCH == "main"'
+    - if: '$CI_COMMIT_TAG =~ /^v?\d+\.\d+\.\d+-release(?:\+[a-zA-Z0-9.-]+)?$/'
     - when: never
 
 .release_on_semver_tag:
@@ -47,6 +49,7 @@ stages:
 # ------------------------------------------------------
 lint:
   stage: lint
+  needs: []
   script:
     - echo "🔍 Linting code..."
     - npm ci
@@ -58,6 +61,7 @@ lint:
 # ------------------------------------------------------
 test:
   stage: test
+  needs: []
   script:
     - echo "🔵 Running tests..."
     - npm ci
@@ -70,6 +74,7 @@ test:
 coverage:
   stage: coverage
   extends: .release_on_semver_tag
+  needs: [test]
   script:
     - echo "🟣 Collecting test coverage..."
     - npm ci
@@ -83,10 +88,10 @@ coverage:
 # ------------------------------------------------------
 build:
   stage: build
-  needs: [test]
+  needs: []
   before_script:
     - echo "🔵 Preparing build..."
-    - apt-get update && apt-get install -y jq zip
+    - command -v jq >/dev/null 2>&1 && command -v zip >/dev/null 2>&1 || (apt-get update && apt-get install -y jq zip)
   script:
     - echo "🟢 Building package..."
     - VERSION=$(jq -r .version package.json)
@@ -516,6 +521,11 @@ pages:
   rules:
     - if: '$CI_COMMIT_BRANCH == "main"'
       when: on_success
+      needs:
+        - job: build
+          artifacts: true
+        - job: validate:release
+          artifacts: false
     - if: '$CI_COMMIT_TAG =~ /^v?\d+\.\d+\.\d+-release(?:\+[a-zA-Z0-9.-]+)?$/'
       when: on_success
       needs:
