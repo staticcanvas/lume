@@ -51,21 +51,21 @@ See the [theme reference]({{< relref "/themes" >}}) for all twenty included vari
 
 ## Attribute reference
 
-| Attribute | Type | Default | Description |
-| --- | --- | --- | --- |
-| `data-lume` | `string` | `''` | Primary tooltip content. |
-| `data-lume-content` | `string` | `''` | Text content override with optional Lume formatting tokens. |
-| `data-lume-title` | `string` | `''` | Optional header text with Lume formatting tokens. |
-| `data-lume-icon` | `string` | `''` | Optional application-owned SVG URL or `info` for Lume's outlined circular info icon. Invalid URL schemes are ignored. |
-| `data-lume-dot` | CSS color | `''` | Optional single-color status-dot fill; the presentation softens it to a pastel indicator. Invalid CSS colors are ignored. |
-| `data-lume-dot-position` | `left \| right \| top \| bottom` | `left` | Places the status dot around the tooltip shell. |
-| `data-lume-align` | `left \| center \| right` | `center` | Horizontal alignment for top and bottom placement. |
-| `data-lume-direction` | `auto \| top \| bottom \| left \| right` | `top` | Preferred placement direction; `auto` chooses the side with the most available room. |
-| `data-lume-priority` | Comma-separated directions | `top,bottom,right,left` | Ordered fallback sides used when `data-lume-direction="auto"`; the first side with enough room wins. |
-| `data-lume-offset` | `number` | Instance `offset` | Per-trigger distance override. |
-| `data-lume-class` | `string` | Instance `className` | Additional tooltip class. |
-| `data-lume-tier` | `minimal \| simple \| advanced` | Instance `tier` | Selects the tooltip density tier. |
-| `data-lume-motion` | `fade \| lift \| scale \| slide \| pop \| blur \| bounce \| swing \| flip \| none` | Instance `motion` | Per-trigger motion preset. |
-| `data-lume-action` | `hover \| click` | Instance `action` | Selects hover/focus or click/tap activation. |
-| `data-lume-intensity` | `0`–`3` | Instance `motionIntensity` | Per-trigger motion strength multiplier. |
-| `data-lume-smart` | `true \| false` | Instance `smart` | Enables or disables collision flipping for one trigger. |
+| Attribute                | Type                                                                               | Default                    | Description                                                                                                               |
+| ------------------------ | ---------------------------------------------------------------------------------- | -------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| `data-lume`              | `string`                                                                           | `''`                       | Primary tooltip content.                                                                                                  |
+| `data-lume-content`      | `string`                                                                           | `''`                       | Text content override with optional Lume formatting tokens.                                                               |
+| `data-lume-title`        | `string`                                                                           | `''`                       | Optional header text with Lume formatting tokens.                                                                         |
+| `data-lume-icon`         | `string`                                                                           | `''`                       | Optional application-owned SVG URL or `info` for Lume's outlined circular info icon. Invalid URL schemes are ignored.     |
+| `data-lume-dot`          | CSS color                                                                          | `''`                       | Optional single-color status-dot fill; the presentation softens it to a pastel indicator. Invalid CSS colors are ignored. |
+| `data-lume-dot-position` | `left \| right \| top \| bottom`                                                   | `left`                     | Places the status dot around the tooltip shell.                                                                           |
+| `data-lume-align`        | `left \| center \| right`                                                          | `center`                   | Horizontal alignment for top and bottom placement.                                                                        |
+| `data-lume-direction`    | `auto \| top \| bottom \| left \| right`                                           | `top`                      | Preferred placement direction; `auto` chooses the side with the most available room.                                      |
+| `data-lume-priority`     | Comma-separated directions                                                         | `top,bottom,right,left`    | Ordered fallback sides used when `data-lume-direction="auto"`; the first side with enough room wins.                      |
+| `data-lume-offset`       | `number`                                                                           | Instance `offset`          | Per-trigger distance override.                                                                                            |
+| `data-lume-class`        | `string`                                                                           | Instance `className`       | Additional tooltip class.                                                                                                 |
+| `data-lume-tier`         | `minimal \| simple \| advanced`                                                    | Instance `tier`            | Selects the tooltip density tier.                                                                                         |
+| `data-lume-motion`       | `fade \| lift \| scale \| slide \| pop \| blur \| bounce \| swing \| flip \| none` | Instance `motion`          | Per-trigger motion preset.                                                                                                |
+| `data-lume-action`       | `hover \| click`                                                                   | Instance `action`          | Selects hover/focus or click/tap activation.                                                                              |
+| `data-lume-intensity`    | `0`–`3`                                                                            | Instance `motionIntensity` | Per-trigger motion strength multiplier.                                                                                   |
+| `data-lume-smart`        | `true \| false`                                                                    | Instance `smart`           | Enables or disables collision flipping for one trigger.                                                                   |

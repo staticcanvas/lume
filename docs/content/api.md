@@ -39,7 +39,7 @@ The `require` condition resolves to `dist/lume.cjs`. CommonJS usage must run in 
 ### Browser and CDN
 
 ```html {title="index.html"}
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@staticcanvas/lume@0.25.0/src/lume.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@staticcanvas/lume@0.25.0/src/lume.css" />
 <script src="https://cdn.jsdelivr.net/npm/@staticcanvas/lume@0.25.0/dist/lume.js"></script>
 <script>
   const lume = new window.Lume();
@@ -78,68 +78,68 @@ const lume = new Lume();
 
 JSR resolves the source export declared in `jsr.jsonc`.
 
-| Export path | Environment | File | Purpose |
-| --- | --- | --- | --- |
-| `@staticcanvas/lume` | ESM | `dist/lume.mjs` | Default package import. |
-| `@staticcanvas/lume` | CommonJS | `dist/lume.cjs` | `require()` entrypoint. |
-| `@staticcanvas/lume` | Browser | `dist/lume.js` | UMD browser build and `window.Lume`. |
-| `@staticcanvas/lume/css` | ESM tooling | `src/lume.css` | Base tooltip stylesheet. |
-| `jsr:@staticcanvas/lume` | Deno / JSR | `src/lume.js` | JSR source export. |
+| Export path                  | Environment              | File                  | Purpose                                          |
+| ---------------------------- | ------------------------ | --------------------- | ------------------------------------------------ |
+| `@staticcanvas/lume`         | ESM                      | `dist/lume.mjs`       | Default package import.                          |
+| `@staticcanvas/lume`         | CommonJS                 | `dist/lume.cjs`       | `require()` entrypoint.                          |
+| `@staticcanvas/lume`         | Browser                  | `dist/lume.js`        | UMD browser build and `window.Lume`.             |
+| `@staticcanvas/lume/css`     | ESM tooling              | `src/lume.css`        | Base tooltip stylesheet.                         |
+| `jsr:@staticcanvas/lume`     | Deno / JSR               | `src/lume.js`         | JSR source export.                               |
 | `@staticcanvas/lume/metrics` | ESM / CommonJS / browser | `dist/lume-metrics.*` | Optional performance and lifecycle measurements. |
-| `@staticcanvas/lume/debug` | ESM / CommonJS / browser | `dist/lume-debug.*` | Optional Logcad-powered lifecycle diagnostics. |
+| `@staticcanvas/lume/debug`   | ESM / CommonJS / browser | `dist/lume-debug.*`   | Optional Logcad-powered lifecycle diagnostics.   |
 
 ## Options
 
-| Property | Type | Default | Description |
-| --- | --- | --- | --- |
-| `selector` | `string` | `'[data-lume], [data-lume-content]'` | Selector used to discover trigger elements. |
-| `offset` | `number` | `14` | Pixel distance between target and tooltip. |
-| `smart` | `boolean` | `true` | Select a fitting fallback before clamping coordinates to the boundary. |
-| `priority` | `Array<top \| bottom \| left \| right>` | `top,bottom,right,left` | Ordered sides used by automatic placement and smart fallback selection. |
-| `className` | `string` | `''` | Class appended to the generated tooltip. |
-| `tier` | `minimal \| simple \| advanced` | `simple` | Tooltip density and semantic layout tier. |
-| `motion` | `fade \| lift \| scale \| slide \| pop \| blur \| bounce \| swing \| flip \| none` | `fade` | Visual motion preset. |
-| `icon` | `string` | `''` | Optional application-owned SVG URL or `info` for the outlined circular info icon. |
-| `dot` | `string` | `''` | Optional CSS color for a circular status dot. |
-| `dotPosition` | `left \| right \| top \| bottom` | `left` | Position of the status dot. |
-| `align` | `left \| center \| right` | `center` | Horizontal alignment for top and bottom placement. |
-| `action` | `hover \| click` | `hover` | Trigger activation model; click supports mouse, touch, and keyboard activation. |
-| `motionIntensity` | `number` | `1` | Motion strength multiplier, clamped from `0` to `3`. |
-| `allowHTML` | `boolean` | `false` | Render trusted `data-lume-content` as HTML when explicitly enabled. |
-| `showDelay` | `number` | `0` | Milliseconds before showing. |
-| `hideDelay` | `number` | `0` | Milliseconds before hiding. |
-| `container` | `HTMLElement \| null` | `null` | Parent for the tooltip node; `document.body` when null. |
-| `boundary` | `HTMLElement \| null` | `null` | Element whose visible bounds constrain tooltip placement. |
-| `padding` | `number` | `10` | Minimum distance from the positioning boundary. |
-| `autoInit` | `boolean` | `true` | Automatically call `init()` and observe DOM mutations. |
-| `observeMutations` | `boolean` | `true` | Bind matching elements added after initialization; disable for large or externally managed DOM trees. |
+| Property           | Type                                                                               | Default                              | Description                                                                                           |
+| ------------------ | ---------------------------------------------------------------------------------- | ------------------------------------ | ----------------------------------------------------------------------------------------------------- |
+| `selector`         | `string`                                                                           | `'[data-lume], [data-lume-content]'` | Selector used to discover trigger elements.                                                           |
+| `offset`           | `number`                                                                           | `14`                                 | Pixel distance between target and tooltip.                                                            |
+| `smart`            | `boolean`                                                                          | `true`                               | Select a fitting fallback before clamping coordinates to the boundary.                                |
+| `priority`         | `Array<top \| bottom \| left \| right>`                                            | `top,bottom,right,left`              | Ordered sides used by automatic placement and smart fallback selection.                               |
+| `className`        | `string`                                                                           | `''`                                 | Class appended to the generated tooltip.                                                              |
+| `tier`             | `minimal \| simple \| advanced`                                                    | `simple`                             | Tooltip density and semantic layout tier.                                                             |
+| `motion`           | `fade \| lift \| scale \| slide \| pop \| blur \| bounce \| swing \| flip \| none` | `fade`                               | Visual motion preset.                                                                                 |
+| `icon`             | `string`                                                                           | `''`                                 | Optional application-owned SVG URL or `info` for the outlined circular info icon.                     |
+| `dot`              | `string`                                                                           | `''`                                 | Optional CSS color for a circular status dot.                                                         |
+| `dotPosition`      | `left \| right \| top \| bottom`                                                   | `left`                               | Position of the status dot.                                                                           |
+| `align`            | `left \| center \| right`                                                          | `center`                             | Horizontal alignment for top and bottom placement.                                                    |
+| `action`           | `hover \| click`                                                                   | `hover`                              | Trigger activation model; click supports mouse, touch, and keyboard activation.                       |
+| `motionIntensity`  | `number`                                                                           | `1`                                  | Motion strength multiplier, clamped from `0` to `3`.                                                  |
+| `allowHTML`        | `boolean`                                                                          | `false`                              | Render trusted `data-lume-content` as HTML when explicitly enabled.                                   |
+| `showDelay`        | `number`                                                                           | `0`                                  | Milliseconds before showing.                                                                          |
+| `hideDelay`        | `number`                                                                           | `0`                                  | Milliseconds before hiding.                                                                           |
+| `container`        | `HTMLElement \| null`                                                              | `null`                               | Parent for the tooltip node; `document.body` when null.                                               |
+| `boundary`         | `HTMLElement \| null`                                                              | `null`                               | Element whose visible bounds constrain tooltip placement.                                             |
+| `padding`          | `number`                                                                           | `10`                                 | Minimum distance from the positioning boundary.                                                       |
+| `autoInit`         | `boolean`                                                                          | `true`                               | Automatically call `init()` and observe DOM mutations.                                                |
+| `observeMutations` | `boolean`                                                                          | `true`                               | Bind matching elements added after initialization; disable for large or externally managed DOM trees. |
 
 ## Methods
 
-| Method | Parameters | Returns | Description |
-| --- | --- | --- | --- |
-| `init()` | none | `void` | Scan the document and bind matching elements. |
-| `show(element)` | `HTMLElement` | `void` | Populate, activate, and position the tooltip for an element. |
-| `update(element, values)` | `HTMLElement, Partial<LumeElementConfig>` | `void` | Update data attributes and refresh the tooltip when it is active. |
-| `hide()` | none | `void` | Hide the active tooltip and remove viewport listeners. |
-| `reposition()` | none | `void` | Recalculate the active tooltip coordinates. |
-| `destroy()` | none | `void` | Disconnect observers, remove listeners and remove the tooltip node. |
+| Method                    | Parameters                                | Returns | Description                                                         |
+| ------------------------- | ----------------------------------------- | ------- | ------------------------------------------------------------------- |
+| `init()`                  | none                                      | `void`  | Scan the document and bind matching elements.                       |
+| `show(element)`           | `HTMLElement`                             | `void`  | Populate, activate, and position the tooltip for an element.        |
+| `update(element, values)` | `HTMLElement, Partial<LumeElementConfig>` | `void`  | Update data attributes and refresh the tooltip when it is active.   |
+| `hide()`                  | none                                      | `void`  | Hide the active tooltip and remove viewport listeners.              |
+| `reposition()`            | none                                      | `void`  | Recalculate the active tooltip coordinates.                         |
+| `destroy()`               | none                                      | `void`  | Disconnect observers, remove listeners and remove the tooltip node. |
 
 ## CSS custom properties
 
-| Property | Default | Description |
-| --- | --- | --- |
-| `--lume-bg` | `#1a1a1b` | Tooltip background. |
-| `--lume-text` | `#ffffff` | Tooltip foreground. |
-| `--lume-accent` | `rgba(255,255,255,.15)` | Header divider and theme accent. |
-| `--lume-shadow` | `0 10px 15px -3px rgba(0,0,0,.25), ...` | Tooltip shadow. |
-| `--lume-radius` | `8px` | Container corner radius. |
-| `--lume-transition` | `180ms cubic-bezier(.4,0,.2,1)` | Opacity and visibility transition. |
-| `--lume-arrow-size` | `6px` | Directional arrow border size. |
-| `--lume-font-family` | System sans stack | Tooltip font family. |
-| `--lume-font-size` | `13px` | Tooltip base font size. |
-| `--lume-line-height` | `1.5` | Tooltip line height. |
-| `--lume-max-width` | `280px` | Maximum tooltip width. |
+| Property             | Default                                 | Description                        |
+| -------------------- | --------------------------------------- | ---------------------------------- |
+| `--lume-bg`          | `#1a1a1b`                               | Tooltip background.                |
+| `--lume-text`        | `#ffffff`                               | Tooltip foreground.                |
+| `--lume-accent`      | `rgba(255,255,255,.15)`                 | Header divider and theme accent.   |
+| `--lume-shadow`      | `0 10px 15px -3px rgba(0,0,0,.25), ...` | Tooltip shadow.                    |
+| `--lume-radius`      | `8px`                                   | Container corner radius.           |
+| `--lume-transition`  | `180ms cubic-bezier(.4,0,.2,1)`         | Opacity and visibility transition. |
+| `--lume-arrow-size`  | `6px`                                   | Directional arrow border size.     |
+| `--lume-font-family` | System sans stack                       | Tooltip font family.               |
+| `--lume-font-size`   | `13px`                                  | Tooltip base font size.            |
+| `--lume-line-height` | `1.5`                                   | Tooltip line height.               |
+| `--lume-max-width`   | `280px`                                 | Maximum tooltip width.             |
 
 ## Generated DOM
 
