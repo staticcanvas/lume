@@ -113,30 +113,30 @@ The same Playground window can be used to inspect the runtime contract below.
 
 ## Control reference
 
-| Control | Attribute | Values | Effect |
-| --- | --- | --- | --- |
-| Theme | `data-lume-class` | Twenty included theme classes | Selects the CSS token set. |
-| Action | `data-lume-action` / `action` | `hover`, `click` | Selects hover/focus or click/tap activation. |
-| Tooltip title | `data-lume-title` | Text | Sets the optional heading. |
-| Tooltip text | `data-lume` / `data-lume-content` | Text with Lume formatting tokens | Sets the tooltip body without parsing HTML. |
-| Formatting toolbar | Text selection | Supported wrapper buttons | Inserts a safe formatting wrapper around selected title or description text. |
-| Description mode | Text or HTML | `Text`, `HTML` | Selects token-parsed text editing or trusted HTML editing. |
-| HTML/CSS editor | HTML mode | HTML and CSS source | Provides syntax-highlighted, two-column HTML and CSS editing for application-owned tooltip content. |
-| Direction | `data-lume-direction` | `top`, `bottom`, `left`, `right` | Sets the preferred placement. |
-| Alignment | `data-lume-align` / `align` | `left`, `center`, `right` | Aligns top or bottom tooltips with the trigger edge. |
-| Motion | `data-lume-motion` | `fade`, `lift`, `scale`, `slide`, `pop`, `blur`, `bounce`, `swing`, `flip`, `none` | Selects the visual entry behavior. |
-| Offset | `data-lume-offset` | `0`–`64` | Sets the target-to-tooltip distance in pixels. |
-| Motion intensity | `data-lume-intensity` / `motionIntensity` | `0`–`3` | Scales the selected motion strength. |
-| Trusted HTML | `allowHTML` | Disabled by default | Renders application-owned `data-lume-content` as HTML. |
-| Icon | `icon` / `data-lume-icon` | Empty | Adds an application-owned SVG before the title. |
-| Global class | `className` | Empty | Adds a class to generated tooltips. |
-| Selector | `selector` | `[data-lume], [data-lume-content]` | Selects automatically bound elements. |
-| Smart collision | Instance option | Enabled or disabled | Flips the tooltip when the preferred side has insufficient space. |
-| Per-trigger smart collision | `data-lume-smart` | `true`, `false` | Overrides collision flipping for one trigger. |
-| Boundary padding | Instance option | `0`–`64` | Keeps the tooltip away from the positioning boundary. |
-| Container | Instance option | `document.body` or preview | Selects the tooltip parent and coordinate system. |
-| Boundary | Instance option | Viewport or preview | Selects the collision boundary. |
-| Show/hide delay | Instance options | `0`–`2000` milliseconds | Delays tooltip activation or dismissal. |
-| Lifecycle | `autoInit`, `observeMutations` | Enabled | Controls automatic binding and dynamic-node observation. |
+| Control                     | Attribute                                 | Values                                                                             | Effect                                                                                              |
+| --------------------------- | ----------------------------------------- | ---------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
+| Theme                       | `data-lume-class`                         | Twenty included theme classes                                                      | Selects the CSS token set.                                                                          |
+| Action                      | `data-lume-action` / `action`             | `hover`, `click`                                                                   | Selects hover/focus or click/tap activation.                                                        |
+| Tooltip title               | `data-lume-title`                         | Text                                                                               | Sets the optional heading.                                                                          |
+| Tooltip text                | `data-lume` / `data-lume-content`         | Text with Lume formatting tokens                                                   | Sets the tooltip body without parsing HTML.                                                         |
+| Formatting toolbar          | Text selection                            | Supported wrapper buttons                                                          | Inserts a safe formatting wrapper around selected title or description text.                        |
+| Description mode            | Text or HTML                              | `Text`, `HTML`                                                                     | Selects token-parsed text editing or trusted HTML editing.                                          |
+| HTML/CSS editor             | HTML mode                                 | HTML and CSS source                                                                | Provides syntax-highlighted, two-column HTML and CSS editing for application-owned tooltip content. |
+| Direction                   | `data-lume-direction`                     | `top`, `bottom`, `left`, `right`                                                   | Sets the preferred placement.                                                                       |
+| Alignment                   | `data-lume-align` / `align`               | `left`, `center`, `right`                                                          | Aligns top or bottom tooltips with the trigger edge.                                                |
+| Motion                      | `data-lume-motion`                        | `fade`, `lift`, `scale`, `slide`, `pop`, `blur`, `bounce`, `swing`, `flip`, `none` | Selects the visual entry behavior.                                                                  |
+| Offset                      | `data-lume-offset`                        | `0`–`64`                                                                           | Sets the target-to-tooltip distance in pixels.                                                      |
+| Motion intensity            | `data-lume-intensity` / `motionIntensity` | `0`–`3`                                                                            | Scales the selected motion strength.                                                                |
+| Trusted HTML                | `allowHTML`                               | Disabled by default                                                                | Renders application-owned `data-lume-content` as HTML.                                              |
+| Icon                        | `icon` / `data-lume-icon`                 | Empty                                                                              | Adds an application-owned SVG before the title.                                                     |
+| Global class                | `className`                               | Empty                                                                              | Adds a class to generated tooltips.                                                                 |
+| Selector                    | `selector`                                | `[data-lume], [data-lume-content]`                                                 | Selects automatically bound elements.                                                               |
+| Smart collision             | Instance option                           | Enabled or disabled                                                                | Flips the tooltip when the preferred side has insufficient space.                                   |
+| Per-trigger smart collision | `data-lume-smart`                         | `true`, `false`                                                                    | Overrides collision flipping for one trigger.                                                       |
+| Boundary padding            | Instance option                           | `0`–`64`                                                                           | Keeps the tooltip away from the positioning boundary.                                               |
+| Container                   | Instance option                           | `document.body` or preview                                                         | Selects the tooltip parent and coordinate system.                                                   |
+| Boundary                    | Instance option                           | Viewport or preview                                                                | Selects the collision boundary.                                                                     |
+| Show/hide delay             | Instance options                          | `0`–`2000` milliseconds                                                            | Delays tooltip activation or dismissal.                                                             |
+| Lifecycle                   | `autoInit`, `observeMutations`            | Enabled                                                                            | Controls automatic binding and dynamic-node observation.                                            |
 
 The generated source block includes the stylesheet link, trigger markup, Lume initialization, and the selected runtime options. Browser/CDN output is suitable for a single CodePen-style HTML example.

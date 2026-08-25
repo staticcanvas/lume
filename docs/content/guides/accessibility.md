@@ -53,10 +53,10 @@ Download cards retain a visible focus outline and a contrast change on focus. Re
 
 ## Reference
 
-| Behavior | Lume implementation | Configuration |
-| --- | --- | --- |
-| Keyboard access | Shows on focus and hides on blur. | Use a native interactive trigger. |
-| Screen-reader relationship | Adds `aria-describedby` while visible. | No option required. |
-| Escape dismissal | Hides the active tooltip. | No option required. |
-| Reduced motion | Disables transform and keyframe motion. | User agent `prefers-reduced-motion`. |
-| Untrusted content | Renders as text; raw HTML is not parsed. | Use `data-lume` or `data-lume-content`. |
+| Behavior                   | Lume implementation                      | Configuration                           |
+| -------------------------- | ---------------------------------------- | --------------------------------------- |
+| Keyboard access            | Shows on focus and hides on blur.        | Use a native interactive trigger.       |
+| Screen-reader relationship | Adds `aria-describedby` while visible.   | No option required.                     |
+| Escape dismissal           | Hides the active tooltip.                | No option required.                     |
+| Reduced motion             | Disables transform and keyframe motion.  | User agent `prefers-reduced-motion`.    |
+| Untrusted content          | Renders as text; raw HTML is not parsed. | Use `data-lume` or `data-lume-content`. |

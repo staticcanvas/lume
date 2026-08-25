@@ -47,35 +47,33 @@ Themes are CSS-only. Lume does not register themes or copy theme objects at runt
 ```
 
 ```html {title="index.html"}
-<button data-lume="Custom theme values" data-lume-class="lume-brand">
-  Branded tooltip
-</button>
+<button data-lume="Custom theme values" data-lume-class="lume-brand">Branded tooltip</button>
 ```
 
 ## Theme tokens
 
 These custom properties form the supported styling contract:
 
-| Token | Controls |
-| --- | --- |
-| `--lume-bg` | Tooltip and arrow background. |
-| `--lume-text` | Text color. |
-| `--lume-accent` | Header divider and accent color. |
-| `--lume-shadow` | Surface shadow. |
-| `--lume-radius` | Corner radius. |
-| `--lume-transition` | Opacity, visibility, and base transform timing. |
-| `--lume-arrow-size` | Arrow border size. |
-| `--lume-font-family` | Tooltip font family. |
-| `--lume-font-size` | Base font size. |
-| `--lume-line-height` | Base line height. |
-| `--lume-max-width` | Maximum content width. |
-| `--lume-motion-duration` | Motion animation duration. |
-| `--lume-panel` | Derived panel surface used by chips and structured content. |
-| `--lume-border` | Derived low-emphasis divider color. |
-| `--lume-border-hi` | Derived high-emphasis border color. |
-| `--lume-muted-safe` | Derived secondary text color for the active theme. |
-| `--lume-faint-safe` | Derived tertiary text color for the active theme. |
-| `--lume-accent-safe` | Derived accent text color for the active theme. |
+| Token                    | Controls                                                    |
+| ------------------------ | ----------------------------------------------------------- |
+| `--lume-bg`              | Tooltip and arrow background.                               |
+| `--lume-text`            | Text color.                                                 |
+| `--lume-accent`          | Header divider and accent color.                            |
+| `--lume-shadow`          | Surface shadow.                                             |
+| `--lume-radius`          | Corner radius.                                              |
+| `--lume-transition`      | Opacity, visibility, and base transform timing.             |
+| `--lume-arrow-size`      | Arrow border size.                                          |
+| `--lume-font-family`     | Tooltip font family.                                        |
+| `--lume-font-size`       | Base font size.                                             |
+| `--lume-line-height`     | Base line height.                                           |
+| `--lume-max-width`       | Maximum content width.                                      |
+| `--lume-motion-duration` | Motion animation duration.                                  |
+| `--lume-panel`           | Derived panel surface used by chips and structured content. |
+| `--lume-border`          | Derived low-emphasis divider color.                         |
+| `--lume-border-hi`       | Derived high-emphasis border color.                         |
+| `--lume-muted-safe`      | Derived secondary text color for the active theme.          |
+| `--lume-faint-safe`      | Derived tertiary text color for the active theme.           |
+| `--lume-accent-safe`     | Derived accent text color for the active theme.             |
 
 Keep tooltip text and background contrast accessible. For a project-specific theme, override only the tokens that need to differ and leave the remaining defaults intact.
 

@@ -624,7 +624,8 @@ export class Lume {
     // A zero-sized trigger has no reliable geometry to collision-test (for
     // example during a jsdom update or before layout). Preserve an explicit
     // direction in that state; automatic placement still resolves normally.
-    const canResolveCollision = config.direction === 'auto' || target.width > 0 || target.height > 0;
+    const canResolveCollision =
+      config.direction === 'auto' || target.width > 0 || target.height > 0;
     if (config.smart && canResolveCollision) {
       const spaceTop = coordinateY - boundaryTop;
       const spaceBottom = boundaryTop + boundaryHeight - coordinateBottom;
