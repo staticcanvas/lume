@@ -5,8 +5,9 @@ function Get-ConventionalCommitVersion {
     .SYNOPSIS
         Calculates the next SemVer version from Conventional Commits.
     .DESCRIPTION
-        Finds the latest stable SemVer tag reachable from HEAD, scans commits
-        since that tag, and applies the highest required bump exactly once.
+        Finds the latest supported SemVer or SemVer-release tag reachable from
+        HEAD, scans commits since that tag, and applies the highest required
+        bump exactly once.
     #>
     [CmdletBinding()]
     [OutputType([PSCustomObject])]
@@ -27,13 +28,13 @@ function Get-ConventionalCommitVersion {
 
     $lastTag = $null
     foreach ($candidate in $tagLines) {
-        if ([Regex]::IsMatch($candidate, '^v\d+\.\d+\.\d+$')) {
+        if ([Regex]::IsMatch($candidate, '^v\d+\.\d+\.\d+(?:-release)?$')) {
             $lastTag = [string]$candidate
             break
         }
     }
 
-    if ($lastTag -and $lastTag -match '^v(\d+)\.(\d+)\.(\d+)$') {
+    if ($lastTag -and $lastTag -match '^v(\d+)\.(\d+)\.(\d+)(?:-release)?$') {
         [int]$major = $Matches[1]
         [int]$minor = $Matches[2]
         [int]$patch = $Matches[3]
@@ -55,8 +56,6 @@ function Get-ConventionalCommitVersion {
 
     $minorLookup = [System.Collections.Generic.HashSet[string]]::new($MinorTypes, [System.StringComparer]::OrdinalIgnoreCase)
     $patchLookup = [System.Collections.Generic.HashSet[string]]::new($PatchTypes, [System.StringComparer]::OrdinalIgnoreCase)
-    $subjectPattern = '^(?<type>[a-z][a-z0-9-]*)(?:\([^)]*\))?(?<breaking>!)?:\s+\S'
-    $footerPattern = '(?im)^BREAKING[ -]CHANGE:\s*\S'
     $bumpType = 'none'
     $commitsScanned = 0
 
@@ -66,17 +65,17 @@ function Get-ConventionalCommitVersion {
         $parts = $commit -split [char]0x1f, 2
         $subject = $parts[0].Trim()
         $body = if ($parts.Count -gt 1) { $parts[1] } else { '' }
-        $match = [Regex]::Match($subject, $subjectPattern, [RegexOptions]::IgnoreCase)
+        $parsedCommit = ConvertFrom-ConventionalCommit -Subject $subject -Body $body
 
-        if (($match.Success -and $match.Groups['breaking'].Success) -or [Regex]::IsMatch($body, $footerPattern)) {
+        if ($parsedCommit.Breaking) {
             $bumpType = 'major'
             break
         }
-        if ($match.Success -and $minorLookup.Contains($match.Groups['type'].Value)) {
+        if ($parsedCommit.IsConventional -and $minorLookup.Contains($parsedCommit.Type)) {
             $bumpType = 'minor'
             continue
         }
-        if ($bumpType -eq 'none' -and $match.Success -and $patchLookup.Contains($match.Groups['type'].Value)) {
+        if ($bumpType -eq 'none' -and $parsedCommit.IsConventional -and $patchLookup.Contains($parsedCommit.Type)) {
             $bumpType = 'patch'
         }
     }

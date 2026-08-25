@@ -1,0 +1,78 @@
+{
+  "project": {
+    "name": "lume",
+    "displayName": "Lume",
+    "namespace": "staticcanvas",
+    "path": "staticcanvas/lume",
+    "artifactPath": "staticcanvas/Lume",
+    "defaultBranch": "develop",
+    "npmPackage": "@staticcanvas/lume",
+    "jsrPackage": "@staticcanvas/lume",
+    "bannerUrl": "https://r2os.staticcanvas.me/logos/lume/lume-banner.svg",
+    "documentationUrl": "https://staticcanvas.gitlab.io/lume"
+  },
+  "readmeHeader": {
+    "alignment": "left",
+    "badgeStyle": "flat-square",
+    "badgeColor": "#0087af",
+    "labelColor": "#1c1c1c",
+    "logoColor": "#ffffff",
+    "codecovToken": "RSEZ733CSB"
+  },
+  "readme": {
+    "requiredHeadings": [
+      { "level": 2, "name": "Features" },
+      { "level": 2, "name": "Architecture" },
+      { "level": 2, "name": "Installation" },
+      { "level": 2, "name": "Quick Start" },
+      { "level": 2, "name": "Practical Examples" },
+      { "level": 2, "name": "Tools" },
+      { "level": 2, "name": "API Reference" }
+    ]
+  },
+  "commit": {
+    "defaultType": "feat",
+    "defaultScope": "glmeta",
+    "defaultDescription": "update repository automation",
+    "types": [
+      { "name": "feat", "description": "add or change user-facing behavior" },
+      { "name": "fix", "description": "correct defective behavior" },
+      { "name": "docs", "description": "change documentation only" },
+      { "name": "refactor", "description": "restructure without behavior changes" },
+      { "name": "perf", "description": "improve runtime performance" },
+      { "name": "test", "description": "add or correct tests" },
+      { "name": "build", "description": "change build or dependencies" },
+      { "name": "ci", "description": "change continuous integration" },
+      { "name": "chore", "description": "perform repository maintenance" },
+      { "name": "revert", "description": "revert an earlier commit" }
+    ],
+    "scopes": [
+      { "name": "glmeta", "description": "repository metadata automation", "paths": ["tools/glmeta/**"] },
+      { "name": "core", "description": "library runtime", "paths": ["src/**", "tests/**", "index.html", "vite*.js"] },
+      { "name": "docs", "description": "documentation site and guides", "paths": ["docs/**", "public/**", "editors/**", "README*.md"] },
+      { "name": "release", "description": "versioning and release assets", "paths": ["CHANGELOG.md", "release-notes.md", "package*.json", "jsr.jsonc", "scripts/**"] },
+      { "name": "ci", "description": "pipeline configuration", "paths": [".gitlab-ci.yml", "ci-failures.md"] },
+      { "name": "none", "description": "omit the commit scope", "paths": ["**"] }
+    ],
+    "preview": {
+      "maxDiffLines": 240
+    }
+  },
+  "authors": {
+    "mappings": []
+  },
+  "tagging": {
+    "prefix": "v",
+    "releaseSuffix": "-release",
+    "remote": "origin"
+  },
+  "gitlab": {
+    "baseUri": "https://gitlab.com",
+    "projectId": "76108741",
+    "tokenEnvironmentVariable": "GITLAB_API_KEY"
+  },
+  "metadataSource": "repo_meta.json",
+  "labelScope": "project",
+  "defaultTextColor": "#FFFFFF",
+  "requestTimeoutSeconds": 30
+}
