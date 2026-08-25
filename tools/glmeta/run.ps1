@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-    Runs repeatable repository metadata maintenance for Lume.
+    Runs repeatable repository metadata maintenance for a consuming repository.
 .DESCRIPTION
     Synchronizes local repository metadata by default and renders one inline,
     colorized execution report. Remote GitLab synchronization remains opt-in.
@@ -8,19 +8,22 @@
 [CmdletBinding()]
 param(
     [Parameter(Position = 0)]
-    [ValidateSet('help', 'menu', 'doctor', 'status', 'version')]
+    [ValidateSet('help', 'menu', 'init', 'doctor', 'status', 'version', 'readme')]
     [string]$Command,
     [switch]$Help,
     [switch]$Menu,
+    [switch]$Init,
     [switch]$Doctor,
     [switch]$Status,
     [switch]$VersionReport,
+    [switch]$ValidateReadme,
     [Parameter(Position = 1)]
     [Alias('Param')]
     [string]$HelpParameter,
     [switch]$SkipVersion,
     [switch]$SkipReadmeMetadata,
     [switch]$SkipTableOfContents,
+    [switch]$SkipReadmeValidation,
     [switch]$UpdateReleaseDocs,
     [switch]$FinalizeRelease,
     [switch]$UpdateMergeRequest,
@@ -45,6 +48,7 @@ param(
     [ValidateRange(1, 500)][int]$GitLogCount = 25,
     [switch]$GitLogAll,
     [switch]$GitLogNoMerges,
+    [string]$ConfigPath,
     [switch]$DryRun
 )
 
@@ -61,12 +65,21 @@ if ($Command -eq 'help' -or $Help -or $PSBoundParameters.ContainsKey('HelpParame
     return
 }
 
+$gitRoot = @(& git -C $PSScriptRoot rev-parse --show-toplevel 2>$null)
+if ($LASTEXITCODE -ne 0 -or -not $gitRoot.Count) { throw 'glmeta must run from inside a Git repository.' }
+$repositoryRoot = [System.IO.Path]::GetFullPath(([string]$gitRoot[0]).Trim())
+$resolvedConfigPath = if ([string]::IsNullOrWhiteSpace($ConfigPath)) {
+    [System.IO.Path]::Combine($repositoryRoot, 'repo_config.json')
+} else {
+    [System.IO.Path]::GetFullPath($ConfigPath)
+}
+
 if ($Command -eq 'menu' -or $Menu) {
     $menuScriptsRoot = [System.IO.Path]::Combine($PSScriptRoot, 'scripts')
     . ([System.IO.Path]::Combine($menuScriptsRoot, 'asciitokenizer.ps1'))
     . ([System.IO.Path]::Combine($menuScriptsRoot, 'smenu.ps1'))
     . ([System.IO.Path]::Combine($menuScriptsRoot, 'Invoke-GlmetaMenu.ps1'))
-    Invoke-GlmetaMenu -RunnerPath $PSCommandPath -ConfigPath ([System.IO.Path]::Combine($PSScriptRoot, 'repo_config.json'))
+    Invoke-GlmetaMenu -RunnerPath $PSCommandPath -ConfigPath $resolvedConfigPath
     return
 }
 
@@ -84,11 +97,11 @@ $asciiBanner = @'
  \______/   Local by default; remote sync is opt-in
 '@
 
-$repositoryRoot = [System.IO.Path]::GetFullPath([System.IO.Path]::Combine($PSScriptRoot, '..', '..'))
 $scriptsRoot = [System.IO.Path]::Combine($PSScriptRoot, 'scripts')
 . ([System.IO.Path]::Combine($scriptsRoot, 'asciitokenizer.ps1'))
 . ([System.IO.Path]::Combine($scriptsRoot, 'lazylog.ps1'))
 . ([System.IO.Path]::Combine($scriptsRoot, 'Get-GlmetaConfiguration.ps1'))
+. ([System.IO.Path]::Combine($scriptsRoot, 'Initialize-GlmetaRepository.ps1'))
 . ([System.IO.Path]::Combine($scriptsRoot, 'ConvertFrom-ConventionalCommit.ps1'))
 . ([System.IO.Path]::Combine($scriptsRoot, 'Get-ConventionalCommitVersion.ps1'))
 . ([System.IO.Path]::Combine($scriptsRoot, 'Update-JSLibSemver.ps1'))
@@ -103,6 +116,7 @@ $scriptsRoot = [System.IO.Path]::Combine($PSScriptRoot, 'scripts')
 . ([System.IO.Path]::Combine($scriptsRoot, 'Write-GlmetaVersionReport.ps1'))
 . ([System.IO.Path]::Combine($scriptsRoot, 'Write-GlmetaRepositoryStatus.ps1'))
 . ([System.IO.Path]::Combine($scriptsRoot, 'Test-GlmetaRepository.ps1'))
+. ([System.IO.Path]::Combine($scriptsRoot, 'Test-ReadmeStructure.ps1'))
 
 $reportRows = [System.Collections.Generic.List[object]]::new(7)
 $failure = $null
@@ -123,17 +137,27 @@ foreach ($line in @(ConvertTo-GradientAsciiLines -TokenObject $bannerTokens -Mod
     [Console]::WriteLine($line)
 }
 [Console]::WriteLine('')
+if ($Command -eq 'init' -or $Init) {
+    $templateRoot = [System.IO.Path]::Combine($PSScriptRoot, 'templates', 'js')
+    $null = Initialize-GlmetaRepository -RepositoryRoot $repositoryRoot -TemplateRoot $templateRoot -DryRun:$DryRun -Confirm:$false
+    return
+}
 if ($Command -eq 'doctor' -or $Doctor) {
-    $doctorResult = Test-GlmetaRepository -RepositoryRoot $repositoryRoot -ConfigPath ([System.IO.Path]::Combine($PSScriptRoot, 'repo_config.json'))
+    $doctorResult = Test-GlmetaRepository -RepositoryRoot $repositoryRoot -ConfigPath $resolvedConfigPath
     if (-not $doctorResult.Ready) { throw "glmeta doctor found $(@($doctorResult.Failures).Count) failed check(s)." }
     return
 }
 if ($Command -eq 'status' -or $Status) {
-    $null = Write-GlmetaRepositoryStatus -RepositoryRoot $repositoryRoot -ConfigPath ([System.IO.Path]::Combine($PSScriptRoot, 'repo_config.json'))
+    $null = Write-GlmetaRepositoryStatus -RepositoryRoot $repositoryRoot -ConfigPath $resolvedConfigPath
     return
 }
 if ($Command -eq 'version' -or $VersionReport) {
     $null = Write-GlmetaVersionReport -RepositoryRoot $repositoryRoot
+    return
+}
+if ($Command -eq 'readme' -or $ValidateReadme) {
+    $readmeResult = Test-ReadmeStructure -RepositoryRoot $repositoryRoot -ConfigPath $resolvedConfigPath
+    if (-not $readmeResult.Ready) { throw "README is missing $(@($readmeResult.Missing).Count) required heading(s)." }
     return
 }
 if ($GitLog) {
@@ -146,7 +170,7 @@ if (-not [string]::IsNullOrWhiteSpace($TagVersion) -and -not $Tag) { throw '-Tag
 if ($Tag) {
     $tagParameters = @{
         RepositoryRoot = $repositoryRoot
-        ConfigPath = [System.IO.Path]::Combine($PSScriptRoot, 'repo_config.json')
+        ConfigPath = $resolvedConfigPath
         Snapshot = $Snapshot
         Force = $TagForce
         DryRun = $DryRun
@@ -180,7 +204,7 @@ if ($SkipReadmeMetadata) {
 } else {
     try {
         Write-LazyLog -Level act -Title 'HEADER' -Message 'Rendering the centered README header from repository configuration.' -Log
-        $null = @(Update-JSHeader -RepositoryRoot $repositoryRoot -DryRun:$DryRun *>&1)
+        $null = @(Update-JSHeader -RepositoryRoot $repositoryRoot -ConfigPath $resolvedConfigPath -DryRun:$DryRun *>&1)
         $modeDetail = if ($DryRun) { 'configuration-driven header previewed' } else { 'configuration-driven header synchronized' }
         Write-LazyLog -Level suc -Title 'HEADER' -Message $modeDetail -Log
         Add-ReportRow -State 'OK' -Label 'HEADER' -Detail $modeDetail
@@ -209,6 +233,26 @@ if ($SkipTableOfContents) {
     }
 }
 
+if ($SkipReadmeValidation) {
+    Write-LazyLog -Level skip -Title 'README' -Message 'Required-heading validation skipped by command switch.' -Log
+    Add-ReportRow -State 'SKIP' -Label 'README' -Detail 'required-heading validation disabled'
+} else {
+    try {
+        Write-LazyLog -Level act -Title 'README' -Message 'Validating required JavaScript library sections.' -Log
+        $readmeResult = Test-ReadmeStructure -RepositoryRoot $repositoryRoot -ConfigPath $resolvedConfigPath -Quiet
+        if (-not $readmeResult.Ready) {
+            $missingNames = @($readmeResult.Missing | ForEach-Object { "H$($_.Level) $($_.Heading)" })
+            throw "Missing required README headings: $($missingNames -join ', ')"
+        }
+        Write-LazyLog -Level suc -Title 'README' -Message "$(@($readmeResult.Requirements).Count) required headings present." -Log
+        Add-ReportRow -State 'OK' -Label 'README' -Detail "$(@($readmeResult.Requirements).Count) required headings present"
+    } catch {
+        Write-LazyLog -Level fail -Title 'README' -Message $_.Exception.Message -Log
+        Add-ReportRow -State 'FAIL' -Label 'README' -Detail $_.Exception.Message
+        if ($null -eq $failure) { $failure = $_ }
+    }
+}
+
 if (-not ($UpdateReleaseDocs -or $FinalizeRelease)) {
     Write-LazyLog -Level skip -Title 'RELEASE' -Message 'Release-document generation was not requested.' -Log
     Add-ReportRow -State 'SKIP' -Label 'RELEASE' -Detail 'release-document generation not requested'
@@ -218,7 +262,7 @@ if (-not ($UpdateReleaseDocs -or $FinalizeRelease)) {
         Write-LazyLog -Level act -Title 'RELEASE' -Message "Generating changelog and release notes from $rangeMessage." -Log
         $releaseParameters = @{
             RepositoryRoot = $repositoryRoot
-            ConfigPath     = [System.IO.Path]::Combine($PSScriptRoot, 'repo_config.json')
+            ConfigPath     = $resolvedConfigPath
             Finalize       = $FinalizeRelease
             IncludeCommitHash = $IncludeCommitHash
             IncludeAuthor  = $IncludeAuthor
@@ -246,7 +290,7 @@ if (-not $UpdateMergeRequest) {
         Write-LazyLog -Level act -Title 'MR' -Message 'Generating mr.md from its managed template sections.' -Log
         $mergeRequestParameters = @{
             RepositoryRoot   = $repositoryRoot
-            ConfigPath       = [System.IO.Path]::Combine($PSScriptRoot, 'repo_config.json')
+            ConfigPath       = $resolvedConfigPath
             TargetBranch     = $MergeTargetBranch
             IncludeCommitHash = $IncludeCommitHash
             IncludeAuthor    = $IncludeAuthor
@@ -273,7 +317,7 @@ if (-not $SyncGitLabMetadata) {
     try {
         Write-LazyLog -Level act -Title 'GITLAB' -Message 'Reading project metadata and evaluating remote changes.' -Log
         $syncScript = [System.IO.Path]::Combine($scriptsRoot, 'Sync-GitLabRepositoryMetadata.ps1')
-        $remoteMessages = @(& $syncScript -DryRun:$DryRun -DeleteMissing:$DeleteMissingLabels -Confirm:$false *>&1)
+        $remoteMessages = @(& $syncScript -ConfigPath $resolvedConfigPath -DryRun:$DryRun -DeleteMissing:$DeleteMissingLabels -Confirm:$false *>&1)
         $action = if ($DryRun) { 'remote actions inspected' } else { 'remote actions completed' }
         Write-LazyLog -Level suc -Title 'GITLAB' -Message "$($remoteMessages.Count) $action." -Log
         Add-ReportRow -State 'OK' -Label 'GITLAB' -Detail "$($remoteMessages.Count) $action"
@@ -295,7 +339,7 @@ if (-not $Commit) {
         Write-LazyLog -Level act -Title 'COMMIT' -Message 'Preparing a Conventional Commit review.' -Log
         $commitParameters = @{
             RepositoryRoot = $repositoryRoot
-            ConfigPath     = [System.IO.Path]::Combine($PSScriptRoot, 'repo_config.json')
+            ConfigPath     = $resolvedConfigPath
             DryRun         = $DryRun
         }
         if (-not [string]::IsNullOrWhiteSpace($CommitType)) { $commitParameters.Type = $CommitType }

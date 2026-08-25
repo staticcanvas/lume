@@ -12,15 +12,32 @@
  \______/
 ```
 
-The `glmeta` scripts provide one repository-local entry point for Lume version, README, and GitLab project metadata maintenance.
+The `glmeta` scripts provide a cloneable entry point for JavaScript-library version, README, and GitLab project metadata maintenance.
+
+## Repository initialization
+
+### Conceptual
+
+Glmeta discovers the consuming repository with Git, so the cloned tool can live at any depth. Project-owned state remains at the repository root in `repo_config.json` and `repo_meta.json`; replacing or upgrading the cloned glmeta directory cannot overwrite that state. Generic initialization, JavaScript configuration, CI, and README-header templates remain under `templates/js`.
+
+The idempotent initializer infers package, namespace, GitLab path, current branch, and display-name defaults. It creates only missing root files, validates an existing `repo_config.json`, and never overwrites either configuration file.
+
+### Strict reference
+
+```powershell {title="tools/glmeta/run.ps1"}
+./tools/glmeta/run.ps1 init -DryRun
+./tools/glmeta/run.ps1 init
+```
 
 ## Local metadata chores
 
 ### Conceptual
 
-Run `run.ps1` from any working directory. The default operation calculates the next version from Conventional Commits, synchronizes `package.json` and `jsr.jsonc`, rebuilds the complete centered `README.md` project header, and regenerates its table of contents. Release-document generation and remote GitLab synchronization are opt-in. The process does not modify `README-npm.md`. Output is separated into three colored sections: the gradient ASCII header, live LazyLog action messages, and the final execution report.
+Run `run.ps1` from any working directory inside the consuming Git repository. The default operation calculates the next version from Conventional Commits, synchronizes `package.json` and `jsr.jsonc`, rebuilds the templated `README.md` project header, regenerates its table of contents, and validates configured required headings. Release-document generation and remote GitLab synchronization are opt-in. The process does not modify `README-npm.md`. Output is separated into three colored sections: the gradient ASCII header, live LazyLog action messages, and the final execution report.
 
 `jsheader.ps1` treats the existing leading aligned `<div>` block as a generated template. Alignment, project identity, repository and package paths, badge style, badge colors, URLs, and the active release tag are injected from repository configuration. The rendered description and the GitLab project description share `repo_meta.json` as their source.
+
+`Test-ReadmeStructure.ps1` parses ATX headings outside fenced code blocks and compares normalized heading levels and names with `readme.requiredHeadings`. It prints a complete pass/missing report and does not reorder or rewrite authored sections.
 
 ### Strict reference
 
@@ -32,6 +49,7 @@ Preview local changes without writing files:
 
 ```powershell {title="tools/glmeta/run.ps1"}
 ./tools/glmeta/run.ps1 -DryRun
+./tools/glmeta/run.ps1 readme
 ```
 
 Open the colored terminal manual, grouped by workflow with runnable examples beneath the parameter reference, or inspect one parameter in full:
@@ -71,9 +89,9 @@ Open the command center with either supported form:
 
 ### Conceptual
 
-`-Tag` is an exclusive action that calculates the next Conventional Commit version or accepts `-TagVersion`, then reviews an annotated tag targeting the current `HEAD`. Without `-Snapshot`, the generated strict SemVer tag such as `v0.28.0` matches this repository's CI rules and starts validation, npm/JSR publishing, Pages deployment, generic-package generation, and the GitLab production release.
+`-Tag` is an exclusive action that calculates the next Conventional Commit version or accepts `-TagVersion`, then reviews an annotated tag targeting the current `HEAD`. Without `-Snapshot`, the generated production tag appends `-release`, such as `v0.28.0-release`, and starts validation, npm/JSR publishing, Pages deployment, generic-package generation, and the GitLab production release.
 
-`-Snapshot` appends the configured `-snapshot` suffix, producing a tag such as `v0.28.0-snapshot`. That suffix does not match the CI workflow's accepted prerelease identifiers, so GitLab CI ignores the tag. Snapshot tags provide pushed repository checkpoints without publishing packages or creating a production release.
+`-Snapshot` creates a plain SemVer tag such as `v0.28.0`. GitLab CI validates and builds the checkpoint without publishing packages or creating a production release. The `*-release` pattern can therefore be protected independently in GitLab.
 
 Before publication, glmeta refreshes the configured remote and requires a clean worktree, an upstream branch that is not behind or diverged, matching manifest versions, and no conflicting tag. If the branch is locally ahead, the branch and tag are pushed atomically. A failed push removes a tag created by that attempt, while a matching pre-existing local tag can be retried. `-DryRun` reports blockers and `-TagForce` permits explicitly reviewed non-interactive automation. Existing unrelated tags are never pushed.
 
@@ -85,7 +103,7 @@ Preview a calculated production tag:
 ./tools/glmeta/run.ps1 -Tag -DryRun
 ```
 
-Preview a CI-ignored snapshot tag:
+Preview a validation-only snapshot tag:
 
 ```powershell {title="tools/glmeta/run.ps1"}
 ./tools/glmeta/run.ps1 -Tag -Snapshot -DryRun
@@ -247,7 +265,9 @@ Generate without commit metadata and select the target branch explicitly:
 | [`run.ps1`](run.ps1)                                                             | Direct      | Orchestrates local metadata actions, optional GitLab synchronization, live action logs, and the final report.              |
 | [`help.ps1`](help.ps1)                                                           | Direct      | Renders the complete colored runner manual or detailed knowledge and examples for one parameter or alias.                  |
 | [`Invoke-GlmetaMenu.ps1`](scripts/Invoke-GlmetaMenu.ps1)                         | Dot-sourced | Builds, reviews, and dispatches workflow-specific runner commands through Show-SMenu.                                      |
-| [`Get-GlmetaConfiguration.ps1`](scripts/Get-GlmetaConfiguration.ps1)             | Dot-sourced | Loads shared configuration, validates required fields, and resolves GitLab author mappings.                                |
+| [`Get-GlmetaConfiguration.ps1`](scripts/Get-GlmetaConfiguration.ps1)             | Dot-sourced | Loads root configuration, validates required fields, and resolves GitLab author mappings.                                  |
+| [`Initialize-GlmetaRepository.ps1`](scripts/Initialize-GlmetaRepository.ps1)     | Dot-sourced | Creates missing root configuration from reusable JavaScript templates without overwriting existing state.                  |
+| [`Test-ReadmeStructure.ps1`](scripts/Test-ReadmeStructure.ps1)                   | Dot-sourced | Reports required README heading presence while ignoring fenced-code examples.                                               |
 | [`Get-ConventionalCommitVersion.ps1`](scripts/Get-ConventionalCommitVersion.ps1) | Dot-sourced | Finds the latest reachable stable tag and calculates the next SemVer version from Conventional Commits.                    |
 | [`Update-JSLibSemver.ps1`](scripts/Update-JSLibSemver.ps1)                       | Dot-sourced | Applies one version to `package.json` and `jsr.jsonc` without modifying registry README mappings.                          |
 | [`Update-ReleaseDocumentation.ps1`](scripts/Update-ReleaseDocumentation.ps1)     | Dot-sourced | Generates marker-bounded changelog and release-note sections from a validated Git range.                                  |
@@ -259,7 +279,7 @@ Generate without commit metadata and select the target branch explicitly:
 | [`Write-GlmetaRepositoryStatus.ps1`](scripts/Write-GlmetaRepositoryStatus.ps1)     | Dot-sourced | Displays read-only repository, upstream, worktree, version, and tag state.                                          |
 | [`Test-GlmetaRepository.ps1`](scripts/Test-GlmetaRepository.ps1)                   | Dot-sourced | Validates local dependencies, required files, configuration, defaults, and optional credentials.                    |
 | [`smenu.ps1`](scripts/smenu.ps1)                                                 | Dot-sourced | Returns a value from an ordered, cursor-controlled terminal selection menu.                                        |
-| [`jsheader.ps1`](scripts/jsheader.ps1)                                           | Dot-sourced | Rebuilds the complete leading centered README header from `repo_config.json`, `repo_meta.json`, and the latest stable tag. |
+| [`jsheader.ps1`](scripts/jsheader.ps1)                                           | Dot-sourced | Renders the reusable header template from root configuration, metadata, and the latest supported tag.                       |
 | [`New-MarkdownTOC.ps1`](scripts/New-MarkdownTOC.ps1)                             | Dot-sourced | Generates headings and replaces only the content inside the existing collapsible table-of-contents block.                  |
 | [`Sync-GitLabRepositoryMetadata.ps1`](scripts/Sync-GitLabRepositoryMetadata.ps1) | Direct      | Synchronizes the GitLab project description, topics, and managed project labels. Remote writes are opt-in.                 |
 | [`asciitokenizer.ps1`](scripts/asciitokenizer.ps1)                               | Dot-sourced | Tokenizes ASCII art and renders the runner header with ANSI truecolor gradients.                                           |
@@ -303,16 +323,16 @@ Apply remote metadata without deleting unmanaged labels:
 tools/glmeta/
 ├── README.md
 ├── help.ps1               # Colored manual and per-parameter reference
-├── repo_config.json       # Project identity, header presentation, provider, and runtime settings
-├── repo_meta.json         # Project description, topics, and complete label records
 ├── run.ps1                # Public orchestration entry point
 ├── templates/
-│   └── mr.md              # Tracked seed for the ignored root merge-request document
+│   ├── mr.md              # Tracked seed for the ignored root merge-request document
+│   └── js/                # Generic JS configuration, CI, and README templates
 ├── tests/
 │   └── Glmeta.Tests.ps1   # Isolated Pester integration and unit coverage
 └── scripts/
     ├── Get-GlmetaConfiguration.ps1
     ├── Get-ConventionalCommitVersion.ps1
+    ├── Initialize-GlmetaRepository.ps1
     ├── Invoke-GlmetaMenu.ps1
     ├── Invoke-RepositoryCommit.ps1
     ├── Invoke-RepositoryTag.ps1
@@ -327,8 +347,12 @@ tools/glmeta/
     ├── Write-GlmetaRepositoryStatus.ps1
     ├── Write-GlmetaVersionReport.ps1
     ├── Test-GlmetaRepository.ps1
+    ├── Test-ReadmeStructure.ps1
     ├── jsheader.ps1
     └── Sync-GitLabRepositoryMetadata.ps1
+
+repo_config.json           # Consuming repository identity, behavior, and README contract
+repo_meta.json             # Consuming repository description, topics, and labels
 ```
 
 `repo_meta.json` keeps each label's name, description, background color, and text color together. This avoids parallel arrays and removes the need to coordinate three separate catalogs.
@@ -371,16 +395,19 @@ flowchart TD
 
 | Parameter             | Type                 | Default | Description                                                                              |
 | --------------------- | -------------------- | ------- | ---------------------------------------------------------------------------------------- |
-| `Command`             | `string`             | unset   | Supports `help`, `menu`, `doctor`, `status`, and `version`.                                |
+| `Command`             | `string`             | unset   | Supports `help`, `menu`, `init`, `doctor`, `status`, `version`, and `readme`.              |
 | `Help`                | `switch`             | `false` | Opens the manual overview and exits without running metadata actions.                     |
 | `Menu`                | `switch`             | `false` | Opens the reviewed interactive command center and exits normal runner initialization.     |
+| `Init`                | `switch`             | `false` | Creates or validates repository-root configuration without replacing existing files.      |
 | `Doctor`              | `switch`             | `false` | Runs read-only dependency and configuration checks.                                       |
 | `Status`              | `switch`             | `false` | Shows read-only repository and release state.                                              |
 | `VersionReport`       | `switch`             | `false` | Explains the stable baseline and Conventional Commit bump inputs.                          |
+| `ValidateReadme`      | `switch`             | `false` | Runs the exclusive required-heading report.                                                |
 | `HelpParameter` / `Param` | `string`          | unset   | Opens detailed help for one runner parameter or alias.                                    |
 | `SkipVersion`         | `switch`             | `false` | Skips Conventional Commit version calculation and package manifest synchronization.      |
 | `SkipReadmeMetadata`  | `switch`             | `false` | Skips centered README project-header generation.                                         |
 | `SkipTableOfContents` | `switch`             | `false` | Skips canonical README table-of-contents generation.                                     |
+| `SkipReadmeValidation` | `switch`            | `false` | Skips the required-heading contract during the default run.                               |
 | `UpdateReleaseDocs`   | `switch`             | `false` | Updates marker-bounded draft changelog and release-note content.                         |
 | `FinalizeRelease`     | `switch`             | `false` | Generates release documents under the dated version heading; implies release-doc update. |
 | `UpdateMergeRequest`  | `switch`             | `false` | Updates generated fields and the managed change list in `mr.md`.                          |
@@ -398,13 +425,14 @@ flowchart TD
 | `CommitFiles`         | `string[]`           | interactive selection | Selects exact changed paths to stage and commit.                                          |
 | `CommitAll`           | `switch`             | `false` | Selects every changed path while retaining review and confirmation.                       |
 | `Tag`                 | `switch`             | `false` | Runs the exclusive reviewed tag creation and push workflow.                               |
-| `Snapshot`            | `switch`             | `false` | Appends the configured CI-ignored snapshot suffix; requires `Tag`.                        |
+| `Snapshot`            | `switch`             | `false` | Creates a plain SemVer validation tag; requires `Tag`.                                    |
 | `TagForce`            | `switch`             | `false` | Allows non-interactive publication while retaining all safety checks.                     |
 | `TagVersion`          | `string`             | calculated | Overrides the tag version with stable MAJOR.MINOR.PATCH; requires `Tag`.                |
 | `GitLog` / `glo`      | `switch`             | `false` | Runs the exclusive read-only detailed Git history view.                                   |
 | `GitLogCount`         | `integer`            | `25`    | Limits history output from 1 through 500 commits.                                         |
 | `GitLogAll`           | `switch`             | `false` | Reads commits reachable from all local and remote refs.                                   |
 | `GitLogNoMerges`      | `switch`             | `false` | Omits merge commits from history output.                                                  |
+| `ConfigPath`          | `string`             | root `repo_config.json` | Overrides configuration discovery without changing repository discovery.        |
 | `DryRun`              | `switch`             | `false` | Reports local and remote changes without applying them.                                  |
 | `GITLAB_API_KEY`      | environment variable | unset   | GitLab token used only when remote synchronization is requested.                         |
 
@@ -416,6 +444,7 @@ Every operation writes an activity message before work starts and a success or f
 | ------------------ | ----------------------- | ---------- | ------------------------------------------------------------------------------------------------------------------ |
 | `repo_config.json` | `project`               | `object`   | Project name, display name, namespace, repository/artifact paths, packages, branch, banner, and documentation URL. |
 | `repo_config.json` | `readmeHeader`          | `object`   | Header alignment, badge style, colors, and Codecov token used by `jsheader.ps1`.                                  |
+| `repo_config.json` | `readme.requiredHeadings` | `object[]` | Required Markdown heading level/name pairs validated by `readme` and default runs.                             |
 | `repo_config.json` | `commit.defaultType`    | `string`   | Initially selected type in the interactive commit menu.                                                          |
 | `repo_config.json` | `commit.defaultScope`   | `string`   | Initially selected scope in the interactive commit menu.                                                         |
 | `repo_config.json` | `commit.defaultDescription` | `string` | Description used when the prompt is accepted without input.                                                   |
@@ -423,7 +452,7 @@ Every operation writes an activity message before work starts and a success or f
 | `repo_config.json` | `commit.types`          | `object[]` | Ordered type names and menu descriptions.                                                                        |
 | `repo_config.json` | `commit.scopes`         | `object[]` | Ordered scope names and menu descriptions; include `none` to support an unscoped subject.                         |
 | `repo_config.json` | `tagging.prefix`        | `string`   | Prefix prepended to tag versions; defaults to `v`.                                                              |
-| `repo_config.json` | `tagging.snapshotSuffix` | `string`  | Suffix appended when `Snapshot` is selected; configured as `-snapshot`.                                          |
+| `repo_config.json` | `tagging.releaseSuffix` | `string`  | Suffix appended to production tags; configured as `-release`.                                                 |
 | `repo_config.json` | `tagging.remote`        | `string`   | Git remote receiving the explicit new tag ref.                                                                  |
 | `repo_config.json` | `gitlab`                | `object`   | GitLab base URI, project ID, and token environment-variable name.                                                  |
 | `repo_config.json` | `metadataSource`        | `string`   | Metadata file path relative to the configuration file.                                                             |

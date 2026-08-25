@@ -11,6 +11,8 @@ function Update-JSHeader {
         Repository containing README.md and tools/glmeta.
     .PARAMETER ConfigPath
         Path to repo_config.json. Defaults to the repository-local file.
+    .PARAMETER TemplatePath
+        Optional path to the reusable README header template.
     .PARAMETER DryRun
         Reports whether the header would change without writing README.md.
     .EXAMPLE
@@ -22,6 +24,7 @@ function Update-JSHeader {
     param(
         [string]$RepositoryRoot = (Get-Location).Path,
         [string]$ConfigPath,
+        [string]$TemplatePath,
         [switch]$DryRun
     )
 
@@ -31,7 +34,7 @@ function Update-JSHeader {
     if (-not [System.IO.File]::Exists($readmePath)) { throw "README not found: $readmePath" }
 
     if ([string]::IsNullOrWhiteSpace($ConfigPath)) {
-        $ConfigPath = [System.IO.Path]::Combine($repositoryPath, 'tools', 'glmeta', 'repo_config.json')
+        $ConfigPath = [System.IO.Path]::Combine($repositoryPath, 'repo_config.json')
     }
     $configFullPath = [System.IO.Path]::GetFullPath($ConfigPath)
     if (-not [System.IO.File]::Exists($configFullPath)) { throw "Repository configuration not found: $configFullPath" }
@@ -82,7 +85,7 @@ function Update-JSHeader {
 
     $tagLines = & git -C $repositoryPath tag --merged HEAD --list 'v[0-9]*' --sort=-version:refname
     if ($LASTEXITCODE -ne 0) { throw "Unable to read Git tags from '$repositoryPath'." }
-    $latestTag = $tagLines | Where-Object { $_ -match '^v\d+\.\d+\.\d+$' } | Select-Object -First 1
+    $latestTag = $tagLines | Where-Object { $_ -match '^v\d+\.\d+\.\d+(?:-release)?$' } | Select-Object -First 1
     if ([string]::IsNullOrWhiteSpace($latestTag)) { throw 'No stable SemVer tag is reachable from HEAD.' }
 
     $encodedProjectPath = [Uri]::EscapeDataString($artifactPath)
@@ -93,32 +96,36 @@ function Update-JSHeader {
     $jsdelivrBadgeQuery = "style=$badgeStyle&logo=jsdelivr&labelColor=%23$labelColor&color=%23$badgeColor&logoColor=%23$logoColor"
     $descriptionSuffix = $description.Substring($name.Length)
 
-    $generatedHeader = @"
-<div align="$alignment">
-
-![$name Banner]($bannerUrl)
-
-[![license](https://img.shields.io/gitlab/license/${projectPath}?$badgeQuery)]($baseUri/$projectPath)
-[![gitlab-pipeline](https://img.shields.io/gitlab/pipeline-status/${projectPath}?$badgeQuery)]($baseUri/$projectPath/-/pipelines)
-[![codecov](https://codecov.io/gl/$projectPath/branch/$latestTag/graph/badge.svg?token=$codecovToken)](https://codecov.io/gl/$projectPath)
-[![documentation](https://img.shields.io/badge/docs-online-${badgeColor}?style=$badgeStyle&logo=gitbook&logoColor=$logoColor)]($documentationUrl)
-[![gitlab-issues](https://img.shields.io/gitlab/issues/open/${projectPath}?$badgeQuery)]($baseUri/$projectPath/-/work_items?sort=created_date&state=opened&first_page_size=20)
-
-[![gitlab-release](https://img.shields.io/gitlab/v/release/${projectPath}?$badgeQuery)]($baseUri/$projectPath/-/releases/permalink/latest)
-[![gitlab-tag](https://img.shields.io/gitlab/v/tag/${projectPath}?sort=semver&$badgeQuery)]($baseUri/$projectPath/-/tags)
-
-[![npm-version](https://img.shields.io/npm/v/${npmPackage}?$packageBadgeQuery)](https://www.npmjs.com/package/$npmPackage)
-[![npm-downloads](https://img.shields.io/npm/dw/${npmPackage}?$packageBadgeQuery)](https://www.npmjs.com/package/$npmPackage)
-
-[![jsr-version](https://img.shields.io/jsr/v/${encodedJsrPackage}?$jsrBadgeQuery)](https://jsr.io/$encodedJsrPackage)
-[![jsdelivr-hitsperweek](https://img.shields.io/jsdelivr/npm/hw/${npmPackage}?$jsdelivrBadgeQuery)](https://cdn.jsdelivr.net/package/npm/$npmPackage)
-
-[![runtime-badge]($baseUri/api/v4/projects/$encodedProjectPath/jobs/artifacts/$latestTag/raw/runtime-badge-flat.svg?job=generate-runtime-badge)]($baseUri/api/v4/projects/$encodedProjectPath/jobs/artifacts/$defaultBranch/raw/runtime-badge-flat.svg?job=generate-runtime-badge)
-
-> **$name**$descriptionSuffix
-
-</div>
-"@
+    if ([string]::IsNullOrWhiteSpace($TemplatePath)) {
+        $TemplatePath = [System.IO.Path]::Combine($PSScriptRoot, '..', 'templates', 'js', 'README.header.md.template')
+    }
+    $templateFullPath = [System.IO.Path]::GetFullPath($TemplatePath)
+    if (-not [System.IO.File]::Exists($templateFullPath)) { throw "README header template not found: $templateFullPath" }
+    $generatedHeader = [System.IO.File]::ReadAllText($templateFullPath)
+    $replacements = [ordered]@{
+        '{{ALIGNMENT}}' = $alignment
+        '{{DISPLAY_NAME}}' = $name
+        '{{BANNER_URL}}' = $bannerUrl
+        '{{PROJECT_PATH}}' = $projectPath
+        '{{GITLAB_BASE_URI}}' = $baseUri
+        '{{BADGE_QUERY}}' = $badgeQuery
+        '{{LATEST_TAG}}' = $latestTag
+        '{{CODECOV_TOKEN}}' = $codecovToken
+        '{{BADGE_COLOR}}' = $badgeColor
+        '{{BADGE_STYLE}}' = $badgeStyle
+        '{{LOGO_COLOR}}' = $logoColor
+        '{{DOCUMENTATION_URL}}' = $documentationUrl
+        '{{NPM_PACKAGE}}' = $npmPackage
+        '{{PACKAGE_BADGE_QUERY}}' = $packageBadgeQuery
+        '{{ENCODED_JSR_PACKAGE}}' = $encodedJsrPackage
+        '{{JSR_BADGE_QUERY}}' = $jsrBadgeQuery
+        '{{JSDELIVR_BADGE_QUERY}}' = $jsdelivrBadgeQuery
+        '{{ENCODED_ARTIFACT_PATH}}' = $encodedProjectPath
+        '{{DEFAULT_BRANCH}}' = $defaultBranch
+        '{{DESCRIPTION_SUFFIX}}' = $descriptionSuffix
+    }
+    foreach ($entry in $replacements.GetEnumerator()) { $generatedHeader = $generatedHeader.Replace($entry.Key, [string]$entry.Value) }
+    if ($generatedHeader -match '\{\{[A-Z0-9_]+\}\}') { throw "README header template contains unresolved token '$($Matches[0])'." }
 
     $original = [System.IO.File]::ReadAllText($readmePath)
     $lineEnding = if ($original.Contains("`r`n")) { "`r`n" } else { "`n" }

@@ -42,7 +42,7 @@ function Update-MergeRequestDocumentation {
     $ErrorActionPreference = 'Stop'
     $repositoryPath = [System.IO.Path]::GetFullPath($RepositoryRoot)
     if (-not (Get-Command git -ErrorAction SilentlyContinue)) { throw 'Git is required to generate merge-request documentation.' }
-    if ([string]::IsNullOrWhiteSpace($ConfigPath)) { $ConfigPath = [System.IO.Path]::Combine($repositoryPath, 'tools', 'glmeta', 'repo_config.json') }
+    if ([string]::IsNullOrWhiteSpace($ConfigPath)) { $ConfigPath = [System.IO.Path]::Combine($repositoryPath, 'repo_config.json') }
     $config = Get-GlmetaConfiguration -ConfigPath $ConfigPath
     $baseUri = ([string]$config.gitlab.baseUri).TrimEnd('/')
     $projectPath = ([string]$config.project.path).Trim('/')
@@ -50,7 +50,7 @@ function Update-MergeRequestDocumentation {
 
     if ([string]::IsNullOrWhiteSpace($FromTag)) {
         $FromTag = @(& git -C $repositoryPath tag --merged HEAD --list 'v[0-9]*' --sort=-version:refname) |
-            Where-Object { $_ -match '^v\d+\.\d+\.\d+$' } |
+            Where-Object { $_ -match '^v\d+\.\d+\.\d+(?:-release)?$' } |
             Select-Object -First 1
         if ([string]::IsNullOrWhiteSpace($FromTag)) { throw 'No reachable stable SemVer tag was found; specify -FromTag.' }
     }

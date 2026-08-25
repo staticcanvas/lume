@@ -7,9 +7,9 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 
 const projectRoot = resolve(import.meta.dirname, '..');
-const packageName = JSON.parse(readFileSync(join(projectRoot, 'package.json'), 'utf8'))
-  .name.split('/')
-  .pop();
+const packageDocument = JSON.parse(readFileSync(join(projectRoot, 'package.json'), 'utf8'));
+const packageName = packageDocument.name.split('/').pop();
+const packageVersion = packageDocument.version;
 const packageRoot = resolve(projectRoot, process.argv[2] || `dist/${packageName}`);
 const bundleRoot = join(packageRoot, 'dist');
 
@@ -25,9 +25,35 @@ if (missingBundles.length || archives.length < 2) {
 }
 
 const downloadsPage = readFileSync(join(projectRoot, 'docs/content/downloads.md'), 'utf8');
+if (!downloadsPage.includes('{{< release-downloads >}}')) {
+  throw new Error('Downloads page must invoke the release-downloads shortcode.');
+}
+
+const downloadsShortcode = readFileSync(
+  join(projectRoot, 'docs/layouts/shortcodes/release-downloads.html'),
+  'utf8'
+);
 for (const marker of ['site.Data.releases', 'release_url', '.assets', '.url']) {
-  if (!downloadsPage.includes(marker))
-    throw new Error(`Downloads page is missing metadata marker: ${marker}`);
+  if (!downloadsShortcode.includes(marker))
+    throw new Error(`Downloads shortcode is missing metadata marker: ${marker}`);
+}
+
+const jsrManifest = readFileSync(join(projectRoot, 'jsr.jsonc'), 'utf8');
+const jsrVersion = jsrManifest.match(/^\s*"version"\s*:\s*"([^"]+)"/m)?.[1];
+if (!jsrVersion || jsrVersion !== packageVersion) {
+  throw new Error(
+    `Manifest version mismatch: package.json=${packageVersion}, jsr.jsonc=${jsrVersion || 'missing'}.`
+  );
+}
+
+const releaseTag = process.env.CI_COMMIT_TAG;
+if (releaseTag?.endsWith('-release')) {
+  const tagVersion = releaseTag.replace(/^v/, '').replace(/-release$/, '');
+  if (tagVersion !== packageVersion) {
+    throw new Error(
+      `Production tag ${releaseTag} does not match package.json version ${packageVersion}.`
+    );
+  }
 }
 
 const releaseDataPath = join(projectRoot, 'docs/data/releases.json');

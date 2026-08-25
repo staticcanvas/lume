@@ -3,7 +3,7 @@
     Synchronizes GitLab project topics, description, and labels.
 
 .DESCRIPTION
-    Reads tools/glmeta/repo_config.json and tools/glmeta/repo_meta.json. It
+    Reads repository-root repo_config.json and repo_meta.json. It
     synchronizes project topics, the project description, and project labels
     with their descriptions and visual properties.
     This script does not create Git tags or releases.
@@ -11,7 +11,7 @@
     from the non-sensitive JSON configuration.
 
 .PARAMETER ConfigPath
-    Path to tools/glmeta/repo_config.json.
+    Path to repository-root repo_config.json.
 
 .PARAMETER AccessToken
     Optional GitLab token. Prefer the configured environment variable.
@@ -32,8 +32,7 @@
 
 [CmdletBinding(SupportsShouldProcess, ConfirmImpact = 'High')]
 param(
-    [ValidateNotNullOrEmpty()]
-    [string]$ConfigPath = [System.IO.Path]::Combine($PSScriptRoot, '..', 'repo_config.json'),
+    [string]$ConfigPath,
 
     [string]$AccessToken,
 
@@ -163,6 +162,11 @@ function New-LabelBody {
     }
 }
 
+if ([string]::IsNullOrWhiteSpace($ConfigPath)) {
+    $gitRoot = @(& git -C $PSScriptRoot rev-parse --show-toplevel 2>$null)
+    if ($LASTEXITCODE -ne 0 -or -not $gitRoot.Count) { throw 'Unable to resolve the consuming Git repository root.' }
+    $ConfigPath = [System.IO.Path]::Combine(([string]$gitRoot[0]).Trim(), 'repo_config.json')
+}
 $configFullPath = [System.IO.Path]::GetFullPath($ConfigPath)
 $config = Read-JsonFile -Path $configFullPath
 $configDirectory = [System.IO.Path]::GetDirectoryName($configFullPath)

@@ -17,6 +17,8 @@ function Test-GlmetaRepository {
     $git = Get-Command git -ErrorAction SilentlyContinue
     Add-Check 'Git' ($null -ne $git) $(if ($git) { (& git --version) } else { 'not installed' })
     try { $config = Get-GlmetaConfiguration -ConfigPath $ConfigPath; Add-Check 'Configuration' $true 'valid' } catch { Add-Check 'Configuration' $false $_.Exception.Message; $config = $null }
+    $metadataPath = [System.IO.Path]::Combine($RepositoryRoot, 'repo_meta.json')
+    Add-Check 'repo_meta.json' ([System.IO.File]::Exists($metadataPath)) 'repository metadata source'
     $inside = if ($git) { (& git -C $RepositoryRoot rev-parse --is-inside-work-tree 2>$null) -eq 'true' } else { $false }
     Add-Check 'Git worktree' $inside $RepositoryRoot
     foreach ($name in @('package.json', 'jsr.jsonc', 'README.md', 'CHANGELOG.md', 'release-notes.md')) {
@@ -28,6 +30,12 @@ function Test-GlmetaRepository {
         $typeNames = @($config.commit.types.name)
         $scopeNames = @($config.commit.scopes.name)
         Add-Check 'Commit defaults' ($config.commit.defaultType -in $typeNames -and $config.commit.defaultScope -in $scopeNames) 'default type and scope exist in their catalogs'
+        try {
+            $readmeResult = Test-ReadmeStructure -RepositoryRoot $RepositoryRoot -ConfigPath $ConfigPath -Quiet
+            Add-Check 'README requirements' $readmeResult.Ready "$(@($readmeResult.Requirements).Count - @($readmeResult.Missing).Count)/$(@($readmeResult.Requirements).Count) required headings"
+        } catch {
+            Add-Check 'README requirements' $false $_.Exception.Message
+        }
     }
     [Console]::WriteLine((Format-AnsiText -Text 'GLMETA DOCTOR' -Color @(0, 200, 255) -Bold))
     foreach ($check in $checks) {

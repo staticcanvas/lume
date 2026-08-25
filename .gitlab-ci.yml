@@ -1,5 +1,5 @@
-# Validation runs for merge requests, main/develop, and strict SemVer tags.
-# Registry, Pages, and GitLab releases run only for strict SemVer tags.
+# Validation runs for merge requests, main/develop, and supported SemVer tags.
+# Publishing runs only for protected *-release tags; Pages also deploys from main.
 
 image: sgkens/phellams-automator:${AUTOMATOR_VERSION}
 
@@ -9,33 +9,28 @@ default:
 
 variables:
   NODE_VERSION: '25.2.1'
+  AUTOMATOR_DEVOPS_REF: 'cec29eddec3c78342c75d7b18360a8da61db158a'
   NPM_CONFIG_CACHE: '$CI_PROJECT_DIR/.npm'
   NPM_CONFIG_PRODUCTION: 'false'
 
 cache:
   key: ${CI_COMMIT_REF_SLUG}
   paths:
-    - node_modules/
     - .npm/
 
 workflow:
   rules:
     - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+    - if: '$CI_COMMIT_BRANCH && $CI_OPEN_MERGE_REQUESTS && $CI_PIPELINE_SOURCE == "push"'
+      when: never
     - if: '$CI_COMMIT_BRANCH == "main" || $CI_COMMIT_BRANCH == "develop"'
-    - if: '$CI_COMMIT_TAG =~ /^v?\d+\.\d+\.\d+(?:-(?:alpha|beta|rc|preview|prerelease)(?:\.\d+[a-z]*)?)?(?:\+[a-zA-Z0-9.-]+)?$/'
+    - if: '$CI_COMMIT_TAG =~ /^v?\d+\.\d+\.\d+(?:-(?:alpha|beta|rc|preview|prerelease|release)(?:\.\d+[a-z]*)?)?(?:\+[a-zA-Z0-9.-]+)?$/'
     - when: never
 
 .release_on_semver_tag:
   rules:
-    - if: '$CI_COMMIT_TAG =~ /^v?\d+\.\d+\.\d+(?:-(?:alpha|beta|rc|preview|prerelease)(?:\.\d+[a-z]*)?)?(?:\+[a-zA-Z0-9.-]+)?$/'
+    - if: '$CI_COMMIT_TAG =~ /^v?\d+\.\d+\.\d+-release(?:\+[a-zA-Z0-9.-]+)?$/'
       when: on_success
-    - when: never
-
-.manual_release_on_semver_tag:
-  rules:
-    - if: '$CI_COMMIT_TAG =~ /^v?\d+\.\d+\.\d+(?:-(?:alpha|beta|rc|preview|prerelease)(?:\.\d+[a-z]*)?)?(?:\+[a-zA-Z0-9.-]+)?$/'
-      when: manual
-      allow_failure: true
     - when: never
 
 stages:
@@ -129,6 +124,8 @@ build:
 validate:release:
   stage: validate
   needs:
+    - job: lint
+      artifacts: false
     - job: build
       artifacts: true
   script:
@@ -156,6 +153,9 @@ deploy:generic:
   needs:
     - job: build
       artifacts: true
+    - job: validate:release
+      artifacts: false
+  resource_group: generic-registry
   before_script:
     - echo "🔵 Preparing Generic Registry upload..."
     - cd dist/${CI_PROJECT_NAME}/dist
@@ -167,55 +167,14 @@ deploy:generic:
       for FILE in $FILES; do
         FILENAME=$(basename "$FILE")
         echo "🔵 Uploading '$FILENAME' to Generic Gilab package registry...\n"
-        curl --header "JOB-TOKEN: $CI_JOB_TOKEN" --upload-file "$FILE" \
+        curl --fail-with-body --header "JOB-TOKEN: $CI_JOB_TOKEN" --upload-file "$FILE" \
              "${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/packages/generic/${CI_PROJECT_NAME}/${PROJECT_VERSION}/${FILENAME}"
         echo "\n ✅ Uploaded '$FILENAME'\n"
-        if [ $? -ne 0 ]; then
-          echo "❌ Failed to upload '$FILENAME'. Exiting."
-          exit 1
-        fi
       done
     - echo "✅ All artifacts uploaded to Generic Registry \n"
   environment:
     name: Generic
     url: https://gitlab.com/${CI_PROJECT_NAMESPACE}/${CI_PROJECT_NAME}/-/packages/generic/${CI_PROJECT_NAME}/${PROJECT_VERSION}
-
-# ------------------------------------------------------
-# Deploy to npm (triggers jsDelivr automatically)
-# > to bypass npm 2FA for automated releases
-# > use https://docs.npmjs.com/trusted-publishers
-# ------------------------------------------------------
-deploy:npm:manual:
-  extends: .manual_release_on_semver_tag
-  stage: deploy
-  tags: []
-  needs:
-    - job: build
-      artifacts: true
-  id_tokens:
-    NPM_ID_TOKEN:
-      aud: 'npm:registry.npmjs.org'
-    SIGSTORE_ID_TOKEN:
-      aud: sigstore
-  before_script:
-    - echo "🔵 Preparing npm publish..."
-    - |
-      cd dist/${CI_PROJECT_NAME}
-      if npm view . >/dev/null 2>&1; then
-        echo "ℹ️ npm package already exists. Skipping publish."
-        exit 0
-      else
-        echo "ℹ️ npm package does not exist. Proceeding with publish."
-      fi
-  script:
-    - echo "🟢 Publishing to npm..."
-    - npm install -g npm@latest
-    - npm whoami
-    - npm publish --access public
-    - echo "✅ Published to npm!"
-  environment:
-    name: npm
-    url: https://www.npmjs.com/package/${CI_PROJECT_NAME}
 
 # ------------------------------------------------------
 # Auto-deploy on version tags (v1.0.0, 1.0.0, etc.)
@@ -229,6 +188,9 @@ deploy:npm:auto:
   needs:
     - job: build
       artifacts: true
+    - job: validate:release
+      artifacts: false
+  resource_group: npm-registry
   id_tokens:
     NPM_ID_TOKEN:
       aud: 'npm:registry.npmjs.org'
@@ -269,6 +231,9 @@ publish:jsr:auto:
   needs:
     - job: build
       artifacts: true
+    - job: validate:release
+      artifacts: false
+  resource_group: jsr-registry
   before_script:
     - cd dist/${CI_PROJECT_NAME}
 
@@ -295,6 +260,7 @@ publish:jsr:auto:
 generate:generic:release:metadata:
   extends: .release_on_semver_tag
   stage: release
+  resource_group: generic-registry
   needs:
     - job: deploy:generic
       artifacts: false
@@ -302,13 +268,16 @@ generate:generic:release:metadata:
       artifacts: true
     - job: deploy:npm:auto
       artifacts: false
+    - job: publish:jsr:auto
+      artifacts: false
 
   before_script:
     - echo "🔵 Preparing release notes generation..."
     # pull in automator scripts
     - git clone https://gitlab.com/phellams/automator-devops.git
+    - git -C automator-devops checkout --detach "$AUTOMATOR_DEVOPS_REF"
     # fetch full git history for accurate release notes
-    - git fetch --unshallow
+    - git fetch --tags --prune --unshallow || git fetch --tags --prune
   script:
     # ---------------------------------------------------------
     # STEP 1: Create the PowerShell Script
@@ -427,7 +396,7 @@ generate:generic:release:metadata:
         if [ -f "$FILE" ]; then
           echo "🔹 Uploading $FILE..."
 
-          curl --header "JOB-TOKEN: $CI_JOB_TOKEN" \
+          curl --fail-with-body --header "JOB-TOKEN: $CI_JOB_TOKEN" \
             --upload-file "$FILE" \
             "${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/packages/generic/${CI_PROJECT_NAME}/${PROJECT_VERSION}/${FILE}"
         else
@@ -453,13 +422,18 @@ generate:generic:release:metadata:
 release:gitlab:
   extends: .release_on_semver_tag
   stage: release
-  image: registry.gitlab.com/gitlab-org/release-cli:latest
+  image: registry.gitlab.com/gitlab-org/cli:v1.58.0
+  resource_group: gitlab-release
+  variables:
+    GLAB_ENABLE_CI_AUTOLOGIN: 'true'
   needs:
     - job: deploy:generic
       artifacts: false
     - job: build
       artifacts: true
     - job: deploy:npm:auto
+      artifacts: false
+    - job: publish:jsr:auto
       artifacts: false
     - job: generate:generic:release:metadata
       artifacts: true
@@ -471,19 +445,10 @@ release:gitlab:
       echo "🟢 Preparing Release Data..."
 
       # 0. Read repository backfill and generated release notes.
-      BACKFILL_RELEASE_NOTES=$(cat release-notes.md 2>/dev/null || echo "No backfill release notes found.")
-      GENERATED_RELEASE_NOTES=$(cat dist/${CI_PROJECT_NAME}/release-notes.md 2>/dev/null || echo "No generated release notes found.")
+      RELEASE_NOTES=$(cat "dist/${CI_PROJECT_NAME}/release-notes.md" 2>/dev/null || cat release-notes.md 2>/dev/null || echo "No release notes found.")
 
       # 1. Initialize an empty string for our asset flags
-      ASSET_FLAGS=""
-
-      # 2. Iterate over the JSON file and build the CLI flags dynamically
-      while IFS= read -r item; do
-        NAME=$(echo "$item" | jq -r '.file_name')
-        URL=$(echo "$item" | jq -r '.download_url')
-        echo "🔹 Found asset: $NAME"
-        ASSET_FLAGS="$ASSET_FLAGS --assets-link {\"name\":\"$NAME\",\"url\":\"$URL\"}"
-      done < <(jq -c '.[]' ./dist/${CI_PROJECT_NAME}/generic-package-links.json)
+      ASSET_LINKS=$(jq -c '[.[] | {name: .file_name, url: .download_url, link_type: "package"}]' "dist/${CI_PROJECT_NAME}/generic-package-links.json")
 
       echo "🟢 Creating GitLab release for version ${PROJECT_VERSION}..."
 
@@ -493,7 +458,7 @@ release:gitlab:
 
       ## **Notes**
 
-      ${BACKFILL_RELEASE_NOTES}
+      ${RELEASE_NOTES}
 
       ## **Package Links**
 
@@ -504,16 +469,16 @@ release:gitlab:
       * https://www.jsr.io/npm/@${CI_PROJECT_NAMESPACE}/${CI_PROJECT_NAME}/v/${PROJECT_VERSION}
 
       ### ▪️ Unpkg CDN
-      * ***ESM***: \`https://unpkg.com/@${CI_PROJECT_NAMESPACE}/${CI_PROJECT_NAME}@${PROJECT_VERSION}/dist/logcad.esm.js\`
-      * ***UMD***: \`https://unpkg.com/@${CI_PROJECT_NAMESPACE}/${CI_PROJECT_NAME}@${PROJECT_VERSION}/dist/logcad.js\`
-      - ***ESM Minified***: \`https://unpkg.com/@${CI_PROJECT_NAMESPACE}/${CI_PROJECT_NAME}@${PROJECT_VERSION}/dist/logcad.esm.min.js\`
-      - ***UMD Minified***: \`https://unpkg.com/@${CI_PROJECT_NAMESPACE}/${CI_PROJECT_NAME}@${PROJECT_VERSION}/dist/logcad.min.js\`
+      * ***ESM***: \`https://unpkg.com/@${CI_PROJECT_NAMESPACE}/${CI_PROJECT_NAME}@${PROJECT_VERSION}/dist/${CI_PROJECT_NAME}.esm.js\`
+      * ***UMD***: \`https://unpkg.com/@${CI_PROJECT_NAMESPACE}/${CI_PROJECT_NAME}@${PROJECT_VERSION}/dist/${CI_PROJECT_NAME}.js\`
+      - ***ESM Minified***: \`https://unpkg.com/@${CI_PROJECT_NAMESPACE}/${CI_PROJECT_NAME}@${PROJECT_VERSION}/dist/${CI_PROJECT_NAME}.esm.min.js\`
+      - ***UMD Minified***: \`https://unpkg.com/@${CI_PROJECT_NAMESPACE}/${CI_PROJECT_NAME}@${PROJECT_VERSION}/dist/${CI_PROJECT_NAME}.min.js\`
 
       ### ▪️ jsDelivr CDN
-      - ***ESM***: \`https://cdn.jsdelivr.net/npm/@${CI_PROJECT_NAMESPACE}/${CI_PROJECT_NAME}@${PROJECT_VERSION}/dist/logcad.esm.js\`
-      - ***UMD***: \`https://cdn.jsdelivr.net/npm/@${CI_PROJECT_NAMESPACE}/${CI_PROJECT_NAME}@${PROJECT_VERSION}/dist/logcad.js\`
-      - ***ESM Minified***: \`https://cdn.jsdelivr.net/npm/@${CI_PROJECT_NAMESPACE}/${CI_PROJECT_NAME}@${PROJECT_VERSION}/dist/logcad.esm.min.js\`
-      - ***UMD Minified***: \`https://cdn.jsdelivr.net/npm/@${CI_PROJECT_NAMESPACE}/${CI_PROJECT_NAME}@${PROJECT_VERSION}/dist/logcad.min.js\`
+      - ***ESM***: \`https://cdn.jsdelivr.net/npm/@${CI_PROJECT_NAMESPACE}/${CI_PROJECT_NAME}@${PROJECT_VERSION}/dist/${CI_PROJECT_NAME}.esm.js\`
+      - ***UMD***: \`https://cdn.jsdelivr.net/npm/@${CI_PROJECT_NAMESPACE}/${CI_PROJECT_NAME}@${PROJECT_VERSION}/dist/${CI_PROJECT_NAME}.js\`
+      - ***ESM Minified***: \`https://cdn.jsdelivr.net/npm/@${CI_PROJECT_NAMESPACE}/${CI_PROJECT_NAME}@${PROJECT_VERSION}/dist/${CI_PROJECT_NAME}.esm.min.js\`
+      - ***UMD Minified***: \`https://cdn.jsdelivr.net/npm/@${CI_PROJECT_NAMESPACE}/${CI_PROJECT_NAME}@${PROJECT_VERSION}/dist/${CI_PROJECT_NAME}.min.js\`
 
       ## Usage
 
@@ -521,40 +486,45 @@ release:gitlab:
       UMD will auto-load \`${CI_PROJECT_NAME}\` into the global scope \`window.*\`
 
       \`\`\`html
-      <script src="https://cdn.jsdelivr.net/npm/package/@${CI_PROJECT_NAMESPACE}/logcad/${CI_PROJECT_NAME}@${PROJECT_VERSION}/dist/logcad.js"></script>
+      <script src="https://cdn.jsdelivr.net/npm/@${CI_PROJECT_NAMESPACE}/${CI_PROJECT_NAME}@${PROJECT_VERSION}/dist/${CI_PROJECT_NAME}.js"></script>
       \`\`\`
 
       ### ESM (Module)
       ESM can be imported into your JavaScript/TypeScript projects as follows:
 
       \`\`\`javascript
-      import * as logcad from 'https://cdn.jsdelivr.net/npm/package/@${CI_PROJECT_NAMESPACE}/logcad/${CI_PROJECT_NAME}@${PROJECT_VERSION}/dist/logcad+esm';
+      import * as packageModule from 'https://cdn.jsdelivr.net/npm/@${CI_PROJECT_NAMESPACE}/${CI_PROJECT_NAME}@${PROJECT_VERSION}/dist/${CI_PROJECT_NAME}.esm.js';
       \`\`\`
       EOF
       )
 
-      # 4. Execute the release-cli command
-      # We pass "$DESCRIPTION" (wrapped in quotes) to handle the multi-line string safely.
-      release-cli create \
+      glab release create "$CI_COMMIT_TAG" \
         --name "Release ${PROJECT_NAME} ${PROJECT_VERSION}" \
-        --tag-name "${CI_COMMIT_TAG}" \
         --ref "$CI_COMMIT_SHA" \
-        --description "$DESCRIPTION" \
-        $ASSET_FLAGS
+        --notes "$DESCRIPTION" \
+        --assets-links "$ASSET_LINKS"
 
 # ------------------------------------------------------
 # GitLab Pages documentation deployment
-# Runs manually for strict SemVer tags.
+# Deploys after a production release or a merge to protected branch main.
 # ------------------------------------------------------
 pages:
-  # extends: .manual_release_on_semver_tag
-  extends: .release_on_semver_tag
   stage: release
-  needs: [release:gitlab]
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "main"'
+      when: on_success
+    - if: '$CI_COMMIT_TAG =~ /^v?\d+\.\d+\.\d+-release(?:\+[a-zA-Z0-9.-]+)?$/'
+      when: on_success
+      needs:
+        - job: release:gitlab
+          artifacts: false
+    - when: never
   script:
     - echo "📚 Building Hugo documentation..."
     - npm ci
     - pwsh ./tools/Get-ReleaseDownloads.ps1 -ProjectId "$CI_PROJECT_ID" -PackageName "$CI_PROJECT_NAME" -ProjectName "$CI_PROJECT_NAME" -Namespace "$CI_PROJECT_NAMESPACE" -ApiUrl "$CI_API_V4_URL" -ApiToken "$CI_JOB_TOKEN" -OutputPath docs/data/releases.json
+    - mkdir -p docs/static/data
+    - cp docs/data/releases.json docs/static/data/releases.json
     - npm run docs:build
   artifacts:
     paths:

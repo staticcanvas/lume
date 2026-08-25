@@ -15,6 +15,7 @@ function Get-GlmetaConfiguration {
         @{ Path = 'project.path'; Value = $config.project.path },
         @{ Path = 'gitlab.baseUri'; Value = $config.gitlab.baseUri },
         @{ Path = 'tagging.remote'; Value = $config.tagging.remote },
+        @{ Path = 'tagging.releaseSuffix'; Value = $config.tagging.releaseSuffix },
         @{ Path = 'commit.defaultType'; Value = $config.commit.defaultType },
         @{ Path = 'commit.defaultScope'; Value = $config.commit.defaultScope }
     )) {
@@ -22,6 +23,13 @@ function Get-GlmetaConfiguration {
     }
     if (-not @($config.commit.types).Count) { $errors.Add('commit.types must contain at least one entry') }
     if (-not @($config.commit.scopes).Count) { $errors.Add('commit.scopes must contain at least one entry') }
+    if (-not @($config.readme.requiredHeadings).Count) { $errors.Add('readme.requiredHeadings must contain at least one entry') }
+    foreach ($heading in @($config.readme.requiredHeadings)) {
+        if ([int]$heading.level -lt 1 -or [int]$heading.level -gt 6 -or [string]::IsNullOrWhiteSpace([string]$heading.name)) {
+            $errors.Add('Each readme.requiredHeadings entry requires level 1-6 and a non-empty name')
+            break
+        }
+    }
     if ($errors.Count) { throw "Invalid glmeta configuration:`n - $($errors -join "`n - ")" }
     return $config
 }

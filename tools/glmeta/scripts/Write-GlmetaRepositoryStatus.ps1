@@ -21,10 +21,10 @@ function Write-GlmetaRepositoryStatus {
         if ($counts.Count -ge 2) { $ahead = [int]$counts[0]; $behind = [int]$counts[1] }
     }
     $changes = @(& git -C $RepositoryRoot status --short --untracked-files=all)
-    $suffix = [string]$config.tagging.snapshotSuffix
+    $suffix = [string]$config.tagging.releaseSuffix
     $prefix = [string]$config.tagging.prefix
-    $productionTag = "$prefix$($version.Version)"
-    $snapshotTag = "$productionTag$suffix"
+    $snapshotTag = "$prefix$($version.Version)"
+    $productionTag = "$snapshotTag$suffix"
     $null = & git -C $RepositoryRoot show-ref --verify --quiet "refs/tags/$productionTag"
     $productionExists = $LASTEXITCODE -eq 0
     $null = & git -C $RepositoryRoot show-ref --verify --quiet "refs/tags/$snapshotTag"

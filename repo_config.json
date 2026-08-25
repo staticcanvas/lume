@@ -19,6 +19,17 @@
     "logoColor": "#ffffff",
     "codecovToken": "RSEZ733CSB"
   },
+  "readme": {
+    "requiredHeadings": [
+      { "level": 2, "name": "Features" },
+      { "level": 2, "name": "Architecture" },
+      { "level": 2, "name": "Installation" },
+      { "level": 2, "name": "Quick Start" },
+      { "level": 2, "name": "Practical Examples" },
+      { "level": 2, "name": "Tools" },
+      { "level": 2, "name": "API Reference" }
+    ]
+  },
   "commit": {
     "defaultType": "feat",
     "defaultScope": "glmeta",
@@ -52,7 +63,7 @@
   },
   "tagging": {
     "prefix": "v",
-    "snapshotSuffix": "-snapshot",
+    "releaseSuffix": "-release",
     "remote": "origin"
   },
   "gitlab": {

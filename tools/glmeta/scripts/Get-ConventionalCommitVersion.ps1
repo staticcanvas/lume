@@ -5,8 +5,9 @@ function Get-ConventionalCommitVersion {
     .SYNOPSIS
         Calculates the next SemVer version from Conventional Commits.
     .DESCRIPTION
-        Finds the latest stable SemVer tag reachable from HEAD, scans commits
-        since that tag, and applies the highest required bump exactly once.
+        Finds the latest supported SemVer or SemVer-release tag reachable from
+        HEAD, scans commits since that tag, and applies the highest required
+        bump exactly once.
     #>
     [CmdletBinding()]
     [OutputType([PSCustomObject])]
@@ -27,13 +28,13 @@ function Get-ConventionalCommitVersion {
 
     $lastTag = $null
     foreach ($candidate in $tagLines) {
-        if ([Regex]::IsMatch($candidate, '^v\d+\.\d+\.\d+$')) {
+        if ([Regex]::IsMatch($candidate, '^v\d+\.\d+\.\d+(?:-release)?$')) {
             $lastTag = [string]$candidate
             break
         }
     }
 
-    if ($lastTag -and $lastTag -match '^v(\d+)\.(\d+)\.(\d+)$') {
+    if ($lastTag -and $lastTag -match '^v(\d+)\.(\d+)\.(\d+)(?:-release)?$') {
         [int]$major = $Matches[1]
         [int]$minor = $Matches[2]
         [int]$patch = $Matches[3]

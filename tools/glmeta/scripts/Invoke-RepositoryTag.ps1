@@ -3,9 +3,8 @@
     Reviews, creates, and pushes a repository release tag.
 .DESCRIPTION
     Calculates or accepts a SemVer version, creates an annotated production or
-    snapshot tag, and pushes only that explicit tag ref. Production tags match
-    the repository CI release rules; snapshot tags append the configured suffix
-    and are intentionally ignored by those rules.
+    snapshot tag, and pushes only that explicit tag ref. Production tags append
+    the configured release suffix; snapshot tags use plain SemVer.
 .PARAMETER RepositoryRoot
     Git repository whose HEAD will be tagged.
 .PARAMETER ConfigPath
@@ -13,11 +12,11 @@
 .PARAMETER Version
     Optional MAJOR.MINOR.PATCH override without the tag prefix.
 .PARAMETER Snapshot
-    Appends the configured snapshot suffix.
+    Creates a plain SemVer snapshot tag without the production release suffix.
 .PARAMETER DryRun
     Prints the complete review without creating or pushing a tag.
 .EXAMPLE
-    Invoke-RepositoryTag -RepositoryRoot $PWD -ConfigPath ./tools/glmeta/repo_config.json -DryRun
+    Invoke-RepositoryTag -RepositoryRoot $PWD -ConfigPath ./repo_config.json -DryRun
 #>
 function Invoke-RepositoryTag {
     [CmdletBinding()]
@@ -36,10 +35,10 @@ function Invoke-RepositoryTag {
     $tagging = $config.tagging
     if ($null -eq $tagging) { throw "The glmeta config does not define a 'tagging' object." }
     $prefix = [string]$tagging.prefix
-    $snapshotSuffix = [string]$tagging.snapshotSuffix
+    $releaseSuffix = [string]$tagging.releaseSuffix
     $remote = [string]$tagging.remote
     if ($prefix -notmatch '^[A-Za-z0-9._-]*$') { throw 'tagging.prefix contains unsupported characters.' }
-    if ($snapshotSuffix -notmatch '^-[A-Za-z0-9][A-Za-z0-9.-]*$') { throw 'tagging.snapshotSuffix must begin with a hyphen.' }
+    if ($releaseSuffix -notmatch '^-[A-Za-z0-9][A-Za-z0-9.-]*$') { throw 'tagging.releaseSuffix must begin with a hyphen.' }
     if ($remote -notmatch '^[A-Za-z0-9._/-]+$') { throw 'tagging.remote contains unsupported characters.' }
 
     if ([string]::IsNullOrWhiteSpace($Version)) {
@@ -48,7 +47,7 @@ function Invoke-RepositoryTag {
     }
     $baseVersion = $Version.TrimStart('v')
     if ($baseVersion -notmatch '^\d+\.\d+\.\d+$') { throw "Tag version must be MAJOR.MINOR.PATCH; received '$Version'." }
-    $tagName = "$prefix$baseVersion$(if ($Snapshot) { $snapshotSuffix } else { '' })"
+    $tagName = "$prefix$baseVersion$(if ($Snapshot) { '' } else { $releaseSuffix })"
 
     $head = (& git -C $repositoryPath rev-parse HEAD).Trim()
     if ($LASTEXITCODE -ne 0) { throw 'Unable to resolve repository HEAD.' }
@@ -91,7 +90,7 @@ function Invoke-RepositoryTag {
         try { $manifestVersions.Add("$manifestName=$($document.RootElement.GetProperty('version').GetString())") } finally { $document.Dispose() }
     }
 
-    $mode = if ($Snapshot) { 'SNAPSHOT  CI ignored' } else { 'PRODUCTION  CI publish and release' }
+    $mode = if ($Snapshot) { 'SNAPSHOT  CI validation only' } else { 'PRODUCTION  CI publish and release' }
     [Console]::WriteLine('')
     [Console]::WriteLine((Format-AnsiText -Text 'TAG REVIEW' -Color @(0, 200, 255) -Bold))
     [Console]::WriteLine((Format-AnsiText -Text $tagName -Color @(255, 195, 75) -Bold))

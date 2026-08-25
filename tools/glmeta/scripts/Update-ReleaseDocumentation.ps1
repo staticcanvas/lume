@@ -45,7 +45,7 @@ function Update-ReleaseDocumentation {
     $repositoryPath = [System.IO.Path]::GetFullPath($RepositoryRoot)
     if (-not (Get-Command git -ErrorAction SilentlyContinue)) { throw 'Git is required to generate release documentation.' }
 
-    if ([string]::IsNullOrWhiteSpace($ConfigPath)) { $ConfigPath = [System.IO.Path]::Combine($repositoryPath, 'tools', 'glmeta', 'repo_config.json') }
+    if ([string]::IsNullOrWhiteSpace($ConfigPath)) { $ConfigPath = [System.IO.Path]::Combine($repositoryPath, 'repo_config.json') }
     $config = Get-GlmetaConfiguration -ConfigPath $ConfigPath
     $baseUri = ([string]$config.gitlab.baseUri).TrimEnd('/')
     $projectId = [string]$config.gitlab.projectId

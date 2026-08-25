@@ -10,7 +10,7 @@
 .PARAMETER ConfigPath
     Path to repo_config.json used for the project display name.
 .EXAMPLE
-    Invoke-GlmetaMenu -RunnerPath ./tools/glmeta/run.ps1 -ConfigPath ./tools/glmeta/repo_config.json
+    Invoke-GlmetaMenu -RunnerPath ./tools/glmeta/run.ps1 -ConfigPath ./repo_config.json
 #>
 function Invoke-GlmetaMenu {
     [CmdletBinding()]
@@ -62,6 +62,7 @@ function Invoke-GlmetaMenu {
         $Parameters.SkipVersion = $true
         $Parameters.SkipReadmeMetadata = $true
         $Parameters.SkipTableOfContents = $true
+        $Parameters.SkipReadmeValidation = $true
     }
 
     function Format-RunnerCommand([System.Collections.IDictionary]$Parameters) {
@@ -134,6 +135,7 @@ function Invoke-GlmetaMenu {
 '@
     $menuHeaderTokens = ConvertTo-AsciiTokens -Lines ($menuAsciiHeader -split '\r?\n') -Connectivity 8
     $mainItems = @(
+        (New-MenuItem 'Initialize repository' 'init' 'create or validate root configuration')
         (New-MenuItem 'Local metadata' 'local' 'version, README header, and TOC')
         (New-MenuItem 'Release documents' 'release' 'draft or finalize changelog and notes')
         (New-MenuItem 'Merge request' 'merge_request' 'generate the managed mr.md document')
@@ -160,6 +162,11 @@ function Invoke-GlmetaMenu {
         if ($null -eq $action -or $action -eq 'exit') { return }
 
         switch ($action) {
+            'init' {
+                $p = [ordered]@{ Init = $true }
+                if (-not (Select-PreviewMode $p)) { continue }
+                Invoke-ReviewedWorkflow -Title 'Initialize repository configuration' -Parameters $p
+            }
             'local' {
                 $choice = Select-MenuValue -Title 'LOCAL METADATA' -Items @(
                     (New-MenuItem 'Preview all' 'preview_all' 'version, header, and TOC without writes')
@@ -167,6 +174,7 @@ function Invoke-GlmetaMenu {
                     (New-MenuItem 'Version only' 'version' 'package.json and jsr.jsonc manifests')
                     (New-MenuItem 'README header only' 'header' 'configured project identity and badges')
                     (New-MenuItem 'README TOC only' 'toc' 'managed table of contents')
+                    (New-MenuItem 'Validate README' 'validate_readme' 'required JavaScript library sections')
                 )
                 if ($null -eq $choice) { continue }
                 $p = [ordered]@{}
@@ -175,6 +183,7 @@ function Invoke-GlmetaMenu {
                     'version' { $p.SkipReadmeMetadata = $true; $p.SkipTableOfContents = $true }
                     'header' { $p.SkipVersion = $true; $p.SkipTableOfContents = $true }
                     'toc' { $p.SkipVersion = $true; $p.SkipReadmeMetadata = $true }
+                    'validate_readme' { $p = [ordered]@{ ValidateReadme = $true } }
                 }
                 Invoke-ReviewedWorkflow -Title 'Local repository metadata' -Parameters $p
             }
@@ -225,8 +234,8 @@ function Invoke-GlmetaMenu {
             }
             'tag' {
                 $kind = Select-MenuValue -Title 'TAG AND PUBLISH' -Items @(
-                    (New-MenuItem 'Snapshot tag' 'snapshot' 'push a -snapshot tag ignored by CI')
-                    (New-MenuItem 'Production tag' 'production' 'trigger publishing and release pipelines')
+                    (New-MenuItem 'Snapshot tag' 'snapshot' 'push plain SemVer for validation only')
+                    (New-MenuItem 'Production tag' 'production' 'append -release and trigger publishing')
                 )
                 if ($null -eq $kind) { continue }
                 $p = [ordered]@{ Tag = $true }
