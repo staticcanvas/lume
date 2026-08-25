@@ -93,7 +93,7 @@ Open the command center with either supported form:
 
 ### Conceptual
 
-`prep-release` combines the frequently repeated local release operations. It calculates and synchronizes the cumulative Conventional Commit version, refreshes the root README header and table of contents, validates required README sections, generates `CHANGELOG.md` and `release-notes.md`, and updates the ignored working `mr.md` document. `README-npm.md` remains authored separately but is included in the reviewed release-file commit selection when it has changed.
+`prep-release` combines the frequently repeated local release operations. It calculates and synchronizes the cumulative Conventional Commit version, refreshes the root README header and table of contents, validates required README sections, finalizes the matching version and date in `CHANGELOG.md`, generates `release-notes.md`, and updates the ignored working `mr.md` document. `README-npm.md` remains authored separately but is included in the reviewed release-file commit selection when it has changed.
 
 Preparation does not stage files by itself. Adding `-Commit` opens the normal patch review and selects only changed tracked files from `package.json`, `package-lock.json`, `jsr.jsonc`, `CHANGELOG.md`, `release-notes.md`, `README.md`, and `README-npm.md`.
 

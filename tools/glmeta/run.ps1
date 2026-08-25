@@ -200,7 +200,7 @@ if ($Tag) {
 
 if ($Command -eq 'prep-release' -or $PrepRelease) {
     $PrepRelease = $true
-    $UpdateReleaseDocs = $true
+    $FinalizeRelease = $true
     $UpdateMergeRequest = $true
     if ($Commit -and -not $CommitAll -and -not @($CommitFiles).Count) {
         $prepReleaseDefaultCommitSelection = $true
