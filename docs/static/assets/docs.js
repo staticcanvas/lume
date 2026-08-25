@@ -2,6 +2,32 @@
 
 const root = document.documentElement;
 const packageVersion = document.body?.dataset.packageVersion || '0.25.0';
+
+document.querySelectorAll('[data-download-tabs]').forEach((tabs) => {
+  const tabList = tabs.querySelector('[role="tablist"]');
+  const tabButtons = [...tabs.querySelectorAll('[role="tab"]')];
+  const selectTab = (selected, focus = false) => {
+    tabButtons.forEach((tab) => {
+      const active = tab === selected;
+      tab.setAttribute('aria-selected', String(active));
+      tab.tabIndex = active ? 0 : -1;
+      const panel = document.getElementById(tab.getAttribute('aria-controls'));
+      if (panel) panel.hidden = !active;
+    });
+    if (focus) selected.focus();
+  };
+  tabList?.addEventListener('click', (event) => {
+    const selected = event.target.closest('[role="tab"]');
+    if (selected) selectTab(selected);
+  });
+  tabList?.addEventListener('keydown', (event) => {
+    const current = tabButtons.indexOf(event.target);
+    if (current < 0 || !['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
+    event.preventDefault();
+    const next = event.key === 'Home' ? 0 : event.key === 'End' ? tabButtons.length - 1 : (current + (event.key === 'ArrowRight' ? 1 : -1) + tabButtons.length) % tabButtons.length;
+    selectTab(tabButtons[next], true);
+  });
+});
 const storedTheme = localStorage.getItem('lume-docs-theme');
 if (storedTheme) root.dataset.theme = storedTheme;
 

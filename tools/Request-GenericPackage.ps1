@@ -24,10 +24,12 @@ function Request-GenericPackage {
     Write-Host "Requesting package info from URL: $url"
 
     $headers = @{ "Content-Type" = "application/json" }
-    if ($ci) {
-        $headers["JOB-TOKEN"] = $ApiKey
-    } else {
-        $headers["PRIVATE-TOKEN"] = $ApiKey
+    if ($ApiKey) {
+        if ($ci) {
+            $headers["JOB-TOKEN"] = $ApiKey
+        } else {
+            $headers["PRIVATE-TOKEN"] = $ApiKey
+        }
     }
      # Make the API request to get package details.
 

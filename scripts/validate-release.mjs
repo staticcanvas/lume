@@ -37,6 +37,11 @@ for (const marker of ['site.Data.releases', 'release_url', '.assets', '.url']) {
   if (!downloadsShortcode.includes(marker))
     throw new Error(`Downloads shortcode is missing metadata marker: ${marker}`);
 }
+for (const marker of ['source_url', 'data-download-tabs', 'role="tablist"', 'data-lume-title']) {
+  if (!downloadsShortcode.includes(marker)) {
+    throw new Error(`Downloads shortcode is missing release UI marker: ${marker}`);
+  }
+}
 
 const docsLayout = readFileSync(join(projectRoot, 'docs/layouts/_default/baseof.html'), 'utf8');
 const docsRuntime = readFileSync(join(projectRoot, 'docs/static/assets/docs.js'), 'utf8');
@@ -80,8 +85,8 @@ if (existsSync(releaseDataPath)) {
   if (!Array.isArray(releaseData.versions))
     throw new Error('Release metadata must contain a versions array.');
   for (const version of releaseData.versions) {
-    if (!version.version || !version.release_url || !Array.isArray(version.assets)) {
-      throw new Error('Each release metadata entry requires version, release_url, and assets.');
+    if (!version.version || !version.release_url || !version.source_url || !Array.isArray(version.assets)) {
+      throw new Error('Each release metadata entry requires version, release_url, source_url, and assets.');
     }
     for (const asset of version.assets) {
       if (!asset.name || !/^https:\/\//.test(asset.url))
