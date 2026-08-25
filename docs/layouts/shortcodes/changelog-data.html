@@ -1,0 +1,35 @@
+{{ with site.Data.changelog }}
+  <div class="changelog-data" data-changelog-source="{{ .source.canonical_record }}">
+    {{ range .versions }}
+      {{ $version := . }}
+      <section class="changelog-release" aria-labelledby="changelog-{{ .version | anchorize }}">
+        <header>
+          <h2 id="changelog-{{ .version | anchorize }}">{{ if eq .version "unreleased" }}Unreleased{{ else }}{{ .version }}{{ end }}</h2>
+          {{ with .date }}<time datetime="{{ . }}">{{ . }}</time>{{ end }}
+        </header>
+        {{ if .entries }}
+          {{ range $category := slice "Added" "Changed" "Deprecated" "Removed" "Fixed" "Security" }}
+            {{ $categoryEntries := where $version.entries "category" $category }}
+            {{ if $categoryEntries }}
+              <h3>{{ $category }}</h3>
+              <ul>
+                {{ range $categoryEntries }}
+                  <li>
+                    <span>{{ .text }}</span>
+                    {{ with .scope }}<code>{{ . }}</code>{{ end }}
+                    <a href="{{ .commit.url }}" aria-label="View commit {{ .commit.short }}">{{ .commit.short }}</a>
+                    {{ with .author.reference }}<span class="changelog-author">{{ . }}</span>{{ end }}
+                  </li>
+                {{ end }}
+              </ul>
+            {{ end }}
+          {{ end }}
+        {{ else }}
+          <p>No version-bumping changes are recorded for this range.</p>
+        {{ end }}
+      </section>
+    {{ end }}
+  </div>
+{{ else }}
+  <p class="callout" role="status">Changelog data is not available in this build. See the repository <a href="https://gitlab.com/staticcanvas/lume/-/blob/develop/CHANGELOG.md">CHANGELOG.md</a> for the complete record.</p>
+{{ end }}

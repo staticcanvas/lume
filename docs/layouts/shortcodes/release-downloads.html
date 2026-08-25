@@ -24,20 +24,27 @@
             </div>
             {{ range $mode := slice "unminified" "minified" }}
               <div class="download-tab-panel" id="panel-{{ $mode }}-{{ $releaseID }}" role="tabpanel" aria-labelledby="tab-{{ $mode }}-{{ $releaseID }}"{{ if eq $mode "minified" }} hidden{{ end }}>
-                <div class="download-grid" role="list">
-                  {{ range $assets }}
-                    {{ $archive := or (strings.HasSuffix .name ".zip") (strings.HasSuffix .name ".tar.gz") }}
-                    {{ $isMinified := strings.Contains .name ".min." }}
-                    {{ if and (not $archive) (eq $isMinified (eq $mode "minified")) }}
-                      <article class="download-card" role="listitem">
-                        <div class="download-card-copy"><strong>{{ .name }}</strong><span>{{ .kind }}{{ with .size }} · {{ lang.FormatNumber 0 . }} bytes{{ end }}</span></div>
-                        <div class="download-card-actions">
-                          <a class="download-action" href="{{ .url }}" data-lume-title="GitLab release asset" data-lume="Downloads from the public StaticCanvas/Lume GitLab project." data-lume-direction="top" aria-label="Download {{ .name }} for Lume {{ $version }}">Download</a>
-                          <a class="download-source" href="{{ .source_url }}" target="_blank" rel="noopener noreferrer" data-lume-title="Repository source" data-lume="View the tagged source used to build {{ .name }}." data-lume-direction="top">Source ↗</a>
-                        </div>
-                      </article>
-                    {{ end }}
-                  {{ end }}
+                <div class="download-table-wrap">
+                  <table class="download-table">
+                    <thead><tr><th scope="col">Asset</th><th scope="col">Type</th><th scope="col">Size</th><th scope="col"><span class="visually-hidden">Actions</span></th></tr></thead>
+                    <tbody>
+                      {{ range $assets }}
+                        {{ $archive := or (strings.HasSuffix .name ".zip") (strings.HasSuffix .name ".tar.gz") }}
+                        {{ $isMinified := strings.Contains .name ".min." }}
+                        {{ if and (not $archive) (eq $isMinified (eq $mode "minified")) }}
+                          <tr>
+                            <th scope="row"><code>{{ .name }}</code></th>
+                            <td>{{ .kind }}</td>
+                            <td>{{ with .size }}{{ lang.FormatNumber 0 . }} bytes{{ else }}—{{ end }}</td>
+                            <td class="download-table-actions">
+                              <a class="download-action" href="{{ .url }}" data-lume-title="GitLab release asset" data-lume="Downloads from the public StaticCanvas/Lume GitLab project." data-lume-direction="top" aria-label="Download {{ .name }} for Lume {{ $version }}">Download</a>
+                              <a class="download-source" href="{{ .source_url }}" target="_blank" rel="noopener noreferrer" data-lume-title="Repository source" data-lume="View the tagged source used to build {{ .name }}." data-lume-direction="top">Source ↗</a>
+                            </td>
+                          </tr>
+                        {{ end }}
+                      {{ end }}
+                    </tbody>
+                  </table>
                 </div>
               </div>
             {{ end }}
