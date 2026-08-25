@@ -10,6 +10,7 @@ BeforeAll {
         'Get-ConventionalCommitVersion.ps1',
         'Invoke-RepositoryCommit.ps1',
         'Invoke-RepositoryTag.ps1',
+        'Invoke-GitLabMergeRequest.ps1',
         'Update-ReleaseDocumentation.ps1'
     )) { . ([System.IO.Path]::Combine($script:ScriptsRoot, $name)) }
 
@@ -125,7 +126,7 @@ Describe 'ConvertFrom-ConventionalCommit' {
 }
 
 Describe 'Get-ConventionalCommitVersion' {
-    It 'applies the highest bump once from the latest production tag' {
+    It 'applies every bump in sequence from the nearest reachable tag' {
         $repo = Join-Path $TestDrive 'version-repo'
         New-TestRepository -Root $repo -Version '1.2.3'
         Invoke-TestGit $repo tag --delete v1.2.3 | Out-Null
@@ -137,7 +138,7 @@ Describe 'Get-ConventionalCommitVersion' {
         Invoke-TestGit $repo add --all | Out-Null
         Invoke-TestGit $repo commit -m 'feat(core): extend fixture' | Out-Null
         $result = Get-ConventionalCommitVersion -RepositoryRoot $repo
-        $result.Version | Should -Be '1.3.0'
+        $result.Version | Should -Be '1.3.1'
         $result.LastTag | Should -Be 'v1.2.3-release'
         $result.BumpType | Should -Be 'minor'
     }
@@ -211,5 +212,50 @@ Describe 'Invoke-RepositoryTag' {
         $retry = Invoke-RepositoryTag -RepositoryRoot $repo -ConfigPath $config -Version 1.1.0 -DryRun
         $retry.Ready | Should -BeFalse
         $retry.Blockers -join ' ' | Should -Match 'already exists on remote'
+    }
+}
+
+Describe 'Invoke-GitLabMergeRequest' {
+    It 'previews creation from mr.md without sending a write request' {
+        $repo = Join-Path $TestDrive 'merge-request-repo'
+        New-TestRepository -Root $repo
+        $config = Join-Path $repo 'repo_config.json'
+        New-TestConfig -Path $config
+        $mr = @'
+# Merge Request
+
+## Title
+
+Release Fixture 1.1.0
+
+## Source branch
+
+`develop`
+
+## Target branch
+
+`main`
+
+## Change range
+
+Fixture changes.
+
+## Summary
+
+- Add fixture behavior.
+'@
+        [System.IO.File]::WriteAllText((Join-Path $repo 'mr.md'), $mr)
+        [System.Environment]::SetEnvironmentVariable('GLMETA_TEST_TOKEN', 'test-token')
+        try {
+            Mock Invoke-RestMethod { return @() } -ParameterFilter { $Method -eq 'Get' }
+            $result = Invoke-GitLabMergeRequest -RepositoryRoot $repo -ConfigPath $config -Mode Create -DryRun
+            $result.Applied | Should -BeFalse
+            $result.Title | Should -Be 'Release Fixture 1.1.0'
+            $result.SourceBranch | Should -Be 'develop'
+            Should -Invoke Invoke-RestMethod -Times 1 -ParameterFilter { $Method -eq 'Get' }
+            Should -Invoke Invoke-RestMethod -Times 0 -ParameterFilter { $Method -in @('Post', 'Put') }
+        } finally {
+            [System.Environment]::SetEnvironmentVariable('GLMETA_TEST_TOKEN', $null)
+        }
     }
 }

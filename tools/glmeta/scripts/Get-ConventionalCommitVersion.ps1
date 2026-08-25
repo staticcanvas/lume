@@ -1,13 +1,11 @@
-using namespace System.Text.RegularExpressions
-
 function Get-ConventionalCommitVersion {
     <#
     .SYNOPSIS
         Calculates the next SemVer version from Conventional Commits.
     .DESCRIPTION
-        Finds the latest supported SemVer or SemVer-release tag reachable from
-        HEAD, scans commits since that tag, and applies the highest required
-        bump exactly once.
+        Finds the nearest SemVer tag reachable from HEAD, scans commits since
+        that tag, and applies every Conventional Commit bump in sequence. This
+        preserves the canonical Get-ConventionalCommitVersion behavior.
     #>
     [CmdletBinding()]
     [OutputType([PSCustomObject])]
@@ -23,16 +21,8 @@ function Get-ConventionalCommitVersion {
     }
 
     $repositoryPath = [System.IO.Path]::GetFullPath($RepositoryRoot)
-    $tagLines = & git -C $repositoryPath tag --merged HEAD --list 'v[0-9]*' --sort=-version:refname
-    if ($LASTEXITCODE -ne 0) { throw "Unable to read Git tags from '$repositoryPath'." }
-
-    $lastTag = $null
-    foreach ($candidate in $tagLines) {
-        if ([Regex]::IsMatch($candidate, '^v\d+\.\d+\.\d+(?:-release)?$')) {
-            $lastTag = [string]$candidate
-            break
-        }
-    }
+    $tagOutput = @(& git -C $repositoryPath describe --tags --abbrev=0 2>$null)
+    $lastTag = if ($LASTEXITCODE -eq 0 -and $tagOutput.Count -gt 0) { [string]$tagOutput[0] } else { $null }
 
     if ($lastTag -and $lastTag -match '^v(\d+)\.(\d+)\.(\d+)(?:-release)?$') {
         [int]$major = $Matches[1]
@@ -41,7 +31,7 @@ function Get-ConventionalCommitVersion {
         $range = "$lastTag..HEAD"
     } else {
         [int]$major = 0
-        [int]$minor = 0
+        [int]$minor = 1
         [int]$patch = 0
         $range = $null
     }
@@ -68,22 +58,22 @@ function Get-ConventionalCommitVersion {
         $parsedCommit = ConvertFrom-ConventionalCommit -Subject $subject -Body $body
 
         if ($parsedCommit.Breaking) {
+            $major++
+            $minor = 0
+            $patch = 0
             $bumpType = 'major'
-            break
-        }
-        if ($parsedCommit.IsConventional -and $minorLookup.Contains($parsedCommit.Type)) {
-            $bumpType = 'minor'
             continue
         }
-        if ($bumpType -eq 'none' -and $parsedCommit.IsConventional -and $patchLookup.Contains($parsedCommit.Type)) {
-            $bumpType = 'patch'
+        if ($parsedCommit.IsConventional -and $minorLookup.Contains($parsedCommit.Type)) {
+            $minor++
+            $patch = 0
+            if ($bumpType -ne 'major') { $bumpType = 'minor' }
+            continue
         }
-    }
-
-    switch ($bumpType) {
-        'major' { $major++; $minor = 0; $patch = 0 }
-        'minor' { $minor++; $patch = 0 }
-        'patch' { $patch++ }
+        if ($parsedCommit.IsConventional -and $patchLookup.Contains($parsedCommit.Type)) {
+            $patch++
+            if ($bumpType -eq 'none') { $bumpType = 'patch' }
+        }
     }
 
     [PSCustomObject]@{

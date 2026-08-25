@@ -27,6 +27,8 @@ The idempotent initializer infers package, namespace, GitLab path, current branc
 ```powershell {title="tools/glmeta/run.ps1"}
 ./tools/glmeta/run.ps1 init -DryRun
 ./tools/glmeta/run.ps1 init
+./tools/glmeta/run.ps1 bootstrap -DryRun
+./tools/glmeta/run.ps1 bootstrap
 ```
 
 ## Local metadata chores
@@ -64,17 +66,19 @@ Open the colored terminal manual, grouped by workflow with runnable examples ben
 ./tools/glmeta/help.ps1 -Param glo
 ```
 
-The version calculator uses the latest stable `vMAJOR.MINOR.PATCH` tag reachable from `HEAD`. It scans commits after that tag and applies the highest required bump once: breaking change, feature, then fix or performance.
+The version calculator uses the nearest reachable Git tag, matching the canonical `Get-ConventionalCommitVersion` behavior. It scans commits after that tag in Git log order and applies every Conventional Commit bump cumulatively. Each breaking change increments major, each feature increments minor, and each fix or performance commit increments patch while resetting lower components according to SemVer.
 
 ## Interactive command center
 
 ### Conceptual
 
-The command center exposes every glmeta workflow through `Show-SMenu`. Menus are organized by task rather than raw switches: local metadata, release documents, merge-request generation, GitLab metadata, Conventional Commits, tagging and publishing, Git history, and help. Each workflow collects only its relevant options, renders the exact `run.ps1` command, and requires a final Run or Back selection.
+The command center exposes every glmeta workflow through `Show-SMenu`. Menus are organized by task rather than raw switches: Prep Release, local metadata, release documents, merge-request generation and publication, GitLab metadata, Conventional Commits, tagging and publishing, Git history, and help. Each workflow collects only its relevant options, renders the exact `run.ps1` command, and requires a final Run or Back selection.
 
 Action-specific workflows automatically skip unrelated local metadata work. Preview mode is the initial choice for release, merge-request, and GitLab operations. Remote label deletion defaults off. Escape cancels the current selection, returns to the prior screen, or exits at the main menu. The interface loads the display name from `repo_config.json`, contains no Lume-specific execution paths, and can move with the complete `tools/glmeta` directory to another JavaScript repository.
 
 `Show-SMenu` redraws by moving upward exactly the number of rows owned by the menu instead of relying on a terminal-global saved cursor. This prevents blocking and duplicated rows in PTYs, containers, SSH sessions, and nested prompts. Selected labels use a bold italic truecolor gradient and one additional left-padding column; descriptions use a separate subdued palette. Rows are measured before ANSI encoding, reserve the final terminal column, and truncate descriptions when required.
+
+The command-center identity line assigns separate semantic colors to the project name, package name, and package version. Version-report bump inputs and repository status values use the same palette for major, minor, patch, clean, warning, and failure states.
 
 ### Strict reference
 
@@ -83,6 +87,22 @@ Open the command center with either supported form:
 ```powershell {title="tools/glmeta/run.ps1"}
 ./tools/glmeta/run.ps1 menu
 ./tools/glmeta/run.ps1 -Menu
+```
+
+## Release preparation
+
+### Conceptual
+
+`prep-release` combines the frequently repeated local release operations. It calculates and synchronizes the cumulative Conventional Commit version, refreshes the root README header and table of contents, validates required README sections, generates `CHANGELOG.md` and `release-notes.md`, and updates the ignored working `mr.md` document. `README-npm.md` remains authored separately but is included in the reviewed release-file commit selection when it has changed.
+
+Preparation does not stage files by itself. Adding `-Commit` opens the normal patch review and selects only changed tracked files from `package.json`, `jsr.jsonc`, `CHANGELOG.md`, `release-notes.md`, `README.md`, and `README-npm.md`.
+
+### Strict reference
+
+```powershell {title="tools/glmeta/run.ps1"}
+./tools/glmeta/run.ps1 prep-release -DryRun
+./tools/glmeta/run.ps1 prep-release
+./tools/glmeta/run.ps1 prep-release -Commit
 ```
 
 ## Tagging and publishing
@@ -256,6 +276,21 @@ Generate without commit metadata and select the target branch explicitly:
   -IncludeAuthor:$false
 ```
 
+## GitLab merge-request synchronization
+
+### Conceptual
+
+Glmeta can create a GitLab merge request from `mr.md` or update the matching open merge request. The title, source branch, target branch, and Markdown description remain document-driven. Create mode rejects an existing open request for the same branch pair; update mode requires exactly one match. Both modes read the configured token environment variable, hide the token from output, and enable source-branch removal after merge.
+
+### Strict reference
+
+```powershell {title="tools/glmeta/run.ps1"}
+./tools/glmeta/run.ps1 -UpdateMergeRequest -CreateGitLabMergeRequest -DryRun
+./tools/glmeta/run.ps1 -UpdateMergeRequest -CreateGitLabMergeRequest
+./tools/glmeta/run.ps1 -UpdateMergeRequest -UpdateGitLabMergeRequest -DryRun
+./tools/glmeta/run.ps1 -UpdateMergeRequest -UpdateGitLabMergeRequest
+```
+
 ## Script responsibilities
 
 `run.ps1` is the supported entry point for routine use. Files under `scripts/` are focused implementation units and may also be dot-sourced or invoked directly when developing or diagnosing one action.
@@ -272,6 +307,7 @@ Generate without commit metadata and select the target branch explicitly:
 | [`Update-JSLibSemver.ps1`](scripts/Update-JSLibSemver.ps1)                       | Dot-sourced | Applies one version to `package.json` and `jsr.jsonc` without modifying registry README mappings.                          |
 | [`Update-ReleaseDocumentation.ps1`](scripts/Update-ReleaseDocumentation.ps1)     | Dot-sourced | Generates marker-bounded changelog and release-note sections from a validated Git range.                                  |
 | [`Update-MergeRequestDocumentation.ps1`](scripts/Update-MergeRequestDocumentation.ps1) | Dot-sourced | Updates generated merge-request fields and its marker-bounded change list while preserving manual sections.       |
+| [`Invoke-GitLabMergeRequest.ps1`](scripts/Invoke-GitLabMergeRequest.ps1)         | Dot-sourced | Creates or updates a GitLab merge request from the generated repository-root mr.md document.                       |
 | [`Invoke-RepositoryCommit.ps1`](scripts/Invoke-RepositoryCommit.ps1)             | Dot-sourced | Builds, reviews, stages, and submits one repository-configured Conventional Commit.                                |
 | [`Invoke-RepositoryTag.ps1`](scripts/Invoke-RepositoryTag.ps1)                   | Dot-sourced | Reviews, validates, creates, and explicitly pushes one snapshot or production tag.                                 |
 | [`Write-PrettyGitLog.ps1`](scripts/Write-PrettyGitLog.ps1)                       | Dot-sourced | Renders dense per-commit records and repository, history, upstream, and worktree details.                           |
@@ -395,10 +431,12 @@ flowchart TD
 
 | Parameter             | Type                 | Default | Description                                                                              |
 | --------------------- | -------------------- | ------- | ---------------------------------------------------------------------------------------- |
-| `Command`             | `string`             | unset   | Supports `help`, `menu`, `init`, `doctor`, `status`, `version`, and `readme`.              |
+| `Command`             | `string`             | unset   | Supports `help`, `menu`, `init`, `bootstrap`, `prep-release`, `doctor`, `status`, `version`, and `readme`. |
 | `Help`                | `switch`             | `false` | Opens the manual overview and exits without running metadata actions.                     |
 | `Menu`                | `switch`             | `false` | Opens the reviewed interactive command center and exits normal runner initialization.     |
 | `Init`                | `switch`             | `false` | Creates or validates repository-root configuration without replacing existing files.      |
+| `Bootstrap`           | `switch`             | `false` | Initializes root configuration and then synchronizes configured GitLab metadata.           |
+| `PrepRelease`         | `switch`             | `false` | Runs manifests, README, release-document, and merge-request preparation together.           |
 | `Doctor`              | `switch`             | `false` | Runs read-only dependency and configuration checks.                                       |
 | `Status`              | `switch`             | `false` | Shows read-only repository and release state.                                              |
 | `VersionReport`       | `switch`             | `false` | Explains the stable baseline and Conventional Commit bump inputs.                          |
@@ -411,6 +449,8 @@ flowchart TD
 | `UpdateReleaseDocs`   | `switch`             | `false` | Updates marker-bounded draft changelog and release-note content.                         |
 | `FinalizeRelease`     | `switch`             | `false` | Generates release documents under the dated version heading; implies release-doc update. |
 | `UpdateMergeRequest`  | `switch`             | `false` | Updates generated fields and the managed change list in `mr.md`.                          |
+| `CreateGitLabMergeRequest` | `switch`        | `false` | Creates a GitLab merge request from `mr.md`; rejects a duplicate open branch pair.         |
+| `UpdateGitLabMergeRequest` | `switch`        | `false` | Updates the matching open GitLab merge request from `mr.md`.                               |
 | `ReleaseVersion`      | `string`             | package version | Overrides the version displayed in generated release documents.                     |
 | `FromTag`             | `string`             | action-specific | Uses a reachable historical ref; release documents use the latest GitLab release, while `mr.md` uses the latest stable tag. |
 | `MergeTargetBranch`   | `string`             | `main`  | Sets the target branch displayed in generated `mr.md`.                                    |

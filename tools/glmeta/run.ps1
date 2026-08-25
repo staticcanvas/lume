@@ -8,11 +8,13 @@
 [CmdletBinding()]
 param(
     [Parameter(Position = 0)]
-    [ValidateSet('help', 'menu', 'init', 'doctor', 'status', 'version', 'readme')]
+    [ValidateSet('help', 'menu', 'init', 'bootstrap', 'prep-release', 'doctor', 'status', 'version', 'readme')]
     [string]$Command,
     [switch]$Help,
     [switch]$Menu,
     [switch]$Init,
+    [switch]$Bootstrap,
+    [switch]$PrepRelease,
     [switch]$Doctor,
     [switch]$Status,
     [switch]$VersionReport,
@@ -27,6 +29,8 @@ param(
     [switch]$UpdateReleaseDocs,
     [switch]$FinalizeRelease,
     [switch]$UpdateMergeRequest,
+    [switch]$CreateGitLabMergeRequest,
+    [switch]$UpdateGitLabMergeRequest,
     [string]$ReleaseVersion,
     [string]$FromTag,
     [string]$MergeTargetBranch = 'main',
@@ -109,6 +113,7 @@ $scriptsRoot = [System.IO.Path]::Combine($PSScriptRoot, 'scripts')
 . ([System.IO.Path]::Combine($scriptsRoot, 'New-MarkdownTOC.ps1'))
 . ([System.IO.Path]::Combine($scriptsRoot, 'Update-ReleaseDocumentation.ps1'))
 . ([System.IO.Path]::Combine($scriptsRoot, 'Update-MergeRequestDocumentation.ps1'))
+. ([System.IO.Path]::Combine($scriptsRoot, 'Invoke-GitLabMergeRequest.ps1'))
 . ([System.IO.Path]::Combine($scriptsRoot, 'smenu.ps1'))
 . ([System.IO.Path]::Combine($scriptsRoot, 'Invoke-RepositoryCommit.ps1'))
 . ([System.IO.Path]::Combine($scriptsRoot, 'Write-PrettyGitLog.ps1'))
@@ -120,6 +125,7 @@ $scriptsRoot = [System.IO.Path]::Combine($PSScriptRoot, 'scripts')
 
 $reportRows = [System.Collections.Generic.List[object]]::new(7)
 $failure = $null
+$prepReleaseDefaultCommitSelection = $false
 $stopwatch = [System.Diagnostics.Stopwatch]::StartNew()
 
 function Add-ReportRow {
@@ -140,6 +146,17 @@ foreach ($line in @(ConvertTo-GradientAsciiLines -TokenObject $bannerTokens -Mod
 if ($Command -eq 'init' -or $Init) {
     $templateRoot = [System.IO.Path]::Combine($PSScriptRoot, 'templates', 'js')
     $null = Initialize-GlmetaRepository -RepositoryRoot $repositoryRoot -TemplateRoot $templateRoot -DryRun:$DryRun -Confirm:$false
+    return
+}
+if ($Command -eq 'bootstrap' -or $Bootstrap) {
+    $templateRoot = [System.IO.Path]::Combine($PSScriptRoot, 'templates', 'js')
+    $null = Initialize-GlmetaRepository -RepositoryRoot $repositoryRoot -TemplateRoot $templateRoot -DryRun:$DryRun -Confirm:$false
+    if ($DryRun) {
+        [Console]::WriteLine((Format-AnsiText -Text 'GitLab metadata synchronization will run after configuration is applied.' -Color @(145, 155, 175)))
+        return
+    }
+    $syncScript = [System.IO.Path]::Combine($scriptsRoot, 'Sync-GitLabRepositoryMetadata.ps1')
+    $null = & $syncScript -ConfigPath $resolvedConfigPath -Confirm:$false
     return
 }
 if ($Command -eq 'doctor' -or $Doctor) {
@@ -167,6 +184,7 @@ if ($GitLog) {
 if ($Snapshot -and -not $Tag) { throw '-Snapshot requires -Tag.' }
 if ($TagForce -and -not $Tag) { throw '-TagForce requires -Tag.' }
 if (-not [string]::IsNullOrWhiteSpace($TagVersion) -and -not $Tag) { throw '-TagVersion requires -Tag.' }
+if ($CreateGitLabMergeRequest -and $UpdateGitLabMergeRequest) { throw '-CreateGitLabMergeRequest and -UpdateGitLabMergeRequest are mutually exclusive.' }
 if ($Tag) {
     $tagParameters = @{
         RepositoryRoot = $repositoryRoot
@@ -178,6 +196,15 @@ if ($Tag) {
     if (-not [string]::IsNullOrWhiteSpace($TagVersion)) { $tagParameters.Version = $TagVersion }
     $null = Invoke-RepositoryTag @tagParameters
     return
+}
+
+if ($Command -eq 'prep-release' -or $PrepRelease) {
+    $PrepRelease = $true
+    $UpdateReleaseDocs = $true
+    $UpdateMergeRequest = $true
+    if ($Commit -and -not $CommitAll -and -not @($CommitFiles).Count) {
+        $prepReleaseDefaultCommitSelection = $true
+    }
 }
 [Console]::WriteLine((Format-AnsiText -Text 'ACTION LOG' -Color @(0, 200, 255) -Bold))
 
@@ -310,6 +337,27 @@ if (-not $UpdateMergeRequest) {
     }
 }
 
+$remoteMergeRequestMode = if ($CreateGitLabMergeRequest) { 'Create' } elseif ($UpdateGitLabMergeRequest) { 'Update' } else { $null }
+if ($null -eq $remoteMergeRequestMode) {
+    Write-LazyLog -Level skip -Title 'REMOTE MR' -Message 'GitLab merge-request publication was not requested.' -Log
+    Add-ReportRow -State 'SKIP' -Label 'REMOTE MR' -Detail 'remote merge-request action not requested'
+} elseif ($null -ne $failure) {
+    Write-LazyLog -Level skip -Title 'REMOTE MR' -Message 'Skipped because an earlier action failed.' -Log
+    Add-ReportRow -State 'SKIP' -Label 'REMOTE MR' -Detail 'earlier action failed'
+} else {
+    try {
+        Write-LazyLog -Level act -Title 'REMOTE MR' -Message "$remoteMergeRequestMode GitLab merge request from mr.md." -Log
+        $remoteResult = Invoke-GitLabMergeRequest -RepositoryRoot $repositoryRoot -ConfigPath $resolvedConfigPath -Mode $remoteMergeRequestMode -DryRun:$DryRun
+        $remoteDetail = if ($DryRun) { "$($remoteMergeRequestMode.ToLowerInvariant()) previewed" } else { "$($remoteMergeRequestMode.ToLowerInvariant())d GitLab merge request !$($remoteResult.Iid)" }
+        Write-LazyLog -Level suc -Title 'REMOTE MR' -Message $remoteDetail -Log
+        Add-ReportRow -State 'OK' -Label 'REMOTE MR' -Detail $remoteDetail
+    } catch {
+        Write-LazyLog -Level fail -Title 'REMOTE MR' -Message $_.Exception.Message -Log
+        Add-ReportRow -State 'FAIL' -Label 'REMOTE MR' -Detail $_.Exception.Message
+        if ($null -eq $failure) { $failure = $_ }
+    }
+}
+
 if (-not $SyncGitLabMetadata) {
     Write-LazyLog -Level skip -Title 'GITLAB' -Message 'Remote synchronization was not requested.' -Log
     Add-ReportRow -State 'SKIP' -Label 'GITLAB' -Detail 'remote synchronization not requested'
@@ -345,7 +393,14 @@ if (-not $Commit) {
         if (-not [string]::IsNullOrWhiteSpace($CommitType)) { $commitParameters.Type = $CommitType }
         if (-not [string]::IsNullOrWhiteSpace($CommitScope)) { $commitParameters.Scope = $CommitScope }
         if (-not [string]::IsNullOrWhiteSpace($CommitDescription)) { $commitParameters.Description = $CommitDescription }
-        if (@($CommitFiles).Count) { $commitParameters.Files = $CommitFiles }
+        if ($prepReleaseDefaultCommitSelection) {
+            $releaseFileSet = [System.Collections.Generic.HashSet[string]]::new(@('package.json', 'jsr.jsonc', 'CHANGELOG.md', 'release-notes.md', 'README.md', 'README-npm.md'), [System.StringComparer]::Ordinal)
+            $changedReleaseFiles = @(& git -C $repositoryRoot status --porcelain=v1 --untracked-files=all) | ForEach-Object {
+                if ($_.Length -gt 3) { $_.Substring(3).Trim('"') }
+            } | Where-Object { $releaseFileSet.Contains($_) }
+            if (-not @($changedReleaseFiles).Count) { throw 'Prep Release did not produce any tracked release-file changes to commit.' }
+            $commitParameters.Files = @($changedReleaseFiles)
+        } elseif (@($CommitFiles).Count) { $commitParameters.Files = $CommitFiles }
         if ($CommitAll) { $commitParameters.All = $true }
         $commitResult = Invoke-RepositoryCommit @commitParameters
         $commitDetail = if ($commitResult.Submitted) { "submitted | $($commitResult.Subject)" } elseif ($DryRun) { "previewed | $($commitResult.Subject)" } else { 'cancelled by user' }

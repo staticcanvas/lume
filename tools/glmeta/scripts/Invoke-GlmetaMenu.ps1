@@ -25,11 +25,22 @@ function Invoke-GlmetaMenu {
     $resolvedRunner = [System.IO.Path]::GetFullPath($RunnerPath)
     if (-not [System.IO.File]::Exists($resolvedRunner)) { throw "Runner not found: $resolvedRunner" }
     $projectName = 'repository'
+    $packageName = 'package'
+    $packageVersion = 'unversioned'
     if ([System.IO.File]::Exists($ConfigPath)) {
         $menuConfig = [System.IO.File]::ReadAllText($ConfigPath) | ConvertFrom-Json
         if ($null -ne $menuConfig.project -and -not [string]::IsNullOrWhiteSpace([string]$menuConfig.project.displayName)) {
             $projectName = [string]$menuConfig.project.displayName
         }
+    }
+    $repositoryRoot = (& git -C ([System.IO.Path]::GetDirectoryName($resolvedRunner)) rev-parse --show-toplevel).Trim()
+    $packagePath = [System.IO.Path]::Combine($repositoryRoot, 'package.json')
+    if ([System.IO.File]::Exists($packagePath)) {
+        $packageDocument = [System.Text.Json.JsonDocument]::Parse([System.IO.File]::ReadAllText($packagePath))
+        try {
+            $packageName = $packageDocument.RootElement.GetProperty('name').GetString()
+            $packageVersion = $packageDocument.RootElement.GetProperty('version').GetString()
+        } finally { $packageDocument.Dispose() }
     }
 
     function New-MenuItem([string]$Label, [object]$Value, [string]$Description = '') {
@@ -136,6 +147,7 @@ function Invoke-GlmetaMenu {
     $menuHeaderTokens = ConvertTo-AsciiTokens -Lines ($menuAsciiHeader -split '\r?\n') -Connectivity 8
     $mainItems = @(
         (New-MenuItem 'Initialize repository' 'init' 'create or validate root configuration')
+        (New-MenuItem 'Prep Release' 'prep_release' 'manifests, release docs, READMEs, and mr.md')
         (New-MenuItem 'Local metadata' 'local' 'version, README header, and TOC')
         (New-MenuItem 'Release documents' 'release' 'draft or finalize changelog and notes')
         (New-MenuItem 'Merge request' 'merge_request' 'generate the managed mr.md document')
@@ -155,7 +167,11 @@ function Invoke-GlmetaMenu {
         foreach ($headerLine in @(ConvertTo-GradientAsciiLines -TokenObject $menuHeaderTokens -Mode Horizontal -StartColor @(0, 200, 255) -EndColor @(255, 60, 180))) {
             [Console]::WriteLine($headerLine)
         }
-        [Console]::WriteLine((Format-AnsiText -Text "GLMETA COMMAND CENTER  $projectName" -Color @(220, 225, 235) -Bold))
+        [Console]::Write((Format-AnsiText -Text 'GLMETA COMMAND CENTER  ' -Color @(220, 225, 235) -Bold))
+        [Console]::Write((Format-AnsiText -Text $projectName -Color @(80, 220, 150) -Bold))
+        [Console]::Write((Format-AnsiText -Text '  ' -Color @(145, 155, 175)))
+        [Console]::Write((Format-AnsiText -Text $packageName -Color @(0, 200, 255)))
+        [Console]::WriteLine((Format-AnsiText -Text " v$packageVersion" -Color @(255, 195, 75) -Bold))
         [Console]::WriteLine((Format-AnsiText -Text 'Every workflow is reviewed before execution.' -Color @(145, 155, 175)))
         [Console]::WriteLine('')
         $action = Select-MenuValue -Title 'SELECT WORKFLOW' -Items $mainItems
@@ -163,9 +179,27 @@ function Invoke-GlmetaMenu {
 
         switch ($action) {
             'init' {
-                $p = [ordered]@{ Init = $true }
+                $kind = Select-MenuValue -Title 'INITIALIZE REPOSITORY' -Items @(
+                    (New-MenuItem 'Local configuration' 'local' 'create or validate root configuration only')
+                    (New-MenuItem 'Configuration and GitLab' 'gitlab' 'initialize then synchronize project metadata')
+                )
+                if ($null -eq $kind) { continue }
+                $p = if ($kind -eq 'gitlab') { [ordered]@{ Bootstrap = $true } } else { [ordered]@{ Init = $true } }
                 if (-not (Select-PreviewMode $p)) { continue }
-                Invoke-ReviewedWorkflow -Title 'Initialize repository configuration' -Parameters $p
+                Invoke-ReviewedWorkflow -Title $(if ($kind -eq 'gitlab') { 'Initialize repository and GitLab metadata' } else { 'Initialize repository configuration' }) -Parameters $p
+            }
+            'prep_release' {
+                $kind = Select-MenuValue -Title 'PREP RELEASE' -Items @(
+                    (New-MenuItem 'Preview release preparation' 'preview' 'inspect every generated release file')
+                    (New-MenuItem 'Apply release preparation' 'apply' 'update manifests, docs, READMEs, and mr.md')
+                    (New-MenuItem 'Apply and commit' 'commit' 'update then review the release-file commit')
+                )
+                if ($null -eq $kind) { continue }
+                $p = [ordered]@{ PrepRelease = $true }
+                if (-not (Add-DocumentOptions $p)) { continue }
+                if ($kind -eq 'preview') { $p.DryRun = $true }
+                if ($kind -eq 'commit') { $p.Commit = $true; $p.CommitType = 'chore'; $p.CommitScope = 'release'; $p.CommitDescription = 'prepare release metadata' }
+                Invoke-ReviewedWorkflow -Title 'Prepare release' -Parameters $p
             }
             'local' {
                 $choice = Select-MenuValue -Title 'LOCAL METADATA' -Items @(
@@ -201,14 +235,22 @@ function Invoke-GlmetaMenu {
                 Invoke-ReviewedWorkflow -Title 'Release documentation' -Parameters $p
             }
             'merge_request' {
+                $kind = Select-MenuValue -Title 'MERGE REQUEST' -Items @(
+                    (New-MenuItem 'Generate mr.md' 'document' 'update the local merge-request document')
+                    (New-MenuItem 'Generate and create on GitLab' 'create' 'publish a new merge request after generation')
+                    (New-MenuItem 'Generate and update on GitLab' 'update' 'replace the matching open merge request')
+                )
+                if ($null -eq $kind) { continue }
                 $p = [ordered]@{}
                 Add-IsolatedActionDefaults $p
                 $p.UpdateMergeRequest = $true
+                if ($kind -eq 'create') { $p.CreateGitLabMergeRequest = $true }
+                if ($kind -eq 'update') { $p.UpdateGitLabMergeRequest = $true }
                 $target = Read-OptionalValue 'Target branch' 'main'
                 if ($target) { $p.MergeTargetBranch = $target }
                 if (-not (Add-DocumentOptions $p)) { continue }
                 if (-not (Select-PreviewMode $p)) { continue }
-                Invoke-ReviewedWorkflow -Title 'Merge-request document' -Parameters $p
+                Invoke-ReviewedWorkflow -Title $(if ($kind -eq 'document') { 'Merge-request document' } else { "Merge-request document and GitLab $kind" }) -Parameters $p
             }
             'gitlab' {
                 $p = [ordered]@{}

@@ -29,15 +29,19 @@ function Write-GlmetaRepositoryStatus {
     $productionExists = $LASTEXITCODE -eq 0
     $null = & git -C $RepositoryRoot show-ref --verify --quiet "refs/tags/$snapshotTag"
     $snapshotExists = $LASTEXITCODE -eq 0
+    $palette = @{ Label = @(145, 155, 175); Project = @(80, 220, 150); Version = @(255, 195, 75); Good = @(80, 220, 150); Warning = @(255, 195, 75); Bad = @(255, 90, 105); Text = @(220, 225, 235) }
+    function Write-StatusField([string]$Label, [string]$Value, [int[]]$Color = $palette.Text) {
+        [Console]::WriteLine("$(Format-AnsiText -Text ("  " + $Label.PadRight(12)) -Color $palette.Label)$(Format-AnsiText -Text $Value -Color $Color -Bold)")
+    }
     [Console]::WriteLine((Format-AnsiText -Text 'GLMETA STATUS' -Color @(0, 200, 255) -Bold))
-    [Console]::WriteLine("  project     $($config.project.displayName)")
-    [Console]::WriteLine("  branch      $branch")
-    [Console]::WriteLine("  head        $head")
-    [Console]::WriteLine("  upstream    $(if ($upstream) { "$upstream | ahead $ahead | behind $behind" } else { 'not configured' })")
-    [Console]::WriteLine("  worktree    $(if ($changes.Count) { "$($changes.Count) changed path(s)" } else { 'clean' })")
-    [Console]::WriteLine("  baseline    $(if ($version.LastTag) { $version.LastTag } else { 'none' })")
-    [Console]::WriteLine("  version     $($version.Version) ($($version.BumpType))")
-    [Console]::WriteLine("  production  $productionTag$(if ($productionExists) { ' | already tagged' })")
-    [Console]::WriteLine("  snapshot    $snapshotTag$(if ($snapshotExists) { ' | already tagged' })")
+    Write-StatusField 'project' $config.project.displayName $palette.Project
+    Write-StatusField 'branch' $branch $palette.Text
+    Write-StatusField 'head' $head $palette.Text
+    Write-StatusField 'upstream' $(if ($upstream) { "$upstream | ahead $ahead | behind $behind" } else { 'not configured' }) $(if (-not $upstream -or $behind) { $palette.Bad } elseif ($ahead) { $palette.Warning } else { $palette.Good })
+    Write-StatusField 'worktree' $(if ($changes.Count) { "$($changes.Count) changed path(s)" } else { 'clean' }) $(if ($changes.Count) { $palette.Warning } else { $palette.Good })
+    Write-StatusField 'baseline' $(if ($version.LastTag) { $version.LastTag } else { 'none' }) $palette.Project
+    Write-StatusField 'version' "$($version.Version) ($($version.BumpType))" $palette.Version
+    Write-StatusField 'production' "$productionTag$(if ($productionExists) { ' | already tagged' })" $(if ($productionExists) { $palette.Warning } else { $palette.Version })
+    Write-StatusField 'snapshot' "$snapshotTag$(if ($snapshotExists) { ' | already tagged' })" $(if ($snapshotExists) { $palette.Warning } else { $palette.Version })
     return [pscustomobject]@{ Version = $version.Version; Branch = $branch; Ahead = $ahead; Behind = $behind; Changes = $changes.Count }
 }

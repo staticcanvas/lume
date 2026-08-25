@@ -51,10 +51,12 @@ function New-HelpEntry {
 }
 
 $entries = @(
-    New-HelpEntry 'Command' 'string' 'unset' 'Select a positional runner command.' 'Provides command-style routing without duplicating implementation in run.ps1.' './tools/glmeta/run.ps1 status' -Values 'help, menu, init, doctor, status, version, or readme.' -Interactions 'The help command accepts an optional second positional parameter name.'
+    New-HelpEntry 'Command' 'string' 'unset' 'Select a positional runner command.' 'Provides command-style routing without duplicating implementation in run.ps1.' './tools/glmeta/run.ps1 prep-release -DryRun' -Values 'help, menu, init, bootstrap, prep-release, doctor, status, version, or readme.' -Interactions 'The help command accepts an optional second positional parameter name.'
     New-HelpEntry 'Help' 'switch' 'false' 'Open the complete glmeta manual.' 'Dispatches directly to help.ps1 and exits before the metadata runner initializes.' './tools/glmeta/run.ps1 -Help' -Interactions 'Combine with -Param to open one detailed parameter page.'
     New-HelpEntry 'Menu' 'switch' 'false' 'Open the interactive glmeta command center.' 'Dispatches to the persistent Show-SMenu workflow interface. Each workflow collects relevant options, prints the exact runner command, and requires review before execution.' './tools/glmeta/run.ps1 menu' -Interactions 'Requires an interactive terminal. Escape returns to the preceding menu or exits from the command center.'
     New-HelpEntry 'Init' 'switch' 'false' 'Initialize repository-root glmeta configuration.' 'Infers project defaults from package.json, Git, and origin; creates only missing repo_config.json and repo_meta.json files from templates and validates an existing configuration without overwriting it.' './tools/glmeta/run.ps1 init -DryRun' -Interactions 'Exclusive. Use DryRun to preview. Existing files are never replaced.'
+    New-HelpEntry 'Bootstrap' 'switch' 'false' 'Initialize configuration and synchronize GitLab metadata.' 'Creates or validates repository-root configuration, then applies the configured project description, topics, and labels.' './tools/glmeta/run.ps1 bootstrap -DryRun' -Interactions 'Exclusive. DryRun previews initialization and defers remote synchronization until configuration is applied.'
+    New-HelpEntry 'PrepRelease' 'switch' 'false' 'Prepare all standard release metadata.' 'Synchronizes package.json, jsr.jsonc, README metadata and TOC, changelog, release-notes.md, and mr.md. With Commit, only changed tracked release files are selected for review.' './tools/glmeta/run.ps1 prep-release -DryRun' -Interactions 'Implies UpdateReleaseDocs and UpdateMergeRequest. Document and commit parameters remain available.'
     New-HelpEntry 'Doctor' 'switch' 'false' 'Validate glmeta repository readiness.' 'Checks PowerShell, Git, configuration, required files, commit defaults, and optional GitLab credentials without changing repository state.' './tools/glmeta/run.ps1 doctor' -Interactions 'Missing optional GitLab credentials are warnings; required failures return an error.'
     New-HelpEntry 'Status' 'switch' 'false' 'Show repository and release state.' 'Displays branch, HEAD, upstream counts, worktree count, version baseline, calculated version, and next production and snapshot tags.' './tools/glmeta/run.ps1 status' -Interactions 'Read-only and exclusive.'
     New-HelpEntry 'VersionReport' 'switch' 'false' 'Explain the next version calculation.' 'Shows the stable tag baseline and classifies each subsequent commit as major, minor, patch, or no bump.' './tools/glmeta/run.ps1 version' -Interactions 'Read-only and exclusive.'
@@ -67,6 +69,8 @@ $entries = @(
     New-HelpEntry 'UpdateReleaseDocs' 'switch' 'false' 'Generate draft changelog and release notes.' 'Updates only glmeta marker-bounded content using commits after the selected release baseline.' './tools/glmeta/run.ps1 -UpdateReleaseDocs -DryRun' -Interactions 'FromTag, ReleaseVersion, IncludeCommitHash, IncludeAuthor, and DryRun alter this action.'
     New-HelpEntry 'FinalizeRelease' 'switch' 'false' 'Generate finalized, dated release documentation.' 'Implies release-document generation and writes the result beneath the finalized version heading.' './tools/glmeta/run.ps1 -FinalizeRelease -ReleaseVersion 0.29.0' -Interactions 'ReleaseVersion can override the calculated package version.'
     New-HelpEntry 'UpdateMergeRequest' 'switch' 'false' 'Generate the working merge-request document.' 'Seeds mr.md when missing and updates its generated identity and change-list regions while preserving manual sections.' './tools/glmeta/run.ps1 -UpdateMergeRequest -MergeTargetBranch main' -Interactions 'FromTag, ReleaseVersion, MergeTargetBranch, IncludeCommitHash, IncludeAuthor, and DryRun alter this action.'
+    New-HelpEntry 'CreateGitLabMergeRequest' 'switch' 'false' 'Create a GitLab merge request from mr.md.' 'Reads the title, source, target, and Markdown description from mr.md and rejects a duplicate open merge request.' './tools/glmeta/run.ps1 -UpdateMergeRequest -CreateGitLabMergeRequest -DryRun' -Interactions 'Requires the configured token. Mutually exclusive with UpdateGitLabMergeRequest.'
+    New-HelpEntry 'UpdateGitLabMergeRequest' 'switch' 'false' 'Update the matching open GitLab merge request.' 'Finds one open merge request by source and target branch, then replaces its title and description from mr.md.' './tools/glmeta/run.ps1 -UpdateMergeRequest -UpdateGitLabMergeRequest -DryRun' -Interactions 'Requires the configured token. Mutually exclusive with CreateGitLabMergeRequest.'
     New-HelpEntry 'ReleaseVersion' 'string' 'calculated package version' 'Override the displayed release version.' 'Supplies an explicit SemVer identity to release and merge-request document generation.' './tools/glmeta/run.ps1 -FinalizeRelease -ReleaseVersion 0.29.0' -Values 'SemVer without a leading v, for example 0.29.0.' -Interactions 'Used only by requested release or merge-request actions.'
     New-HelpEntry 'FromTag' 'string' 'action-specific baseline' 'Select an explicit reachable Git baseline.' 'Overrides automatic range selection. Release documents normally use the latest reachable GitLab release; merge-request generation normally uses the latest stable tag.' './tools/glmeta/run.ps1 -UpdateReleaseDocs -FromTag v0.27.3' -Interactions 'The ref must resolve and be an ancestor of HEAD.'
     New-HelpEntry 'MergeTargetBranch' 'string' 'main' 'Set the merge-request target branch.' 'Controls the target branch written into generated mr.md metadata.' './tools/glmeta/run.ps1 -UpdateMergeRequest -MergeTargetBranch develop' -Interactions 'Used only with UpdateMergeRequest.'
@@ -95,9 +99,9 @@ $entries = @(
 function Get-HelpGroup {
     param([Parameter(Mandatory)][string]$Name)
     switch -Regex ($Name) {
-        '^(Command|Help|Menu|Init|HelpParameter|Doctor|Status|VersionReport|ValidateReadme|ConfigPath|DryRun)$' { return 'HELP AND EXECUTION' }
+        '^(Command|Help|Menu|Init|Bootstrap|HelpParameter|Doctor|Status|VersionReport|ValidateReadme|ConfigPath|DryRun)$' { return 'HELP AND EXECUTION' }
         '^(SkipVersion|SkipReadmeMetadata|SkipTableOfContents|SkipReadmeValidation)$' { return 'LOCAL METADATA' }
-        '^(UpdateReleaseDocs|FinalizeRelease|UpdateMergeRequest|ReleaseVersion|FromTag|MergeTargetBranch|IncludeCommitHash|IncludeAuthor)$' { return 'RELEASE AND MERGE REQUEST' }
+        '^(PrepRelease|UpdateReleaseDocs|FinalizeRelease|UpdateMergeRequest|CreateGitLabMergeRequest|UpdateGitLabMergeRequest|ReleaseVersion|FromTag|MergeTargetBranch|IncludeCommitHash|IncludeAuthor)$' { return 'RELEASE AND MERGE REQUEST' }
         '^(SyncGitLabMetadata|DeleteMissingLabels)$' { return 'GITLAB METADATA' }
         '^(Commit|CommitType|CommitScope|CommitDescription|CommitFiles|CommitAll)$' { return 'CONVENTIONAL COMMIT' }
         '^(Tag|Snapshot|TagForce|TagVersion)$' { return 'TAGGING AND PUBLISHING' }
@@ -168,6 +172,8 @@ foreach ($group in $groupOrder) {
 [Console]::WriteLine((Format-AnsiText -Text 'EXAMPLES' -Color @(210, 120, 255) -Bold))
 $examples = @(
     [pscustomobject]@{ Title = 'Preview repository configuration initialization'; Command = './tools/glmeta/run.ps1 init -DryRun' }
+    [pscustomobject]@{ Title = 'Preview repository and GitLab bootstrap'; Command = './tools/glmeta/run.ps1 bootstrap -DryRun' }
+    [pscustomobject]@{ Title = 'Preview complete release preparation'; Command = './tools/glmeta/run.ps1 prep-release -DryRun' }
     [pscustomobject]@{ Title = 'Validate required README sections'; Command = './tools/glmeta/run.ps1 readme' }
     [pscustomobject]@{ Title = 'Open the interactive glmeta command center'; Command = './tools/glmeta/run.ps1 menu' }
     [pscustomobject]@{ Title = 'Validate local glmeta readiness'; Command = './tools/glmeta/run.ps1 doctor' }
@@ -178,6 +184,8 @@ $examples = @(
     [pscustomobject]@{ Title = 'Generate draft release documents from an explicit tag'; Command = './tools/glmeta/run.ps1 -UpdateReleaseDocs -FromTag v0.27.3' }
     [pscustomobject]@{ Title = 'Finalize release documentation with an explicit version'; Command = './tools/glmeta/run.ps1 -FinalizeRelease -ReleaseVersion 0.29.0' }
     [pscustomobject]@{ Title = 'Generate the merge-request working document'; Command = './tools/glmeta/run.ps1 -UpdateMergeRequest -MergeTargetBranch main' }
+    [pscustomobject]@{ Title = 'Preview creating a GitLab merge request from mr.md'; Command = './tools/glmeta/run.ps1 -UpdateMergeRequest -CreateGitLabMergeRequest -DryRun' }
+    [pscustomobject]@{ Title = 'Preview updating the matching GitLab merge request'; Command = './tools/glmeta/run.ps1 -UpdateMergeRequest -UpdateGitLabMergeRequest -DryRun' }
     [pscustomobject]@{ Title = 'Preview GitLab metadata synchronization and label deletion'; Command = './tools/glmeta/run.ps1 -SyncGitLabMetadata -DeleteMissingLabels -DryRun' }
     [pscustomobject]@{ Title = 'Open the interactive Conventional Commit workflow'; Command = './tools/glmeta/run.ps1 -Commit' }
     [pscustomobject]@{ Title = 'Preview a commit with non-interactive values'; Command = "./tools/glmeta/run.ps1 -Commit -CommitType feat -CommitScope glmeta -CommitDescription 'add repository automation' -DryRun" }
