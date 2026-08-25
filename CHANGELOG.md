@@ -13,6 +13,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Added `glm.ps1` to install the standalone glmeta repository on demand and forward commands against the consuming repository.
 - Complete release operations workflow. ([ed87d89](https://gitlab.com/staticcanvas/lume/-/commit/ed87d893ab9653db3bb64fd228d996be400773b3) — @sgkens)
 - Redesign release downloads browser. ([cab49d5](https://gitlab.com/staticcanvas/lume/-/commit/cab49d59b15ce083e8600637407d271be2c5e304) — @sgkens)
 - Load latest Lume from jsDelivr. ([127bc9b](https://gitlab.com/staticcanvas/lume/-/commit/127bc9b887b3b78a5189abc5db573c6bbc1a9e9c) — @sgkens)
