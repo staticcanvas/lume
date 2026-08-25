@@ -1,10 +1,10 @@
-<div align="center">
+<div align="left">
 
 ![Lume Banner](https://r2os.staticcanvas.me/logos/lume/lume-banner.svg)
 
 [![license](https://img.shields.io/gitlab/license/staticcanvas/lume?style=flat-square&logo=gitlab&labelColor=%231c1c1c&color=%230087af&logoColor=%23ffffff)](https://gitlab.com/staticcanvas/lume)
 [![gitlab-pipeline](https://img.shields.io/gitlab/pipeline-status/staticcanvas/lume?style=flat-square&logo=gitlab&labelColor=%231c1c1c&color=%230087af&logoColor=%23ffffff)](https://gitlab.com/staticcanvas/lume/-/pipelines)
-[![codecov](https://codecov.io/gl/staticcanvas/lume/branch/v0.27.3/graph/badge.svg?token=RSEZ733CSB)](https://codecov.io/gl/staticcanvas/lume)
+[![codecov](https://codecov.io/gl/staticcanvas/lume/branch/v0.30.0/graph/badge.svg?token=RSEZ733CSB)](https://codecov.io/gl/staticcanvas/lume)
 [![documentation](https://img.shields.io/badge/docs-online-0087af?style=flat-square&logo=gitbook&logoColor=ffffff)](https://staticcanvas.gitlab.io/lume)
 [![gitlab-issues](https://img.shields.io/gitlab/issues/open/staticcanvas/lume?style=flat-square&logo=gitlab&labelColor=%231c1c1c&color=%230087af&logoColor=%23ffffff)](https://gitlab.com/staticcanvas/lume/-/work_items?sort=created_date&state=opened&first_page_size=20)
 
@@ -17,7 +17,7 @@
 [![jsr-version](https://img.shields.io/jsr/v/%40staticcanvas/lume?style=flat-square&logo=jsr&labelColor=%231c1c1c&color=%230087af&logoColor=%23ffffff)](https://jsr.io/%40staticcanvas/lume)
 [![jsdelivr-hitsperweek](https://img.shields.io/jsdelivr/npm/hw/@staticcanvas/lume?style=flat-square&logo=jsdelivr&labelColor=%231c1c1c&color=%230087af&logoColor=%23ffffff)](https://cdn.jsdelivr.net/package/npm/@staticcanvas/lume)
 
-[![runtime-badge](https://gitlab.com/api/v4/projects/staticcanvas%2Flume/jobs/artifacts/v0.27.3/raw/runtime-badge-flat.svg?job=generate-runtime-badge)](https://gitlab.com/api/v4/projects/staticcanvas%2Flume/jobs/artifacts/develop/raw/runtime-badge-flat.svg?job=generate-runtime-badge)
+[![runtime-badge](https://gitlab.com/api/v4/projects/staticcanvas%2FLume/jobs/artifacts/v0.30.0/raw/runtime-badge-flat.svg?job=generate-runtime-badge)](https://gitlab.com/api/v4/projects/staticcanvas%2FLume/jobs/artifacts/develop/raw/runtime-badge-flat.svg?job=generate-runtime-badge)
 
 > **Lume** is a lightweight, zero-dependency JavaScript tooltip engine providing mutation-aware DOM lifecycle management, collision detection, and hardware-accelerated positioning.
 
@@ -474,7 +474,7 @@ Repository automation is stored under [`tools/`](tools/). The scripts support CI
 
 ### Repository metadata automation
 
-[`tools/glmeta`](tools/glmeta/README.md) is the repository-local metadata automation suite. Its public runner calculates the next version from Conventional Commits, synchronizes `package.json` and `jsr.jsonc`, rebuilds this README's centered project header, updates the table of contents, and can optionally synchronize the GitLab project description, topics, and labels.
+[`tools/glmeta`](tools/glmeta/README.md) is the repository-local metadata automation suite. Its public runner calculates the next version from Conventional Commits, synchronizes `package.json` and `jsr.jsonc`, rebuilds this README's centered project header, updates the table of contents, generates marker-bounded changelog and release notes, offers a reviewed interactive commit workflow, and can optionally synchronize the GitLab project description, topics, and labels.
 
 Preview local metadata changes without writing files:
 
@@ -482,7 +482,34 @@ Preview local metadata changes without writing files:
 ./tools/glmeta/run.ps1 -DryRun
 ```
 
+For day-to-day work, start with the interactive command center:
+
+```powershell
+./tools/glmeta/run.ps1 menu
+```
+
+The usual repository workflow is:
+
+1. Run `./tools/glmeta/run.ps1 doctor`, then `./tools/glmeta/run.ps1 status`, to validate the repository and see its release state.
+2. Choose **Local metadata** to preview or synchronize versions, the generated README header, and the table of contents.
+3. Choose **Conventional Commit** to select a type, scope, and exact files. glmeta suggests paths from the scope configuration, then shows the subject, extracted release note, diff totals, and patch before staging anything.
+4. Use `./tools/glmeta/run.ps1 version` to explain the next version or `-glo` for enriched history. Add `-CommitScope core` for an exact scope filter.
+5. Preview changelog and release notes with `./tools/glmeta/run.ps1 -UpdateReleaseDocs -DryRun`. Entries include a linked short commit hash and GitLab `@username` mention by default.
+6. Create a CI-ignored checkpoint with `./tools/glmeta/run.ps1 -Tag -Snapshot`, then use `./tools/glmeta/run.ps1 -Tag` for atomic branch-and-tag production publication.
+
+Use `./tools/glmeta/run.ps1 help` for the grouped manual or `./tools/glmeta/run.ps1 help CommitScope` for parameter-specific guidance. Every writing or remote workflow offers a preview path; GitLab synchronization is never enabled by the default local run.
+
 Remote GitLab changes are opt-in and use `GITLAB_API_KEY`. Configuration, command switches, script responsibilities, and dry-run examples are documented in the [glmeta reference](tools/glmeta/README.md).
+
+Run `./tools/glmeta/run.ps1 -Commit` to select a Conventional Commit type and scope, accept or replace the configured description, review the subject and changed files, and explicitly confirm submission.
+
+Run `./tools/glmeta/run.ps1 -glo` for the read-only detailed Git history view with enriched one-line commits, branch and upstream state, aggregate history statistics, and current worktree details.
+
+Run `./tools/glmeta/run.ps1 help` for the colored terminal manual or `./tools/glmeta/run.ps1 help <parameter>` for full behavior, constraints, interactions, and examples for an individual runner parameter. Direct `help.ps1` invocation remains available for reuse.
+
+Run `./tools/glmeta/run.ps1 menu` to open the reusable interactive command center. It covers local metadata, releases, merge requests, GitLab synchronization, Conventional Commits, snapshot and production tags, Git history, and help, with workflow-specific safe defaults and command review before execution.
+
+Use `./tools/glmeta/run.ps1 -Tag -Snapshot` for a pushed checkpoint tag ignored by CI, or `./tools/glmeta/run.ps1 -Tag` for a strict SemVer production tag that starts publishing and release pipelines. Add `-DryRun` to either command for a non-writing review.
 
 ### CI and release scripts
 

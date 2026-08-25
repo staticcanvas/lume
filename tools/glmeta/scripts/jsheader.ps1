@@ -1,9 +1,9 @@
 function Update-JSHeader {
     <#
     .SYNOPSIS
-        Builds the centered README project header from repository metadata.
+        Builds the configured README project header from repository metadata.
     .DESCRIPTION
-        Replaces the leading div align="center" block in README.md. Project
+        Replaces the leading aligned div block in README.md. Project
         identity, package paths, badge presentation, URLs, and colors come from
         repo_config.json. The description comes from repo_meta.json and is also
         consumed by GitLab metadata synchronization.
@@ -11,6 +11,8 @@ function Update-JSHeader {
         Repository containing README.md and tools/glmeta.
     .PARAMETER ConfigPath
         Path to repo_config.json. Defaults to the repository-local file.
+    .PARAMETER TemplatePath
+        Optional path to the reusable README header template.
     .PARAMETER DryRun
         Reports whether the header would change without writing README.md.
     .EXAMPLE
@@ -22,6 +24,7 @@ function Update-JSHeader {
     param(
         [string]$RepositoryRoot = (Get-Location).Path,
         [string]$ConfigPath,
+        [string]$TemplatePath,
         [switch]$DryRun
     )
 
@@ -31,7 +34,7 @@ function Update-JSHeader {
     if (-not [System.IO.File]::Exists($readmePath)) { throw "README not found: $readmePath" }
 
     if ([string]::IsNullOrWhiteSpace($ConfigPath)) {
-        $ConfigPath = [System.IO.Path]::Combine($repositoryPath, 'tools', 'glmeta', 'repo_config.json')
+        $ConfigPath = [System.IO.Path]::Combine($repositoryPath, 'repo_config.json')
     }
     $configFullPath = [System.IO.Path]::GetFullPath($ConfigPath)
     if (-not [System.IO.File]::Exists($configFullPath)) { throw "Repository configuration not found: $configFullPath" }
@@ -64,6 +67,9 @@ function Update-JSHeader {
         $bannerUrl = $project.GetProperty('bannerUrl').GetString()
         $documentationUrl = $project.GetProperty('documentationUrl').GetString()
         $baseUri = $gitlab.GetProperty('baseUri').GetString().TrimEnd('/')
+        $alignmentElement = [System.Text.Json.JsonElement]::new()
+        $alignment = if ($header.TryGetProperty('alignment', [ref]$alignmentElement)) { $alignmentElement.GetString() } else { 'center' }
+        if ($alignment -notin @('left', 'center', 'right')) { throw "readmeHeader.alignment must be left, center, or right; received '$alignment'." }
         $badgeStyle = $header.GetProperty('badgeStyle').GetString()
         $badgeColor = $header.GetProperty('badgeColor').GetString().TrimStart('#').ToLowerInvariant()
         $labelColor = $header.GetProperty('labelColor').GetString().TrimStart('#').ToLowerInvariant()
@@ -79,7 +85,7 @@ function Update-JSHeader {
 
     $tagLines = & git -C $repositoryPath tag --merged HEAD --list 'v[0-9]*' --sort=-version:refname
     if ($LASTEXITCODE -ne 0) { throw "Unable to read Git tags from '$repositoryPath'." }
-    $latestTag = $tagLines | Where-Object { $_ -match '^v\d+\.\d+\.\d+$' } | Select-Object -First 1
+    $latestTag = $tagLines | Where-Object { $_ -match '^v\d+\.\d+\.\d+(?:-release)?$' } | Select-Object -First 1
     if ([string]::IsNullOrWhiteSpace($latestTag)) { throw 'No stable SemVer tag is reachable from HEAD.' }
 
     $encodedProjectPath = [Uri]::EscapeDataString($artifactPath)
@@ -90,39 +96,43 @@ function Update-JSHeader {
     $jsdelivrBadgeQuery = "style=$badgeStyle&logo=jsdelivr&labelColor=%23$labelColor&color=%23$badgeColor&logoColor=%23$logoColor"
     $descriptionSuffix = $description.Substring($name.Length)
 
-    $generatedHeader = @"
-<div align="center">
-
-![$name Banner]($bannerUrl)
-
-[![license](https://img.shields.io/gitlab/license/${projectPath}?$badgeQuery)]($baseUri/$projectPath)
-[![gitlab-pipeline](https://img.shields.io/gitlab/pipeline-status/${projectPath}?$badgeQuery)]($baseUri/$projectPath/-/pipelines)
-[![codecov](https://codecov.io/gl/$projectPath/branch/$latestTag/graph/badge.svg?token=$codecovToken)](https://codecov.io/gl/$projectPath)
-[![documentation](https://img.shields.io/badge/docs-online-${badgeColor}?style=$badgeStyle&logo=gitbook&logoColor=$logoColor)]($documentationUrl)
-[![gitlab-issues](https://img.shields.io/gitlab/issues/open/${projectPath}?$badgeQuery)]($baseUri/$projectPath/-/work_items?sort=created_date&state=opened&first_page_size=20)
-
-[![gitlab-release](https://img.shields.io/gitlab/v/release/${projectPath}?$badgeQuery)]($baseUri/$projectPath/-/releases/permalink/latest)
-[![gitlab-tag](https://img.shields.io/gitlab/v/tag/${projectPath}?sort=semver&$badgeQuery)]($baseUri/$projectPath/-/tags)
-
-[![npm-version](https://img.shields.io/npm/v/${npmPackage}?$packageBadgeQuery)](https://www.npmjs.com/package/$npmPackage)
-[![npm-downloads](https://img.shields.io/npm/dw/${npmPackage}?$packageBadgeQuery)](https://www.npmjs.com/package/$npmPackage)
-
-[![jsr-version](https://img.shields.io/jsr/v/${encodedJsrPackage}?$jsrBadgeQuery)](https://jsr.io/$encodedJsrPackage)
-[![jsdelivr-hitsperweek](https://img.shields.io/jsdelivr/npm/hw/${npmPackage}?$jsdelivrBadgeQuery)](https://cdn.jsdelivr.net/package/npm/$npmPackage)
-
-[![runtime-badge]($baseUri/api/v4/projects/$encodedProjectPath/jobs/artifacts/$latestTag/raw/runtime-badge-flat.svg?job=generate-runtime-badge)]($baseUri/api/v4/projects/$encodedProjectPath/jobs/artifacts/$defaultBranch/raw/runtime-badge-flat.svg?job=generate-runtime-badge)
-
-> **$name**$descriptionSuffix
-
-</div>
-"@
+    if ([string]::IsNullOrWhiteSpace($TemplatePath)) {
+        $TemplatePath = [System.IO.Path]::Combine($PSScriptRoot, '..', 'templates', 'js', 'README.header.md.template')
+    }
+    $templateFullPath = [System.IO.Path]::GetFullPath($TemplatePath)
+    if (-not [System.IO.File]::Exists($templateFullPath)) { throw "README header template not found: $templateFullPath" }
+    $generatedHeader = [System.IO.File]::ReadAllText($templateFullPath)
+    $replacements = [ordered]@{
+        '{{ALIGNMENT}}' = $alignment
+        '{{DISPLAY_NAME}}' = $name
+        '{{BANNER_URL}}' = $bannerUrl
+        '{{PROJECT_PATH}}' = $projectPath
+        '{{GITLAB_BASE_URI}}' = $baseUri
+        '{{BADGE_QUERY}}' = $badgeQuery
+        '{{LATEST_TAG}}' = $latestTag
+        '{{CODECOV_TOKEN}}' = $codecovToken
+        '{{BADGE_COLOR}}' = $badgeColor
+        '{{BADGE_STYLE}}' = $badgeStyle
+        '{{LOGO_COLOR}}' = $logoColor
+        '{{DOCUMENTATION_URL}}' = $documentationUrl
+        '{{NPM_PACKAGE}}' = $npmPackage
+        '{{PACKAGE_BADGE_QUERY}}' = $packageBadgeQuery
+        '{{ENCODED_JSR_PACKAGE}}' = $encodedJsrPackage
+        '{{JSR_BADGE_QUERY}}' = $jsrBadgeQuery
+        '{{JSDELIVR_BADGE_QUERY}}' = $jsdelivrBadgeQuery
+        '{{ENCODED_ARTIFACT_PATH}}' = $encodedProjectPath
+        '{{DEFAULT_BRANCH}}' = $defaultBranch
+        '{{DESCRIPTION_SUFFIX}}' = $descriptionSuffix
+    }
+    foreach ($entry in $replacements.GetEnumerator()) { $generatedHeader = $generatedHeader.Replace($entry.Key, [string]$entry.Value) }
+    if ($generatedHeader -match '\{\{[A-Z0-9_]+\}\}') { throw "README header template contains unresolved token '$($Matches[0])'." }
 
     $original = [System.IO.File]::ReadAllText($readmePath)
     $lineEnding = if ($original.Contains("`r`n")) { "`r`n" } else { "`n" }
     $generatedHeader = $generatedHeader.Replace("`r`n", "`n").Replace("`n", $lineEnding)
-    $pattern = '(?ms)\A<div align="center">\r?\n.*?\r?\n</div>'
-    if (-not [regex]::IsMatch($original, $pattern)) { throw 'The leading centered README header was not found.' }
-    $content = [regex]::Replace($original, $pattern, [System.Text.RegularExpressions.MatchEvaluator]{ param($match) $generatedHeader.TrimEnd("`r", "`n") }, 1)
+    $pattern = '(?ms)\A<div align="(?:left|center|right)">\r?\n.*?\r?\n</div>'
+    if (-not [regex]::IsMatch($original, $pattern)) { throw 'A leading aligned README header was not found.' }
+    $content = [regex]::Replace($original, $pattern, [System.Text.RegularExpressions.MatchEvaluator]{ param($match) [void]$match; $generatedHeader.TrimEnd("`r", "`n") }, 1)
 
     if ($content -eq $original) {
         Write-Output "README header already matches configuration for $latestTag."
@@ -130,7 +140,7 @@ function Update-JSHeader {
     }
     if ($DryRun) {
         Write-Output "Would rebuild README header for $latestTag."
-    } elseif ($PSCmdlet.ShouldProcess($readmePath, "Rebuild centered project header for $latestTag")) {
+    } elseif ($PSCmdlet.ShouldProcess($readmePath, "Rebuild $alignment-aligned project header for $latestTag")) {
         [System.IO.File]::WriteAllText($readmePath, $content, [System.Text.UTF8Encoding]::new($false))
         Write-Output "Rebuilt README header for $latestTag."
     }

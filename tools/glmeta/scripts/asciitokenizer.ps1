@@ -45,7 +45,7 @@
 function ConvertTo-AsciiTokens {
     [CmdletBinding()]
     param(
-        [Parameter(Mandatory, ValueFromPipeline)]
+        [Parameter(Mandatory)]
         [string[]]$Lines,
 
         # 4-connectivity treats diagonal-only touching chars as separate

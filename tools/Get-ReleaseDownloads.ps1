@@ -74,7 +74,8 @@ $packages = @(Invoke-GitLabPage -Path "/projects/$ProjectId/packages?package_nam
 $versions = @{}
 foreach ($tag in $tags) {
     $tagName = [string](Get-OptionalPropertyValue -InputObject $tag -Name 'name')
-    $version = $tagName -replace '^v', ''
+    $version = ($tagName -replace '^v', '') -replace '-release$', ''
+    if ($versions.ContainsKey($version) -and $tagName -notmatch '-release$') { continue }
     $tagCommit = Get-OptionalPropertyValue -InputObject $tag -Name 'commit'
     $tagReleasedAt = Get-OptionalPropertyValue -InputObject $tagCommit -Name 'created_at'
     $versions[$version] = [pscustomobject][ordered]@{
@@ -88,7 +89,7 @@ foreach ($tag in $tags) {
 
 foreach ($release in $releases) {
     $tagName = [string](Get-OptionalPropertyValue -InputObject $release -Name 'tag_name')
-    $version = $tagName -replace '^v', ''
+    $version = ($tagName -replace '^v', '') -replace '-release$', ''
     $releaseDate = Get-OptionalPropertyValue -InputObject $release -Name 'released_at'
     if (-not $releaseDate) {
         $releaseDate = Get-OptionalPropertyValue -InputObject $release -Name 'created_at'
