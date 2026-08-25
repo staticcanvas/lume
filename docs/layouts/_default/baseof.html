@@ -37,6 +37,7 @@
     <meta name="twitter:description" content="{{ $pageDescription }}">
     <script type="application/ld+json">{{ dict "@context" "https://schema.org" "@type" "SoftwareApplication" "name" "Lume" "description" $pageDescription "applicationCategory" "DeveloperApplication" "operatingSystem" "Any" "url" .Permalink "softwareVersion" $version "isAccessibleForFree" true "license" (printf "%s/-/blob/develop/LICENSE" site.Params.repository) "codeRepository" site.Params.repository "sameAs" (slice site.Params.repository site.Params.github) | jsonify | safeJS }}</script>
     <script type="importmap">{"imports":{"@staticcanvas/logcad":"https://cdn.jsdelivr.net/npm/@staticcanvas/logcad@0.6.0/dist/logcad.esm.js"}}</script>
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=JetBrains+Mono:wght@400;500;600;700&family=Outfit:wght@500;600;700&family=Patrick+Hand&display=swap">
@@ -57,7 +58,7 @@
     <link rel="stylesheet" href="{{ "assets/format.css" | relURL }}?v={{ $cacheBust }}">
     {{ block "head" . }}{{ end }}
   </head>
-    <body data-package-version="{{ $version }}" data-search-index="{{ "index.json" | relURL }}?v={{ $cacheBust }}" data-runtime-src="{{ "webutil/libs/lume.esm.js" | relURL }}?v={{ $cacheBust }}" data-metrics-src="{{ "webutil/libs/lume-metrics.mjs" | relURL }}?v={{ $cacheBust }}" data-debug-src="{{ "webutil/libs/lume-debug.mjs" | relURL }}?v={{ $cacheBust }}">
+    <body data-package-version="latest" data-search-index="{{ "index.json" | relURL }}?v={{ $cacheBust }}" data-runtime-src="https://cdn.jsdelivr.net/npm/@staticcanvas/lume@latest/dist/lume.mjs" data-metrics-src="https://cdn.jsdelivr.net/npm/@staticcanvas/lume@latest/dist/lume-metrics.mjs" data-debug-src="https://cdn.jsdelivr.net/npm/@staticcanvas/lume@latest/dist/lume-debug.mjs">
     <a class="skip-link" href="#main-content">Skip to content</a>
     <header class="site-header"><div class="shell header-inner">
       <a class="brand" href="{{ "" | relURL }}" aria-label="Lume home"><img src="{{ "assets/branding/lume-logo.svg" | relURL }}" alt="" width="30" height="30"><span>Lume</span><small>v{{ $version }}</small></a>

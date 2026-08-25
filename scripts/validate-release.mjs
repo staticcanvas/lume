@@ -43,6 +43,12 @@ const docsRuntime = readFileSync(join(projectRoot, 'docs/static/assets/docs.js')
 for (const source of ['data-metrics-src', 'data-debug-src']) {
   if (!docsLayout.includes(source)) throw new Error(`Documentation layout is missing ${source}.`);
 }
+for (const asset of ['lume.mjs', 'lume-metrics.mjs', 'lume-debug.mjs']) {
+  const expected = `https://cdn.jsdelivr.net/npm/@staticcanvas/lume@latest/dist/${asset}`;
+  if (!docsLayout.includes(expected)) {
+    throw new Error(`Documentation layout must load the latest jsDelivr asset: ${asset}.`);
+  }
+}
 for (const source of ['dataset.metricsSrc', 'dataset.debugSrc']) {
   if (!docsRuntime.includes(source)) throw new Error(`Documentation runtime is missing ${source}.`);
 }
