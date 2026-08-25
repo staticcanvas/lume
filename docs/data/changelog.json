@@ -12,9 +12,170 @@
       "date": "2026-08-26",
       "from": "v0.30.1",
       "to": "HEAD",
-      "entries": [],
-      "included": 0,
-      "excluded_non_version_bump": 3
+      "entries": [
+        {
+          "category": "Fixed",
+          "type": "fix",
+          "scope": "config",
+          "breaking": false,
+          "text": "Include changelog json and readmes in release scope paths.",
+          "commit": {
+            "short": "535eb3d",
+            "hash": "535eb3dae69e79e0dcb9d0152ae7736383e919ca",
+            "url": "https://gitlab.com/staticcanvas/lume/-/commit/535eb3dae69e79e0dcb9d0152ae7736383e919ca"
+          },
+          "author": {
+            "name": "sgkens",
+            "reference": "@sgkens"
+          }
+        },
+        {
+          "category": "Added",
+          "type": "feat",
+          "scope": "tooling",
+          "breaking": false,
+          "text": "Bootstrap standalone glmeta.",
+          "commit": {
+            "short": "9298387",
+            "hash": "9298387f8f2114bf540c646219d06aced88e12f8",
+            "url": "https://gitlab.com/staticcanvas/lume/-/commit/9298387f8f2114bf540c646219d06aced88e12f8"
+          },
+          "author": {
+            "name": "sgkens",
+            "reference": "@sgkens"
+          }
+        },
+        {
+          "category": "Fixed",
+          "type": "fix",
+          "scope": "glmeta",
+          "breaking": false,
+          "text": "Align prepared release identity.",
+          "commit": {
+            "short": "0a50eb8",
+            "hash": "0a50eb840c6e8737b30542c5c77e4a4b91c84075",
+            "url": "https://gitlab.com/staticcanvas/lume/-/commit/0a50eb840c6e8737b30542c5c77e4a4b91c84075"
+          },
+          "author": {
+            "name": "sgkens",
+            "reference": "@sgkens"
+          }
+        },
+        {
+          "category": "Fixed",
+          "type": "fix",
+          "scope": "glmeta",
+          "breaking": false,
+          "text": "Support compact package manifests.",
+          "commit": {
+            "short": "2765895",
+            "hash": "276589590bee300acd2d0904f38d9a5d20b1b7ff",
+            "url": "https://gitlab.com/staticcanvas/lume/-/commit/276589590bee300acd2d0904f38d9a5d20b1b7ff"
+          },
+          "author": {
+            "name": "sgkens",
+            "reference": "@sgkens"
+          }
+        },
+        {
+          "category": "Fixed",
+          "type": "fix",
+          "scope": "glmeta",
+          "breaking": false,
+          "text": "Keep package lock version synchronized.",
+          "commit": {
+            "short": "0777930",
+            "hash": "07779301b6c3946525bba907e10f278f1ad6c4d4",
+            "url": "https://gitlab.com/staticcanvas/lume/-/commit/07779301b6c3946525bba907e10f278f1ad6c4d4"
+          },
+          "author": {
+            "name": "sgkens",
+            "reference": "@sgkens"
+          }
+        },
+        {
+          "category": "Added",
+          "type": "feat",
+          "scope": "glmeta",
+          "breaking": false,
+          "text": "Complete release operations workflow.",
+          "commit": {
+            "short": "ed87d89",
+            "hash": "ed87d893ab9653db3bb64fd228d996be400773b3",
+            "url": "https://gitlab.com/staticcanvas/lume/-/commit/ed87d893ab9653db3bb64fd228d996be400773b3"
+          },
+          "author": {
+            "name": "sgkens",
+            "reference": "@sgkens"
+          }
+        },
+        {
+          "category": "Added",
+          "type": "feat",
+          "scope": "docs",
+          "breaking": false,
+          "text": "Redesign release downloads browser.",
+          "commit": {
+            "short": "cab49d5",
+            "hash": "cab49d59b15ce083e8600637407d271be2c5e304",
+            "url": "https://gitlab.com/staticcanvas/lume/-/commit/cab49d59b15ce083e8600637407d271be2c5e304"
+          },
+          "author": {
+            "name": "sgkens",
+            "reference": "@sgkens"
+          }
+        },
+        {
+          "category": "Added",
+          "type": "feat",
+          "scope": "docs",
+          "breaking": false,
+          "text": "Load latest Lume from jsDelivr.",
+          "commit": {
+            "short": "127bc9b",
+            "hash": "127bc9b887b3b78a5189abc5db573c6bbc1a9e9c",
+            "url": "https://gitlab.com/staticcanvas/lume/-/commit/127bc9b887b3b78a5189abc5db573c6bbc1a9e9c"
+          },
+          "author": {
+            "name": "sgkens",
+            "reference": "@sgkens"
+          }
+        },
+        {
+          "category": "Fixed",
+          "type": "fix",
+          "scope": "docs",
+          "breaking": false,
+          "text": "Load optional runtime modules explicitly.",
+          "commit": {
+            "short": "160bcac",
+            "hash": "160bcac3d63f5724979c4ea6559e09afa01defb3",
+            "url": "https://gitlab.com/staticcanvas/lume/-/commit/160bcac3d63f5724979c4ea6559e09afa01defb3"
+          },
+          "author": {
+            "name": "sgkens",
+            "reference": "@sgkens"
+          }
+        },
+        {
+          "category": "Added",
+          "type": "feat",
+          "scope": "automation",
+          "breaking": false,
+          "text": "Make glmeta portable and harden releases.",
+          "commit": {
+            "short": "7811c9a",
+            "hash": "7811c9af946ab8565a594e235a00ec6ca483a26d",
+            "url": "https://gitlab.com/staticcanvas/lume/-/commit/7811c9af946ab8565a594e235a00ec6ca483a26d"
+          },
+          "author": {
+            "name": "sgkens",
+            "reference": "@sgkens"
+          }
+        }
+      ],
+      "included": 10,
+      "excluded_non_version_bump": 13
     },
     {
       "version": "0.34.0",
