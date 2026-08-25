@@ -12,6 +12,7 @@ Generated from `v0.30.1..HEAD` for Lume `0.35.0`.
 
 ### Changed
 
+- Prepare 0.35.0 artifacts and documentation changelog. ([b33462c](https://gitlab.com/staticcanvas/lume/-/commit/b33462c4b9a6d18933ad33899ce23257d5362966) — @sgkens)
 - Removing glmeta into its own repository staticcanvas/glmeta. ([bab158d](https://gitlab.com/staticcanvas/lume/-/commit/bab158dd365303a9157f46ee8c2a0a8321053b0d) — @sgkens)
 - Prepare 0.34.0 artifacts. ([191f645](https://gitlab.com/staticcanvas/lume/-/commit/191f6450ea36df03a922fa31a2848d9ca1c55092) — @sgkens)
 - Add guarded GitHub repository cleanup. ([7e24bad](https://gitlab.com/staticcanvas/lume/-/commit/7e24bad2d0743bfbe83e2fa07842d390bb86d6e5) — @sgkens)

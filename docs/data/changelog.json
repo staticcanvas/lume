@@ -159,7 +159,7 @@
         }
       ],
       "included": 9,
-      "excluded_non_version_bump": 6
+      "excluded_non_version_bump": 7
     },
     {
       "version": "0.34.0",
