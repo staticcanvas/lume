@@ -513,11 +513,13 @@ Use `./tools/glmeta/run.ps1 -Tag -Snapshot` for a pushed checkpoint tag ignored 
 
 ### CI and release scripts
 
+Run `npm run docs:serve` for local documentation development. It refreshes `docs/data/releases.json` from public GitLab Releases, rebuilds Lume, and starts Hugo with cache disabling. Set `GITLAB_API_KEY` when accessing release metadata that is not public.
+
 | Script                                                           | Purpose                                                                                                                                    |
 | ---------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
 | [`Calculate-Runtime.ps1`](tools/Calculate-Runtime.ps1)           | Calculates elapsed pipeline runtime from `CI_PIPELINE_CREATED_AT` for generated release metadata.                                          |
 | [`Generate-Badge.ps1`](tools/Generate-Badge.ps1)                 | Generates flat or `for-the-badge` SVG status badges with configurable labels, colors, messages, and an optional icon.                      |
-| [`Get-ReleaseDownloads.ps1`](tools/Get-ReleaseDownloads.ps1)     | Collects GitLab releases, tags, and generic-package files and writes the release-download data consumed by the documentation site.         |
+| [`Get-ReleaseDownloads.ps1`](tools/Get-ReleaseDownloads.ps1)     | Collects GitLab Releases and their generic-package files and writes the release-only download data consumed by the documentation site.     |
 | [`Request-GenericPackage.ps1`](tools/Request-GenericPackage.ps1) | Resolves a GitLab generic package and returns its files with metadata and browser download URLs. It is used by `Get-ReleaseDownloads.ps1`. |
 
 ## **API Reference**
