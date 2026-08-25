@@ -58,11 +58,11 @@ lume.destroy();
 
 ## Configuration reference
 
-| Option | Type | Default | Description |
-| --- | --- | --- | --- |
-| `selector` | `string` | `[data-lume], [data-lume-content]` | CSS selector used for automatic binding. |
-| `offset` | `number` | `14` | Distance in pixels from the target. |
-| `smart` | `boolean` | `true` | Flip the preferred direction when space is insufficient. |
-| `className` | `string` | `''` | Class appended to each generated tooltip. |
-| `container` | `HTMLElement \| null` | `document.body` | Element receiving the tooltip node. |
-| `autoInit` | `boolean` | `true` | Bind matching elements and observe mutations during construction. |
+| Option      | Type                  | Default                            | Description                                                       |
+| ----------- | --------------------- | ---------------------------------- | ----------------------------------------------------------------- |
+| `selector`  | `string`              | `[data-lume], [data-lume-content]` | CSS selector used for automatic binding.                          |
+| `offset`    | `number`              | `14`                               | Distance in pixels from the target.                               |
+| `smart`     | `boolean`             | `true`                             | Flip the preferred direction when space is insufficient.          |
+| `className` | `string`              | `''`                               | Class appended to each generated tooltip.                         |
+| `container` | `HTMLElement \| null` | `document.body`                    | Element receiving the tooltip node.                               |
+| `autoInit`  | `boolean`             | `true`                             | Bind matching elements and observe mutations during construction. |

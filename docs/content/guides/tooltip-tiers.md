@@ -10,7 +10,9 @@ Use `minimal` for one fact or a truncation reveal.
 
 ```html {title="index.html"}
 <button data-lume="Copy to clipboard" data-lume-tier="minimal">Copy</button>
-<button data-lume="quarterly-report-final-v3.pdf" data-lume-tier="minimal">quarterly-repo…pdf</button>
+<button data-lume="quarterly-report-final-v3.pdf" data-lume-tier="minimal">
+  quarterly-repo…pdf
+</button>
 <button data-lume="8+ characters, 1 number" data-lume-tier="minimal">Password</button>
 ```
 
@@ -58,16 +60,16 @@ Supported semantic tokens are `{eyebrow}`, `{p}`, `{row}`, `{label}`, `{value}`,
 
 ## Reference mapping
 
-| Reference example | Lume expression | Tier |
-| --- | --- | --- |
-| Copy action | Plain one-line content | `minimal` |
-| Field hint | Plain one-line content | `minimal` |
-| Truncation reveal | Plain one-line content | `minimal` |
-| Dashboard shortcut | Title plus supporting line | `simple` |
-| Status badge | Title plus supporting line | `simple` |
-| Chart data point | Title plus formatted values | `simple` |
-| API reference | Eyebrow, paragraph, rows, chips, footer | `advanced` |
+| Reference example  | Lume expression                          | Tier       |
+| ------------------ | ---------------------------------------- | ---------- |
+| Copy action        | Plain one-line content                   | `minimal`  |
+| Field hint         | Plain one-line content                   | `minimal`  |
+| Truncation reveal  | Plain one-line content                   | `minimal`  |
+| Dashboard shortcut | Title plus supporting line               | `simple`   |
+| Status badge       | Title plus supporting line               | `simple`   |
+| Chart data point   | Title plus formatted values              | `simple`   |
+| API reference      | Eyebrow, paragraph, rows, chips, footer  | `advanced` |
 | Profile hover card | Trusted HTML for avatar/stat composition | `advanced` |
-| Commit summary | Eyebrow, rows, chips, footer | `advanced` |
+| Commit summary     | Eyebrow, rows, chips, footer             | `advanced` |
 
 The profile example remains a trusted HTML use case because avatars and multi-column statistics are application-owned visual content rather than tooltip text semantics.

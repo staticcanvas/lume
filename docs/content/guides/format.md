@@ -38,21 +38,21 @@ Focus or hover the trigger to see every supported token in one tooltip. The expl
 
 Supported tokens are:
 
-| Token | Element | Use |
-| --- | --- | --- |
-| `{b}...{/b}` | `strong` | Bold emphasis. |
-| `{i}...{/i}` | `em` | Italic emphasis. |
-| `{c}...{/c}` | `code` | Inline code. |
-| `{s}...{/s}` | `small` | Secondary small text. |
-| `{l}...{/l}` | `span.lume-large` | Larger text. |
-| `{u}...{/u}` | `u` | Underlined text. |
-| `{mark}...{/mark}` | `mark` | Highlighted text. |
-| `{kbd}...{/kbd}` | `kbd` | Keyboard input. |
-| `{emp}...{/lme}` | `div.lume-emphasis` | Important note or feature callout with a square marker. |
-| `{ol}...{/ol}` | `ol` | Numbered list container. |
-| `{ul}...{/ul}` | `ul` | Compact unordered list container. |
-| `{li}...{/li}` | `li` | List item inside `{ol}`. |
-| `{br}` | `br` | Line break. |
+| Token              | Element             | Use                                                     |
+| ------------------ | ------------------- | ------------------------------------------------------- |
+| `{b}...{/b}`       | `strong`            | Bold emphasis.                                          |
+| `{i}...{/i}`       | `em`                | Italic emphasis.                                        |
+| `{c}...{/c}`       | `code`              | Inline code.                                            |
+| `{s}...{/s}`       | `small`             | Secondary small text.                                   |
+| `{l}...{/l}`       | `span.lume-large`   | Larger text.                                            |
+| `{u}...{/u}`       | `u`                 | Underlined text.                                        |
+| `{mark}...{/mark}` | `mark`              | Highlighted text.                                       |
+| `{kbd}...{/kbd}`   | `kbd`               | Keyboard input.                                         |
+| `{emp}...{/lme}`   | `div.lume-emphasis` | Important note or feature callout with a square marker. |
+| `{ol}...{/ol}`     | `ol`                | Numbered list container.                                |
+| `{ul}...{/ul}`     | `ul`                | Compact unordered list container.                       |
+| `{li}...{/li}`     | `li`                | List item inside `{ol}`.                                |
+| `{br}`             | `br`                | Line break.                                             |
 
 Semantic LIRL groups use the same shared terminator: `{eyebrow}...{/lme}`, `{p}...{/lme}`, `{row}{label}...{/lme}{value}...{/lme}{/lme}`, `{chip}...{/lme}`, and `{foot}...{/lme}`.
 
@@ -63,7 +63,9 @@ Combine compatible inline styles with colon-separated names and close the group 
 The Playground toolbar uses LIRL (Lume Intermediate Representation Language): each selected style opens with its token and closes with the shared `{/lme}` terminator, for example `{b}bold{/lme}`. Existing matching closers such as `{/b}` remain supported for backwards compatibility.
 
 ```html {title="composite-formatting.html"}
-<button data-lume="{sp-blue:b:u:i}Pastel emphasis{/lme}{br}{c}npm test{/c} then press {kbd}Enter{/kbd}">
+<button
+  data-lume="{sp-blue:b:u:i}Pastel emphasis{/lme}{br}{c}npm test{/c} then press {kbd}Enter{/kbd}"
+>
   Composite formatting
 </button>
 ```
@@ -89,7 +91,8 @@ const lume = new Lume({
 
 const help = document.querySelector('[data-html-help]');
 help.dataset.lumeTitle = 'Workspace help';
-help.dataset.lumeContent = '<strong>Keyboard shortcuts</strong><br><small>Use Ctrl+K to search and Esc to close.</small>';
+help.dataset.lumeContent =
+  '<strong>Keyboard shortcuts</strong><br><small>Use Ctrl+K to search and Esc to close.</small>';
 ```
 
 The following examples use controlled, static HTML to show common desktop-application patterns. Each trigger is keyboard-focusable and uses click/tap activation.
@@ -129,7 +132,8 @@ const lume = new Lume({ allowHTML: true });
 const trigger = document.querySelector('[data-html-help]');
 
 trigger.dataset.lumeTitle = 'Release status';
-trigger.dataset.lumeContent = '<strong>Ready</strong><br><small>Published by the build pipeline.</small>';
+trigger.dataset.lumeContent =
+  '<strong>Ready</strong><br><small>Published by the build pipeline.</small>';
 lume.show(trigger);
 ```
 
@@ -141,15 +145,15 @@ The [Playground]({{< relref "/playground" >}}) exposes title, description, trust
 
 ## Reference
 
-| Configuration | Default | Behavior |
-| --- | --- | --- |
-| `data-lume` | `''` | Safe tooltip body with brace-token parsing. |
-| `data-lume-content` | `''` | Safe body override; becomes HTML only with `allowHTML: true`. |
-| `data-lume-title` | `''` | Optional safe heading with brace-token parsing. |
-| `allowHTML` | `false` | Renders trusted `data-lume-content` as HTML without sanitizing. |
-| Composite syntax | `{b:i:u}...{/lme}` | Nests compatible inline styles in declaration order. |
-| Toolbar single-style syntax | `{b}...{/lme}` | Applies one compatible style using the shared LIRL terminator. |
-| LIRL ordered list | `{ol}{li}...{/lme}{/lme}` | Creates an ordered list with compact numbered markers. |
-| Legacy ordered list | `{ol}{li}...{/li}{/ol}` | Backwards-compatible ordered-list form. |
-| Pastel color syntax | `{sp-blue:b}...{/lme}` | Applies a documented CSS class and pastel color. |
-| Unsupported tokens | Text | Preserved literally. |
+| Configuration               | Default                   | Behavior                                                        |
+| --------------------------- | ------------------------- | --------------------------------------------------------------- |
+| `data-lume`                 | `''`                      | Safe tooltip body with brace-token parsing.                     |
+| `data-lume-content`         | `''`                      | Safe body override; becomes HTML only with `allowHTML: true`.   |
+| `data-lume-title`           | `''`                      | Optional safe heading with brace-token parsing.                 |
+| `allowHTML`                 | `false`                   | Renders trusted `data-lume-content` as HTML without sanitizing. |
+| Composite syntax            | `{b:i:u}...{/lme}`        | Nests compatible inline styles in declaration order.            |
+| Toolbar single-style syntax | `{b}...{/lme}`            | Applies one compatible style using the shared LIRL terminator.  |
+| LIRL ordered list           | `{ol}{li}...{/lme}{/lme}` | Creates an ordered list with compact numbered markers.          |
+| Legacy ordered list         | `{ol}{li}...{/li}{/ol}`   | Backwards-compatible ordered-list form.                         |
+| Pastel color syntax         | `{sp-blue:b}...{/lme}`    | Applies a documented CSS class and pastel color.                |
+| Unsupported tokens          | Text                      | Preserved literally.                                            |

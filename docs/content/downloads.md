@@ -6,10 +6,10 @@ eyebrow: Release downloads
 
 ## Choose a release
 
-This page lists the release assets published by the GitLab CI pipeline. Source archives are available as both `.zip` and `.tar.gz`; JavaScript bundles, source maps, and other generated assets are listed with them. Every link opens a public GitLab download endpoint and works without a package-manager account.
+This page lists versions with a published GitLab Release. Choose unminified development assets or minified production assets for each release. Source archives remain separate from generated bundles.
 
 <div class="callout" role="note">
-  <p><strong>Need the package instead?</strong> Install the current version with <code>npm install @staticcanvas/lume</code>, or browse the <a href="https://gitlab.com/staticcanvas/lume/-/releases" target="_blank" rel="noreferrer">GitLab release history ↗</a>.</p>
+  <p><strong>Asset provenance.</strong> Every download uses a public GitLab release endpoint. The source link beside each asset opens the tagged repository tree used for that release.</p>
 </div>
 
 {{< release-downloads >}}

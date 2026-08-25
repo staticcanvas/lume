@@ -102,7 +102,7 @@
 
 /* Progressive theme grade: every theme receives the same measured surface
    hierarchy while retaining its own background, foreground, and accent. */
-.lume-tooltip[class*="lume-"] {
+.lume-tooltip[class*='lume-'] {
   --lume-panel: color-mix(in srgb, var(--lume-text) 7%, var(--lume-bg) 93%);
   --lume-border: color-mix(in srgb, var(--lume-text) 18%, transparent);
   --lume-border-hi: color-mix(in srgb, var(--lume-text) 32%, transparent);
@@ -112,12 +112,12 @@
   position: absolute;
 }
 
-.lume-tooltip[class*="lume-"]::before {
+.lume-tooltip[class*='lume-']::before {
   background: linear-gradient(90deg, transparent, var(--lume-accent-safe), transparent);
-  content: "";
+  content: '';
   height: 1px;
   left: 12px;
-  opacity: .72;
+  opacity: 0.72;
   pointer-events: none;
   position: absolute;
   right: 12px;
@@ -125,9 +125,9 @@
 }
 
 .lume-tooltip.lume-heat {
-  --lume-panel: rgba(255, 255, 255, .1);
-  --lume-border: rgba(255, 255, 255, .28);
-  --lume-border-hi: rgba(255, 255, 255, .48);
+  --lume-panel: rgba(255, 255, 255, 0.1);
+  --lume-border: rgba(255, 255, 255, 0.28);
+  --lume-border-hi: rgba(255, 255, 255, 0.48);
   --lume-muted-safe: #ffffff;
   --lume-faint-safe: #ffffff;
   --lume-accent-safe: #ffffff;
@@ -482,9 +482,11 @@
 
 .lume-emphasis::before {
   background: var(--lume-accent-safe, var(--lume-accent));
-  border: 1px solid color-mix(in srgb, var(--lume-accent-safe, var(--lume-accent)) 70%, var(--lume-border-hi));
+  border: 1px solid
+    color-mix(in srgb, var(--lume-accent-safe, var(--lume-accent)) 70%, var(--lume-border-hi));
   border-radius: 2px;
-  box-shadow: 0 0 0 2px color-mix(in srgb, var(--lume-accent-safe, var(--lume-accent)) 14%, transparent);
+  box-shadow: 0 0 0 2px
+    color-mix(in srgb, var(--lume-accent-safe, var(--lume-accent)) 14%, transparent);
   content: '';
   flex: 0 0 8px;
   height: 8px;

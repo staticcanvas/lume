@@ -1,9 +1,13 @@
 {{ define "main" }}
 <article class="doc-page">
   <header class="page-header">
-    {{ with .Params.eyebrow }}<p class="eyebrow">{{ . }}</p>{{ end }}
+    {{ with .Params.eyebrow }}
+    <p class="eyebrow">{{ . }}</p>
+    {{ end }}
     <h1>{{ .Title }}</h1>
-    {{ with .Description }}<p class="lede">{{ . }}</p>{{ end }}
+    {{ with .Description }}
+    <p class="lede">{{ . }}</p>
+    {{ end }}
   </header>
   <div class="doc-body">{{ .Content }}</div>
 </article>

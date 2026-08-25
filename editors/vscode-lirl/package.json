@@ -5,14 +5,24 @@
   "version": "0.1.0",
   "publisher": "staticcanvas",
   "license": "MIT",
-  "engines": { "vscode": "^1.80.0" },
-  "categories": ["Programming Languages", "Formatters"],
+  "engines": {
+    "vscode": "^1.80.0"
+  },
+  "categories": [
+    "Programming Languages",
+    "Formatters"
+  ],
   "contributes": {
     "languages": [
       {
         "id": "lirl",
-        "aliases": ["LIRL", "lirl"],
-        "extensions": [".lirl"]
+        "aliases": [
+          "LIRL",
+          "lirl"
+        ],
+        "extensions": [
+          ".lirl"
+        ]
       }
     ],
     "grammars": [
@@ -24,7 +34,13 @@
       {
         "scopeName": "source.lirl.injection",
         "path": "syntaxes/lirl-attributes.tmLanguage.json",
-        "injectTo": ["text.html", "source.js", "source.jsx", "source.ts", "source.tsx"]
+        "injectTo": [
+          "text.html",
+          "source.js",
+          "source.jsx",
+          "source.ts",
+          "source.tsx"
+        ]
       }
     ]
   }

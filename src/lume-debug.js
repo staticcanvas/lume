@@ -35,7 +35,7 @@ export function createLumeDebug(lume, options = {}) {
     if (!enabled || typeof logcad?.logd !== 'function') return;
     logcad.logd(
       {
-        name: `StaticCanvas/${label}`,
+        name: `${label}`,
         color: '#07120d',
         bg: '#57e6aa',
         logname: '⊖ Lume debug',

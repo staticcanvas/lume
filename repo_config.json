@@ -47,10 +47,10 @@
       { "name": "revert", "description": "revert an earlier commit" }
     ],
     "scopes": [
-      { "name": "glmeta", "description": "repository metadata automation", "paths": ["tools/glmeta/**"] },
+      { "name": "glmeta", "description": "repository metadata automation", "paths": ["glm.ps1"] },
       { "name": "core", "description": "library runtime", "paths": ["src/**", "tests/**", "index.html", "vite*.js"] },
       { "name": "docs", "description": "documentation site and guides", "paths": ["docs/**", "public/**", "editors/**", "README*.md"] },
-      { "name": "release", "description": "versioning and release assets", "paths": ["CHANGELOG.md", "release-notes.md", "package*.json", "jsr.jsonc", "scripts/**"] },
+      { "name": "release", "description": "versioning and release assets", "paths": ["CHANGELOG.md", "release-notes.md", "package*.json", "jsr.jsonc", "scripts/**", "docs/data/changelog.json", "README*.md"] },
       { "name": "ci", "description": "pipeline configuration", "paths": [".gitlab-ci.yml", "ci-failures.md"] },
       { "name": "none", "description": "omit the commit scope", "paths": ["**"] }
     ],
