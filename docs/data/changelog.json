@@ -14,6 +14,22 @@
       "to": "HEAD",
       "entries": [
         {
+          "category": "Changed",
+          "type": "perf",
+          "scope": "ci",
+          "breaking": false,
+          "text": "Maximize pipeline speed with DAG parallelism, caching and MR-centric rules.",
+          "commit": {
+            "short": "43ed05f",
+            "hash": "43ed05f3a462bb5507a488f383fd29380cc994c9",
+            "url": "https://gitlab.com/staticcanvas/lume/-/commit/43ed05f3a462bb5507a488f383fd29380cc994c9"
+          },
+          "author": {
+            "name": "sgkens",
+            "reference": "@sgkens"
+          }
+        },
+        {
           "category": "Fixed",
           "type": "fix",
           "scope": "ci",
@@ -190,7 +206,7 @@
           }
         }
       ],
-      "included": 11,
+      "included": 12,
       "excluded_non_version_bump": 15
     },
     {
