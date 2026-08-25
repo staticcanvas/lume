@@ -12,6 +12,7 @@ Generated from `v0.30.1..HEAD` for Lume `0.35.0`.
 
 ### Changed
 
+- Update glmeta targets. ([adadac5](https://gitlab.com/staticcanvas/lume/-/commit/adadac5287327c1af6c7a3dee371c49d3775125b) — @sgkens)
 - Update readme.md codecov coverage tag. ([93f77e1](https://gitlab.com/staticcanvas/lume/-/commit/93f77e13f9356efa8a4e99da3eb2c4928f9a0b54) — @sgkens)
 - Synchronize debug bundles and sourcemaps. ([654477c](https://gitlab.com/staticcanvas/lume/-/commit/654477cdf16f163a16d66750b7119fdfe22f275f) — @sgkens)
 - Update changelog and release notes. ([12c96e0](https://gitlab.com/staticcanvas/lume/-/commit/12c96e0333fe32aa3b9afad956ac698b690704c8) — @sgkens)
@@ -28,6 +29,7 @@ Generated from `v0.30.1..HEAD` for Lume `0.35.0`.
 
 ### Fixed
 
+- Support gitlab api key and omit ref flag in release job. ([783f34b](https://gitlab.com/staticcanvas/lume/-/commit/783f34be7257da3e1dd8585596245ce13ae17a4a) — @sgkens)
 - Include changelog json and readmes in release scope paths. ([535eb3d](https://gitlab.com/staticcanvas/lume/-/commit/535eb3dae69e79e0dcb9d0152ae7736383e919ca) — @sgkens)
 - Align prepared release identity. ([0a50eb8](https://gitlab.com/staticcanvas/lume/-/commit/0a50eb840c6e8737b30542c5c77e4a4b91c84075) — @sgkens)
 - Support compact package manifests. ([2765895](https://gitlab.com/staticcanvas/lume/-/commit/276589590bee300acd2d0904f38d9a5d20b1b7ff) — @sgkens)
