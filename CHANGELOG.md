@@ -5,32 +5,31 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [0.30.1]
+## [0.31.0]
 
-> 2026-08-24
+> 2026-08-26
 
 <!-- glmeta:changelog:start -->
 
 ### Added
 
-- Complete repository automation tooling. ([fdafd2f](https://gitlab.com/staticcanvas/lume/-/commit/fdafd2f83054918a55f45bbe02572d18058ff2e4) — @sgkens)
-- Add repository automation workflows. ([1eec2e5](https://gitlab.com/staticcanvas/lume/-/commit/1eec2e5bf726daa37a1554911e9ec0072741884b) — @sgkens)
-- Automate repository metadata chores. ([15ba379](https://gitlab.com/staticcanvas/lume/-/commit/15ba3796e4e624ddfc11d6ed13224225d65baaa3) — @sgkens)
+- Load latest Lume from jsDelivr. ([127bc9b](https://gitlab.com/staticcanvas/lume/-/commit/127bc9b887b3b78a5189abc5db573c6bbc1a9e9c) — @sgkens)
+- Make glmeta portable and harden releases. ([7811c9a](https://gitlab.com/staticcanvas/lume/-/commit/7811c9af946ab8565a594e235a00ec6ca483a26d) — @sgkens)
 
 ### Changed
 
-- Prepare 0.29.0. ([aceb477](https://gitlab.com/staticcanvas/lume/-/commit/aceb47794cb945dcb20c30b69e4635b23d8f4fb9) — @sgkens)
-- Refresh generated change notes. ([e60795c](https://gitlab.com/staticcanvas/lume/-/commit/e60795cf1e73b1d66ebd910b48c0b0164c24fc58) — @sgkens)
-- Finalize 0.28.0 changelog. ([cf44fe9](https://gitlab.com/staticcanvas/lume/-/commit/cf44fe94980caac674034ace627abb97ca64065f) — @sgkens)
-- Document repository automation tools. ([067eaec](https://gitlab.com/staticcanvas/lume/-/commit/067eaec87710527721415ccd93e280bb4b779804) — @sgkens)
-- Ci(fix) - Fixed the nested package-array issue in Invoke-GitLabPage. ([2b3c3e3](https://gitlab.com/staticcanvas/lume/-/commit/2b3c3e3ee594df7233e97f014a9a485611c07677) — @sgkens)
+- Update jslibs manifests npm,jsr. ([afd0d38](https://gitlab.com/staticcanvas/lume/-/commit/afd0d385cfc0e55f121a236f3d626f2ef6d27d4a) — @sgkens)
 
 ### Fixed
 
-- Use package manifest release version. ([7f038b1](https://gitlab.com/staticcanvas/lume/-/commit/7f038b1cdb567e2e2031f5b2f2a4d3df958201fe) — @sgkens)
-- Correct Pages sidebar navigation URLs. ([c35df51](https://gitlab.com/staticcanvas/lume/-/commit/c35df517224c43dfc894bce406fd61acd7ccae27) — @sgkens)
+- Load optional runtime modules explicitly. ([160bcac](https://gitlab.com/staticcanvas/lume/-/commit/160bcac3d63f5724979c4ea6559e09afa01defb3) — @sgkens)
 
 <!-- glmeta:changelog:end -->
+
+## [0.30.1]
+
+> 2026-08-24
+
 
 ## [0.29.0]
 
