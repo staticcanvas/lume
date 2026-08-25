@@ -16,6 +16,22 @@
         {
           "category": "Fixed",
           "type": "fix",
+          "scope": "ci",
+          "breaking": false,
+          "text": "Support gitlab api key and omit ref flag in release job.",
+          "commit": {
+            "short": "783f34b",
+            "hash": "783f34be7257da3e1dd8585596245ce13ae17a4a",
+            "url": "https://gitlab.com/staticcanvas/lume/-/commit/783f34be7257da3e1dd8585596245ce13ae17a4a"
+          },
+          "author": {
+            "name": "sgkens",
+            "reference": "@sgkens"
+          }
+        },
+        {
+          "category": "Fixed",
+          "type": "fix",
           "scope": "config",
           "breaking": false,
           "text": "Include changelog json and readmes in release scope paths.",
@@ -174,8 +190,8 @@
           }
         }
       ],
-      "included": 10,
-      "excluded_non_version_bump": 13
+      "included": 11,
+      "excluded_non_version_bump": 14
     },
     {
       "version": "0.34.0",
