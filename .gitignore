@@ -51,5 +51,7 @@ branding/dist
 
 # merge request templates
 mr.md
-# Repository-local glmeta checkout managed by glm.ps1
+# Repository-local rivet checkout managed by rivet.ps1
+/rivet/
+# Legacy checkout name retained during launcher migration
 /glmeta/
