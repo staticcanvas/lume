@@ -13,7 +13,13 @@ const packageVersion = packageDocument.version;
 const packageRoot = resolve(projectRoot, process.argv[2] || `dist/${packageName}`);
 const bundleRoot = join(packageRoot, 'dist');
 
-const requiredBundles = ['lume.js', 'lume.min.js', 'lume.cjs', 'lume.mjs', 'lume.esm.js'];
+const requiredBundles = [
+  `${packageName}.js`,
+  `${packageName}.min.js`,
+  `${packageName}.cjs`,
+  `${packageName}.mjs`,
+  `${packageName}.esm.js`,
+];
 const files = existsSync(bundleRoot) ? readdirSync(bundleRoot) : [];
 const missingBundles = requiredBundles.filter((file) => !files.includes(file));
 const archives = files.filter((file) => file.endsWith('.zip') || file.endsWith('.tar.gz'));

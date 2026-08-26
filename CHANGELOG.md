@@ -2,18 +2,58 @@
 
 All notable changes to this project will be documented in this file.
 
-The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [0.35.3]
+## [Unreleased]
+
+<!-- rivet:changelog:start -->
+
+### Changed
+
+- Resolve bundle paths dynamically in release validation scripts. ([66b278e](https://gitlab.com/staticcanvas/lume/-/commit/66b278ef7c109cca9ad65625812bdad13938a95e) — @sgkens)
+- Provide user card template and separate text and html mode buffers. ([c897e74](https://gitlab.com/staticcanvas/lume/-/commit/c897e7431f262fe117215335ae6cd63f13937cb7) — @sgkens)
+
+<!-- rivet:changelog:end -->
+
+## [0.36.1-release]
 
 > 2026-08-26
-
-<!-- glmeta:changelog:start -->
 
 ### Added
 
 - Configure bun test runner and bun lockfile support. ([e798597](https://gitlab.com/staticcanvas/lume/-/commit/e7985972ab6e980655ad3ad0cddcb4a250d12ffe) — @sgkens)
+
+### Changed
+
+- Update glmeta target, changelog, readme, changelog-meta, jsr, package*.json, release-notes. ([6f8f01a](https://gitlab.com/staticcanvas/lume/-/commit/6f8f01a01ab515a0b7434f867058c603782a636a) — @sgkens)
+- Update glmeta target, changelog, readme, changelog-meta, jsr, package*.json, release-notes. ([c881ce9](https://gitlab.com/staticcanvas/lume/-/commit/c881ce9fc37f0560923046032763d58e4f6d4bb6) — @sgkens)
+
+### Fixed
+
+- Use direct gitlab rest api for release creation with automatic update on conflict. ([bafe190](https://gitlab.com/staticcanvas/lume/-/commit/bafe190e707cb0a4994f83d424ce064238212af5) — @sgkens)
+
+## [0.35.2-release]
+
+> 2026-08-26
+
+### Changed
+
+- Update glmeta scope. ([8ad0cb9](https://gitlab.com/staticcanvas/lume/-/commit/8ad0cb9a78379ef76c75400b31f8be1de61f7b2b) — @sgkens)
+- Update changelogs, changelog meta data and release notes. ([3ac146e](https://gitlab.com/staticcanvas/lume/-/commit/3ac146ea26b0793089e897f62be5b2d63ccc982a) — @sgkens)
+- Maximize pipeline speed with DAG parallelism, caching and MR-centric rules. ([43ed05f](https://gitlab.com/staticcanvas/lume/-/commit/43ed05f3a462bb5507a488f383fd29380cc994c9) — @sgkens)
+- Update glmeta document targets. ([be3dd8a](https://gitlab.com/staticcanvas/lume/-/commit/be3dd8adfe190d5559e4214818c3f793b3007e79) — @sgkens)
+
+### Fixed
+
+- Support gitlab api key and omit ref flag in release job. ([783f34b](https://gitlab.com/staticcanvas/lume/-/commit/783f34be7257da3e1dd8585596245ce13ae17a4a) — @sgkens)
+
+## [0.35.0-release]
+
+> 2026-08-26
+
+### Added
+
 - Bootstrap standalone glmeta. ([9298387](https://gitlab.com/staticcanvas/lume/-/commit/9298387f8f2114bf540c646219d06aced88e12f8) — @sgkens)
 - Complete release operations workflow. ([ed87d89](https://gitlab.com/staticcanvas/lume/-/commit/ed87d893ab9653db3bb64fd228d996be400773b3) — @sgkens)
 - Redesign release downloads browser. ([cab49d5](https://gitlab.com/staticcanvas/lume/-/commit/cab49d59b15ce083e8600637407d271be2c5e304) — @sgkens)
@@ -22,11 +62,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
-- Update glmeta target, changelog, readme, changelog-meta, jsr, package*.json, release-notes. ([c881ce9](https://gitlab.com/staticcanvas/lume/-/commit/c881ce9fc37f0560923046032763d58e4f6d4bb6) — @sgkens)
-- Update glmeta scope. ([8ad0cb9](https://gitlab.com/staticcanvas/lume/-/commit/8ad0cb9a78379ef76c75400b31f8be1de61f7b2b) — @sgkens)
-- Update changelogs, changelog meta data and release notes. ([3ac146e](https://gitlab.com/staticcanvas/lume/-/commit/3ac146ea26b0793089e897f62be5b2d63ccc982a) — @sgkens)
-- Maximize pipeline speed with DAG parallelism, caching and MR-centric rules. ([43ed05f](https://gitlab.com/staticcanvas/lume/-/commit/43ed05f3a462bb5507a488f383fd29380cc994c9) — @sgkens)
-- Update glmeta document targets. ([be3dd8a](https://gitlab.com/staticcanvas/lume/-/commit/be3dd8adfe190d5559e4214818c3f793b3007e79) — @sgkens)
 - Update glmeta targets. ([adadac5](https://gitlab.com/staticcanvas/lume/-/commit/adadac5287327c1af6c7a3dee371c49d3775125b) — @sgkens)
 - Update readme.md codecov coverage tag. ([93f77e1](https://gitlab.com/staticcanvas/lume/-/commit/93f77e13f9356efa8a4e99da3eb2c4928f9a0b54) — @sgkens)
 - Synchronize debug bundles and sourcemaps. ([654477c](https://gitlab.com/staticcanvas/lume/-/commit/654477cdf16f163a16d66750b7119fdfe22f275f) — @sgkens)
@@ -44,196 +79,244 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
-- Use direct gitlab rest api for release creation with automatic update on conflict. ([bafe190](https://gitlab.com/staticcanvas/lume/-/commit/bafe190e707cb0a4994f83d424ce064238212af5) — @sgkens)
-- Support gitlab api key and omit ref flag in release job. ([783f34b](https://gitlab.com/staticcanvas/lume/-/commit/783f34be7257da3e1dd8585596245ce13ae17a4a) — @sgkens)
 - Include changelog json and readmes in release scope paths. ([535eb3d](https://gitlab.com/staticcanvas/lume/-/commit/535eb3dae69e79e0dcb9d0152ae7736383e919ca) — @sgkens)
 - Align prepared release identity. ([0a50eb8](https://gitlab.com/staticcanvas/lume/-/commit/0a50eb840c6e8737b30542c5c77e4a4b91c84075) — @sgkens)
 - Support compact package manifests. ([2765895](https://gitlab.com/staticcanvas/lume/-/commit/276589590bee300acd2d0904f38d9a5d20b1b7ff) — @sgkens)
 - Keep package lock version synchronized. ([0777930](https://gitlab.com/staticcanvas/lume/-/commit/07779301b6c3946525bba907e10f278f1ad6c4d4) — @sgkens)
 - Load optional runtime modules explicitly. ([160bcac](https://gitlab.com/staticcanvas/lume/-/commit/160bcac3d63f5724979c4ea6559e09afa01defb3) — @sgkens)
 
-<!-- glmeta:changelog:end -->
-
-## [0.35.2]
-
-> 2026-08-26
-
-
-## [0.35.0]
-
-> 2026-08-26
-
-
-## [0.34.0]
-
-> 2026-08-26
-
-
-## [0.33.0]
-
-> 2026-08-26
-
-
-## [0.31.0]
-
-> 2026-08-26
-
-
 ## [0.30.1]
 
 > 2026-08-24
 
+### Changed
 
-## [0.29.0]
+- Prepare 0.30.1. ([b873d0e](https://gitlab.com/staticcanvas/lume/-/commit/b873d0e4c8582e22bb3584f34ba735aa77efed1d) — @sgkens)
+
+### Fixed
+
+- Use package manifest release version. ([7f038b1](https://gitlab.com/staticcanvas/lume/-/commit/7f038b1cdb567e2e2031f5b2f2a4d3df958201fe) — @sgkens)
+
+## [0.30.0]
 
 > 2026-08-24
 
-
-## [Unreleased]
-
-
 ### Added
 
-- Added opt-in glmeta changelog and release-note generation with protected manual content, Conventional Commit categorization, finalization support, automatic GitLab release baselines, and an explicit historical `FromTag` override.
+- Complete repository automation tooling. ([fdafd2f](https://gitlab.com/staticcanvas/lume/-/commit/fdafd2f83054918a55f45bbe02572d18058ff2e4) — @sgkens)
+
+### Changed
+
+- Prepare 0.29.0. ([aceb477](https://gitlab.com/staticcanvas/lume/-/commit/aceb47794cb945dcb20c30b69e4635b23d8f4fb9) — @sgkens)
+
+### Fixed
+
+- Correct Pages sidebar navigation URLs. ([c35df51](https://gitlab.com/staticcanvas/lume/-/commit/c35df517224c43dfc894bce406fd61acd7ccae27) — @sgkens)
 
 ## [0.28.0]
 
+> 2026-08-24
+
+### Added
+
+- Add repository automation workflows. ([1eec2e5](https://gitlab.com/staticcanvas/lume/-/commit/1eec2e5bf726daa37a1554911e9ec0072741884b) — @sgkens)
+- Automate repository metadata chores. ([15ba379](https://gitlab.com/staticcanvas/lume/-/commit/15ba3796e4e624ddfc11d6ed13224225d65baaa3) — @sgkens)
+
+### Changed
+
+- Refresh generated change notes. ([e60795c](https://gitlab.com/staticcanvas/lume/-/commit/e60795cf1e73b1d66ebd910b48c0b0164c24fc58) — @sgkens)
+- Finalize 0.28.0 changelog. ([cf44fe9](https://gitlab.com/staticcanvas/lume/-/commit/cf44fe94980caac674034ace627abb97ca64065f) — @sgkens)
+- Document repository automation tools. ([067eaec](https://gitlab.com/staticcanvas/lume/-/commit/067eaec87710527721415ccd93e280bb4b779804) — @sgkens)
+- Ci(fix) - Fixed the nested package-array issue in Invoke-GitLabPage. ([2b3c3e3](https://gitlab.com/staticcanvas/lume/-/commit/2b3c3e3ee594df7233e97f014a9a485611c07677) — @sgkens)
+
+## [0.27.3]
+
 > 2026-08-23
 
-
-### Added
-
-- Added the `{emp}` LIRL semantic token for theme-aware emphasis callouts.
-- Added LIRL syntax definitions and setup guidance for VS Code, Neovim, and Zed.
-- Added repo-local PowerShell automation for Conventional Commit versioning, canonical README badges, coverage tags, table-of-contents generation, and opt-in GitLab project metadata synchronization, with a public runner, dedicated scripts directory, and separate repository configuration and metadata files.
-- Added an ANSI truecolor ASCII header, live LazyLog messages for every metadata action, and a separate color-coded final execution report.
-- Added a configuration-driven README header generator with shared project identity, badge styling, colors, package paths, and GitLab description metadata.
-
 ### Changed
 
-- Documented the glmeta script responsibilities and added a root README tools reference for repository metadata, CI runtime, badge, release-download, and generic-package automation.
+- Update semver to 0.27.3. ([95113f1](https://gitlab.com/staticcanvas/lume/-/commit/95113f1c1a57690a15f76f628ce4e27260a15967) — @sgkens)
+- Update release notes. ([07a87a9](https://gitlab.com/staticcanvas/lume/-/commit/07a87a974d65d394d1271b4bbed4d561609418b0) — @sgkens)
 
 ### Fixed
 
-- Preserved an explicitly requested tooltip direction during updates when trigger geometry is not measurable yet, while retaining smart collision handling after layout.
-- Published the registry-specific README as `README.md` in the staged package so npm and JSR display the intended package documentation.
-- Corrected copied GitLab metadata catalogs and configuration so they target Lume instead of TypeFlow.
-- Corrected GitLab release metadata generation so paginated package responses remain separate records instead of becoming a nested package array.
+- Normalize GitLab version records. ([5336ead](https://gitlab.com/staticcanvas/lume/-/commit/5336ead5506b87ec2f97296804365baa4174e142) — @sgkens)
 
-## [0.25.0]
+## [0.27.2]
 
-> 2026-08-19
-
-### Added
-
-- Added the dedicated downloads page with versioned release assets and accessible download links.
-- Added format and HTML-content guides with live tooltip examples.
-- Added composite formatting tokens with the `{/lme}` terminator and eight safe pastel text-color classes.
-- Added a selection-aware Playground formatting toolbar for wrapping title and description text with supported tokens.
-- Added Playground text/HTML description modes with a trusted-HTML advisory, syntax-highlighted HTML/CSS editors, and generated CSS preview support.
-- Added optional `lume-metrics.js` and `lume-debug.js` builds for performance and Logcad diagnostics.
+> 2026-08-23
 
 ### Changed
 
-- Consolidated documentation page descriptions so front matter is the single visible and metadata source.
-- Updated the Playground and release documentation to reflect priority-aware placement and the current tooltip presentation system.
-- Changed Hugo Pages publishing to write directly to the repository-level `public/` artifact.
-- Improved release download semantics with version-specific release-note names, asset-group labels, and stronger keyboard focus styling.
-- Updated the playground so all preview triggers receive the active title, description, formatting, and configuration values.
-- Changed the Playground content editors to full-width rows for title and description editing.
-- Changed the Playground HTML mode to show HTML and CSS editors side by side for application-owned tooltip design.
-- Fixed responsive Playground editor typography so the editable text and syntax preview retain the same apparent size.
-- Fixed HTML mode to share the dedicated editor typography while keeping the token formatting toolbar in Text mode only.
-- Updated Playground control wiring so HTML mode is visible in the live preview status, selector input is validated, and mutation observation follows its control.
-- Fixed the Playground HTML editor and syntax mirror to use one shared font size and line height in every mode.
-- Changed HTML mode to omit tooltip titles and allow authored CSS to define the HTML tooltip container padding.
-- Updated README.md and README-npm.md with current formatting, trusted HTML, interaction, lifecycle, and diagnostics features and corrected stale defaults.
-- Changed the Playground formatting toolbar to emit LIRL groups with the shared `{/lme}` terminator, including single-style groups.
-- Added Playground controls for line breaks, unordered and ordered lists, list items, and a live formatting example with compact themed markers.
-- Added compact unordered-list dots and subtle numbered-list orbs using theme-aware CSS variables.
-- Changed Playground formatting layout so list controls precede the live example and Text mode labels the editor as Text content.
-- Added a current-content preview and a persistent Show tooltip/Hide tooltip interaction for inspecting the active theme and settings while editing.
-- Refined Playground preview-header spacing and the current-content formatting preview layout.
-- Fixed the current-content preview so its label and preview remain inside the `.format-example` container below the editor.
-- Added a Playground feature reference covering triggering, reusable instance nodes, formatting tokens, LIRL, motion presets, and positioning alignment.
-- Changed the default tooltip stylesheet to use the tooltip-native density, typography, borders, chips, compact rows, and motion timing from the design reference.
-- Changed documentation theme previews to inherit the default tooltip geometry while preserving each theme's color treatment and effects.
-- Added minimal, simple, and advanced tooltip tiers with semantic LIRL structures for eyebrows, paragraphs, rows, labels, values, chips, and footers.
-- Added contrast-safe derived text colors, a Playground tier selector, and a tooltip tiers guide covering the nine reference layouts.
-- Added optional colored status dots with four shell positions and a built-in outlined `info` icon.
-- Updated the splash showcase with the nine reference examples plus release, validation, lifecycle, accessibility, and interaction examples.
-- Expanded the splash gallery with Git-style date formatting and release lifecycle examples, and fixed responsive row sizing so long labels remain aligned.
-- Added two further showcase rows for verification, migration, provenance, compatibility, and release support scenarios, with a six-column desktop composition for more comfortable labels.
-- Applied a shared progressive visual grade to all built-in themes with derived panel, border, and contrast-safe text tokens plus a subtle accent hairline.
-- Prevented long content, semantic values, chips, footers, and minimal-tier text from escaping the tooltip shell, and softened status dots into single-color pastel indicators.
-- Added explicit `data-lume-direction="auto"` placement and enabled it for the splash grid so edge examples choose the safest available side.
-- Added ordered automatic placement priorities through `data-lume-priority` and the `priority` option.
-- Updated smart collision handling to select a fitting priority fallback before clamping coordinates, preventing preferred placements from appearing partially outside the viewport.
-- Constrained tooltip width and tall content to the viewport, with internal content scrolling for unusually large authored values.
-- Updated the documentation runtime entry point to the current ESM build so the splash uses the same priority-aware placement logic as the package source.
-- Fixed edge placement to consider the full tooltip rectangle, allowing top/bottom placements to fall back horizontally when they would overflow; hidden internal scrollbars remain available for long content.
-- Added a green Healthy release example to complete the splash showcase grid.
-- Updated README, README-npm, API guides, and Playground controls for priority-aware placement, viewport containment, structured tiers, info icons, pastel dots, and the completed splash gallery.
-- Changed the Lists and breaks toolbar placement to sit directly below Wrap selection.
-- Changed Playground syntax notes to follow Lists and breaks and made the formatting example render the current Text or HTML description.
-- Added JSDoc coverage for the authored runtime, optional modules, build configuration, release scripts, and documentation helpers.
-- Added release artifact validation for bundle files, archives, PowerShell helper syntax, Hugo output, and generated release metadata.
-- Expanded the playground with grouped configuration controls, fullscreen mode, metrics/debug toggles, and formatted code examples.
-- Improved documentation search with relevance ranking, multi-word queries, highlighted matches, contextual snippets, and keyboard navigation.
-- Improved responsive documentation behavior across 360px mobile, tablet, and desktop layouts.
-- Refined the narrow splash preview grid so example labels remain readable and aligned.
+- Update runtime badge in readme.md. ([55fb1e8](https://gitlab.com/staticcanvas/lume/-/commit/55fb1e86c3b45b4e603ae73aea835245e8716320) — @sgkens)
+- Update semver. ([e06907a](https://gitlab.com/staticcanvas/lume/-/commit/e06907aa478214394c766cdf2eaafff34ce4a055) — @sgkens)
+- Update release notes format, removed duplicate heading. ([ffb28bf](https://gitlab.com/staticcanvas/lume/-/commit/ffb28bf26f3194e4aa2cf25893f964f78d6f3c13) — @sgkens)
+- Note registry README packaging fix. ([157d15e](https://gitlab.com/staticcanvas/lume/-/commit/157d15e43ab430797271d3900f44adf0643ffe66) — @sgkens)
+- Update release-notes. ([ccc281e](https://gitlab.com/staticcanvas/lume/-/commit/ccc281e613a7f188ad9f8b83813569744ca24e78) — @sgkens)
+- Add fall back created_at for fetech. ([fa7b144](https://gitlab.com/staticcanvas/lume/-/commit/fa7b144216924e9f3d069a48c8b4d90a3b26b7a8) — @sgkens)
+- Update jsr and npm semver. ([8a74069](https://gitlab.com/staticcanvas/lume/-/commit/8a74069c5e07917ecb47ded4b18a4c3666319139) — @sgkens)
+- Update gitlab workflow. ([bce88cd](https://gitlab.com/staticcanvas/lume/-/commit/bce88cd812423110bacc6ac1df628c9a1b2b808f) — @sgkens)
 
 ### Fixed
 
-- Added an idle fade to the documentation sidebar scrollbar; it becomes fully visible on hover and during scrolling.
-- Kept the splash preview centered while giving its narrow mobile artwork enough width for the example controls.
+- Publish registry README under canonical name. ([3a204ab](https://gitlab.com/staticcanvas/lume/-/commit/3a204abd9d7fb44922069765f4ccc002839a55dc) — @sgkens)
+- Links in npm package.json. ([7e29397](https://gitlab.com/staticcanvas/lume/-/commit/7e293973fe78e551780c70822c54a5b7ebc430e9) — @sgkens)
+
+## [0.27.0]
+
+> 2026-08-23
+
+- No release-note commits were found in the selected range.
+
+## [0.27.0-snapshot]
+
+> 2026-08-23
+
+### Added
+
+- Add emphasis and editor syntax support. ([5b54dc3](https://gitlab.com/staticcanvas/lume/-/commit/5b54dc3e6031bb35e718ad872e392ec18aacdb58) — @sgkens)
+- Polish tooltip styling and documentation showcase. ([65e4d98](https://gitlab.com/staticcanvas/lume/-/commit/65e4d986328eac02ec9f10dbe671d14e51cd3bef) — @sgkens)
+- Add persistent live tooltip preview. ([3ec85d2](https://gitlab.com/staticcanvas/lume/-/commit/3ec85d2181eebe015e801d88ac4449e4a5897484) — @sgkens)
+- Add list and break formatting controls. ([22a105b](https://gitlab.com/staticcanvas/lume/-/commit/22a105bb702e5fa57ecefb6211011ec62c7d0b32) — @sgkens)
+- Use LIRL toolbar terminators. ([94bd443](https://gitlab.com/staticcanvas/lume/-/commit/94bd443cf7b5a0783cf4847c2cbfcada3e8b78a8) — @sgkens)
+- Support content-only HTML tooltips. ([e05a468](https://gitlab.com/staticcanvas/lume/-/commit/e05a468ed5dbe3e9c334f6fcb30ba9ea674d483e) — @sgkens)
+- Add trusted HTML tooltip editor. ([91805c1](https://gitlab.com/staticcanvas/lume/-/commit/91805c13c9c139fa83305707f5c9deabd5425e63) — @sgkens)
+
+### Changed
+
+- Add updated release notes for v0.27.0. ([91f623d](https://gitlab.com/staticcanvas/lume/-/commit/91f623d8ab7dbd0279a198399b3c364cd3a97424) — @sgkens)
+- Update jslib semver. ([05ab7ad](https://gitlab.com/staticcanvas/lume/-/commit/05ab7ad2b1b58982c658f8d5f361f66879881c32) — @sgkens)
+- Record placement regression fix. ([07cedda](https://gitlab.com/staticcanvas/lume/-/commit/07ceddaa842abbc2b6e6a6e6aefb8b30e646da89) — @sgkens)
+- Update changelog and readme. ([54af8bd](https://gitlab.com/staticcanvas/lume/-/commit/54af8bd1d4a0f6813d0bb2c7d02cd901b7cfe7de) — @sgkens)
+- Update changelog. ([778bae5](https://gitlab.com/staticcanvas/lume/-/commit/778bae5bed5e480f190e715a83e900f9930b3e61) — @sgkens)
+- Refine preview presentation. ([18fedd8](https://gitlab.com/staticcanvas/lume/-/commit/18fedd8f5f62a065c4686f5d086f6360793b3aad) — @sgkens)
+- Update README feature coverage. ([a3fadf6](https://gitlab.com/staticcanvas/lume/-/commit/a3fadf6c31b3cc88815f6329bc45ab598cb359c8) — @sgkens)
+- Complete API documentation and playground audit. ([701ded9](https://gitlab.com/staticcanvas/lume/-/commit/701ded9ccbb78d13c81701cca34b934e62823676) — @sgkens)
+- Revert "fix(playground): hide syntax mirror in text mode". ([2937644](https://gitlab.com/staticcanvas/lume/-/commit/2937644667046c9d0f5ceb802cfb5ba106824e32) — @sgkens)
+- Use npm README for published packages. ([521ecf4](https://gitlab.com/staticcanvas/lume/-/commit/521ecf44e6ea73b5716f9e2c75b44edbec1bd90c) — @sgkens)
+- Fix deploy runner selection and document CI failures. ([1fbd2a7](https://gitlab.com/staticcanvas/lume/-/commit/1fbd2a7d71b6e362914f986ba9dbb647c1c5a75c) — @sgkens)
+
+### Fixed
+
+- Preserve explicit direction before layout. ([1312b21](https://gitlab.com/staticcanvas/lume/-/commit/1312b212ca2b17310e72cb78ac9e06abef825e16) — @sgkens)
+- Preserve formatting preview container. ([c872f79](https://gitlab.com/staticcanvas/lume/-/commit/c872f790ba7f8f0cb74ced81c04deeb5b15aab33) — @sgkens)
+- Hide text syntax notes in HTML mode. ([8fb0614](https://gitlab.com/staticcanvas/lume/-/commit/8fb0614e833995c18cb0134d6a748e11a5dba18f) — @sgkens)
+- Render live formatting example. ([193f2fd](https://gitlab.com/staticcanvas/lume/-/commit/193f2fda7dbbf3cd099365d31f6cdf99aa76f4f4) — @sgkens)
+- Place list toolbar under formatting. ([ba0ba6d](https://gitlab.com/staticcanvas/lume/-/commit/ba0ba6da54607c1f800d9e82f37566f34207f5a5) — @sgkens)
+- Reorder formatting controls. ([a2e307f](https://gitlab.com/staticcanvas/lume/-/commit/a2e307f3644a2d58f7391e826f4c4200254620bd) — @sgkens)
+- Unify editor font sizing. ([f4c1ac5](https://gitlab.com/staticcanvas/lume/-/commit/f4c1ac50ef7337aa771f6ebde26a013b6641c3a5) — @sgkens)
+- Preserve editor toolbar and sizing. ([ad7e8c9](https://gitlab.com/staticcanvas/lume/-/commit/ad7e8c9d0003703842a201e0fcf7f7fbe463258f) — @sgkens)
+- Align editor typography. ([8705601](https://gitlab.com/staticcanvas/lume/-/commit/87056016ef60dbd37cb31c372876c92a9a1aebff) — @sgkens)
+- Hide syntax mirror in text mode. ([4dd7dd2](https://gitlab.com/staticcanvas/lume/-/commit/4dd7dd2cc6658a604234d71fc95c770f9e4d8d63) — @sgkens)
+- Hide syntax mirror in text mode. ([cf3634c](https://gitlab.com/staticcanvas/lume/-/commit/cf3634c4605b507296989a570b4b95ca1e4f8ccd) — @sgkens)
 
 ## [0.20.3]
 
 > 2026-08-19
 
+### Changed
+
+- Fix npm and JSR release jobs. ([0fa696c](https://gitlab.com/staticcanvas/lume/-/commit/0fa696c9b4cd1017d5ad4d2707f574f52e55a1bf) — @sgkens)
+- Update bundles to v0.20.3. ([bc4ee2b](https://gitlab.com/staticcanvas/lume/-/commit/bc4ee2ba290785f05e1f89712e11eedbef5a267f) — @sgkens)
+- Run runtime badge in final stage. ([9ead6da](https://gitlab.com/staticcanvas/lume/-/commit/9ead6da19b51d39180c3e250d6a139b2038da758) — @sgkens)
+- Make pages dependency optional. ([31bfc32](https://gitlab.com/staticcanvas/lume/-/commit/31bfc327dc171c55d2c4b32613af24a790500274) — @sgkens)
+- Order pages deployment before runtime badge. ([eb18a55](https://gitlab.com/staticcanvas/lume/-/commit/eb18a555e0ccb1f4699857248ab3e4677f4974a3) — @sgkens)
+- Add runtime badge generation. ([a497289](https://gitlab.com/staticcanvas/lume/-/commit/a497289fedd5c3d422b053528d103475585ac969) — @sgkens)
+
+## [0.20.3-snapshot]
+
+> 2026-08-19
+
 ### Added
 
-- Added version-synchronized documentation metadata, install tabs, and a versioned Downloads page with release archives.
-- Added horizontal tooltip alignment controls and complete tooltip configuration controls to the Playground.
-- Added the expanded splash configuration matrix and optional metrics and Logcad debug builds.
+- Improve documentation search. ([e7c6d13](https://gitlab.com/staticcanvas/lume/-/commit/e7c6d13bfb50ec256399fea80ac4dca2cc134739) — @sgkens)
 
 ### Changed
 
-- Expanded the Playground into a dedicated full-width layout with grouped controls, copy actions, formatting guidance, and trusted HTML examples.
-- Improved documentation search with relevance ranking, multi-word queries, highlighted matches, contextual snippets, and keyboard navigation.
-- Improved responsive documentation layouts, splash matrix sizing, mobile labels, sidebar behavior, tooltip arrows, and table-of-contents highlighting.
-- Added the formatting guide, live token preview, trusted HTML showcase, complete guide navigation, and StaticCanvas branding examples.
-- Added SVG license headers and ordered GitLab Pages/runtime-badge CI stages.
+- Record search improvements. ([64cd7ff](https://gitlab.com/staticcanvas/lume/-/commit/64cd7ff3e7c8ab9b5997e2ab890db8dcdfec3934) — @sgkens)
+- Consolidate changelog releases. ([f68766a](https://gitlab.com/staticcanvas/lume/-/commit/f68766a0483331a2c929d4572e2e0250da68ed25) — @sgkens)
+- Update changelog. ([9e5f11a](https://gitlab.com/staticcanvas/lume/-/commit/9e5f11a83f552ba6fe49ab930d117a6187274a11) — @sgkens)
 
 ### Fixed
 
-- Fixed Playground control ordering, narrow-screen content containment, arrow alignment, and mobile splash stability.
-- Fixed Pages deployment dependencies and synchronized the published npm and JSR bundles with the `v0.20.3` release.
+- Fade idle sidebar scrollbar. ([6e77c1c](https://gitlab.com/staticcanvas/lume/-/commit/6e77c1cb17522cebb9a55e07a4ae72afe605de01) — @sgkens)
+- Widen narrow splash preview. ([70038ff](https://gitlab.com/staticcanvas/lume/-/commit/70038ffc8887f52696a78f8f27a83e193afaf29e) — @sgkens)
+- Align narrow splash labels. ([1f4fa7e](https://gitlab.com/staticcanvas/lume/-/commit/1f4fa7e84da00638e2a5f4d4efde41fe0dfa8455) — @sgkens)
 
-## [0.9.0] - 2026-08-18
+## [0.19.0-snapshot]
+
+> 2026-08-19
 
 ### Added
 
-- Core `Lume` tooltip engine class with zero dependencies.
-- Hardware-accelerated positioning utilizing `translate3d(x, y, 0)`.
-- Smart boundary collision detection for automatic direction flipping (`top`, `bottom`, `left`, `right`).
-- HTML5 data attribute declarative configuration (`data-lume`, `data-lume-title`, `data-lume-content`, `data-lume-direction`, `data-lume-offset`, `data-lume-class`).
-- MutationObserver automation for auto-binding dynamic elements and auto-cleaning removed elements.
-- Reusable DOM tooltip singleton architecture.
-- Modular build configurations for ESM, CJS, UMD, and minified bundles.
-- JSR package configuration (`jsr.jsonc`) and TypeScript typings (`lume.d.ts`).
-- Full CSS styling suite with CSS custom properties and directional arrow mechanics (`lume.css`).
-- Hugo documentation site with getting started, API, guides, theme gallery, playground, FAQ, accessibility, browser support, and comparison pages.
-- Twenty documented themes and ten motion presets with reduced-motion support.
-- Public `update()` and `observeMutations` APIs for changing tooltip content and binding dynamic DOM content.
-- Configurable boundary, padding, custom-container positioning, vertical containment, and arrow alignment.
-- Vitest V8 coverage reporting, LCOV output, Codecov publishing, bundle-size quality checks, and tagged GitLab Pages deployment.
-- npm, JSR, Codecov, package-size, and project-status badges.
+- Highlight active table of contents anchor. ([a0d1f76](https://gitlab.com/staticcanvas/lume/-/commit/a0d1f76681af330ba93be61672d0edf6f7f2de56) — @sgkens)
+- Group playground controls and add formatting guide. ([e97d8a7](https://gitlab.com/staticcanvas/lume/-/commit/e97d8a736ddb4aa9fe218dbab0ff57dc665b0368) — @sgkens)
+- Expand text fields and layout. ([903ffff](https://gitlab.com/staticcanvas/lume/-/commit/903ffff7d500b8ce3a51032e7d932d41141df26d) — @sgkens)
+- Give playground a dedicated full-width layout. ([4bc6bbd](https://gitlab.com/staticcanvas/lume/-/commit/4bc6bbdf685a82764383f2f1ba33ff8f1852e5ea) — @sgkens)
+- Add optional metrics and Logcad debug builds. ([41820cf](https://gitlab.com/staticcanvas/lume/-/commit/41820cf2eb3f7c2c0c78e1d2e1ee5f97970e8aab) — @sgkens)
+- Expand splash configuration matrix. ([3c7b9e7](https://gitlab.com/staticcanvas/lume/-/commit/3c7b9e7fb6ed0b3d2867e2e6056dcd8e51742bb0) — @sgkens)
+- Add versioned downloads page and archives. ([de2076d](https://gitlab.com/staticcanvas/lume/-/commit/de2076d5b3da08581ba5a7ecba415519aa1ee561) — @sgkens)
+- Expose complete tooltip configuration. ([dd9b5ed](https://gitlab.com/staticcanvas/lume/-/commit/dd9b5ed5f3a48e44f2fb86fa8abd2db4caf25a96) — @sgkens)
+- Add tooltip horizontal alignment. ([48c8b93](https://gitlab.com/staticcanvas/lume/-/commit/48c8b939f0eb8722c5bb1fa50a652205af0937d4) — @sgkens)
+- Sync version and add install tabs. ([15c2c83](https://gitlab.com/staticcanvas/lume/-/commit/15c2c832496cb17663b5cb2e160d1c3314b779dd) — @sgkens)
 
 ### Changed
 
-- Plain text is now the default content mode; trusted HTML requires `allowHTML: true`.
-- Positioning and observation use scheduled animation-frame and `ResizeObserver` updates to reduce layout work.
-- Runtime option validation, deterministic tooltip IDs, lifecycle cleanup, and first-paint documentation theme restoration improve reliability.
-- Documentation layout and typography are responsive across desktop, tablet, and mobile viewports.
+- Refine sidebar scrollbar. ([853627a](https://gitlab.com/staticcanvas/lume/-/commit/853627a6093df1257949d238b81425529c7cf6d7) — @sgkens)
+- Brand profile showcase as staticcanvas. ([9385cec](https://gitlab.com/staticcanvas/lume/-/commit/9385cec09a2c6ca9c7f2af06c54c4b2dfa3c4649) — @sgkens)
+- List all guide pages. ([e45d917](https://gitlab.com/staticcanvas/lume/-/commit/e45d91795b02e131d008081a0555c3d7207f902d) — @sgkens)
+- Showcase trusted html content. ([a4ddda0](https://gitlab.com/staticcanvas/lume/-/commit/a4ddda0fd7e67ee673df68303966b999782e4101) — @sgkens)
+- Add live token preview. ([853fd7e](https://gitlab.com/staticcanvas/lume/-/commit/853fd7e26cda7f93e7d8883f5cbbfa0674ac8782) — @sgkens)
+- Add MIT license headers to SVG assets. ([daa105c](https://gitlab.com/staticcanvas/lume/-/commit/daa105c79b11589bd17221bdb1b6c6ebdfecc839) — @sgkens)
+
+### Fixed
+
+- Use four splash columns on narrow screens. ([c427847](https://gitlab.com/staticcanvas/lume/-/commit/c427847ee694bc28146973d8ffaa6b798ae08926) — @sgkens)
+- Stabilize splash matrix on mobile. ([41053bd](https://gitlab.com/staticcanvas/lume/-/commit/41053bd6476b3e940be13a203be0aec1ff114e55) — @sgkens)
+- Contain sidebar and mobile content. ([16d3964](https://gitlab.com/staticcanvas/lume/-/commit/16d3964a60ba6f5ecbfaccd5f3eb3b35632cd48f) — @sgkens)
+- Add formatting guide to sidebar. ([7f52a8a](https://gitlab.com/staticcanvas/lume/-/commit/7f52a8a9292735ba8112b387fc2cf4258930165a) — @sgkens)
+- Use Lume for playground help. ([be7dc50](https://gitlab.com/staticcanvas/lume/-/commit/be7dc508526ef5c3dd2ad07130beda1fc9f31e53) — @sgkens)
+- Place playground copy controls last. ([30db7b8](https://gitlab.com/staticcanvas/lume/-/commit/30db7b8c4dc420b51d757ac00dd782bf0689ae2b) — @sgkens)
+- Align tooltip arrows and playground controls. ([ba5dce1](https://gitlab.com/staticcanvas/lume/-/commit/ba5dce1cf65dff58390a2ef7b7f8aba1f490dd7a) — @sgkens)
+
+## [0.9.0-snapshot]
+
+> 2026-08-18
+
+### Added
+
+- Add safe formatting and trusted HTML mode. ([5707948](https://gitlab.com/staticcanvas/lume/-/commit/57079484540fed1f5aef8047e1d0291d66b9d665) — @sgkens)
+- Wire playground intensity and delays. ([b40aeb8](https://gitlab.com/staticcanvas/lume/-/commit/b40aeb8e9cc6a50f87723a978de75512bdfbfe02) — @sgkens)
+- Generate highlighted setup examples. ([c0a8bea](https://gitlab.com/staticcanvas/lume/-/commit/c0a8bea543c7ef873165629f244d83b06c67d8a2) — @sgkens)
+- Expose tooltip configuration controls. ([2914c5d](https://gitlab.com/staticcanvas/lume/-/commit/2914c5d2acf6e9745d52e18122a6c81eb2ca5bdf) — @sgkens)
+- Update search shortcut and track rich tooltips. ([3881ca7](https://gitlab.com/staticcanvas/lume/-/commit/3881ca73cf979ab07df0710243e6c2b542716631) — @sgkens)
+- Add editable tooltip text control. ([e3b8f99](https://gitlab.com/staticcanvas/lume/-/commit/e3b8f99d143ad22252dbebee35936295fce685e8) — @sgkens)
+- Finalize tooltip runtime and docs. ([89086a3](https://gitlab.com/staticcanvas/lume/-/commit/89086a35d1ff0d6ef0810666b1f45865161323d8) — @sgkens)
+- Initialize lume codebase, configuration, and tooling. ([f444b5e](https://gitlab.com/staticcanvas/lume/-/commit/f444b5e24403a4b7db80f9a0ea44584d8e1b6022) — @sgkens)
+
+### Changed
+
+- Update 0.3.0 release notes. ([4a7be6a](https://gitlab.com/staticcanvas/lume/-/commit/4a7be6ac32142f3a642cab081203e6aa5527319a) — @sgkens)
+- Keep local automation module untracked. ([13ab569](https://gitlab.com/staticcanvas/lume/-/commit/13ab5697c16103fb984cab5d322ada3c9e4acf92) — @sgkens)
+- Ignore local task tracker state. ([2dd3919](https://gitlab.com/staticcanvas/lume/-/commit/2dd3919e6eabb99180787f314c016394062f9698) — @sgkens)
+- Regenerate tooltip bundles. ([96b154b](https://gitlab.com/staticcanvas/lume/-/commit/96b154b06f07d3c98cc25416514667000cde84aa) — @sgkens)
+- Improve site discoverability and branding. ([a19270c](https://gitlab.com/staticcanvas/lume/-/commit/a19270ce0c58ceccf9601de11e26b2fa502e609b) — @sgkens)
+- Update 0.3.0 changelog. ([b7ba956](https://gitlab.com/staticcanvas/lume/-/commit/b7ba956cbaa916bcb000d889f0b57f7a3f42f2c7) — @sgkens)
+- Include backfilled release notes. ([de6cad0](https://gitlab.com/staticcanvas/lume/-/commit/de6cad005be801390df84eace72fbe4a342d4445) — @sgkens)
+- Add tagged pages deployment and coverage. ([7edda8e](https://gitlab.com/staticcanvas/lume/-/commit/7edda8e2521ab9704a0408eda28a32861cfe269e) — @sgkens)
+- Publish test coverage to codecov. ([0b1df52](https://gitlab.com/staticcanvas/lume/-/commit/0b1df5254607249624ec6b96305d2de6bdae257d) — @sgkens)
+- Sync package version and npm readme. ([b7163f4](https://gitlab.com/staticcanvas/lume/-/commit/b7163f4240fa75fd0b8b02ca5387a4f5ab1ff4db) — @sgkens)
+- Expand splash motion examples. ([5ccf635](https://gitlab.com/staticcanvas/lume/-/commit/5ccf6351ab9050f649263cbe5889a41ecb310128) — @sgkens)
+- Remove unavailable browser test job. ([e7812d8](https://gitlab.com/staticcanvas/lume/-/commit/e7812d8782d631064c2ea4273b456bc9d89a29c5) — @sgkens)
+- Add npm-tailored README-npm.md. ([92b7660](https://gitlab.com/staticcanvas/lume/-/commit/92b7660e8576d0f24af9853390b23db531c0be9d) — @sgkens)
+- Update documentation, branding assets, configs and version to 0.2.0. ([5a3f142](https://gitlab.com/staticcanvas/lume/-/commit/5a3f142c2737524aa3a207a3eafabb51b7debc54) — @sgkens)
+- Initial commit. ([ab6060b](https://gitlab.com/staticcanvas/lume/-/commit/ab6060b1b452dc5f46f8013730c4395723b5785c) — Garvey Snow)
+
+### Fixed
+
+- Suppress first tooltip entry animation. ([0b2218b](https://gitlab.com/staticcanvas/lume/-/commit/0b2218b44e06643259bc5127f30ca61f1e6a81d3) — @sgkens)
+- Serve rebuilt lume runtime. ([a0b27ea](https://gitlab.com/staticcanvas/lume/-/commit/a0b27ea792790f4a2b002290519e1bd2db824ecf) — @sgkens)
+- Prevent first-render origin animation. ([ca93abd](https://gitlab.com/staticcanvas/lume/-/commit/ca93abd9d3eaec391687c7a7d7972e706df36719) — @sgkens)
+- Preserve source highlighting tokens. ([20b4a35](https://gitlab.com/staticcanvas/lume/-/commit/20b4a35b17cdb72cdb0641c3dad2983b773cf24b) — @sgkens)
+- Place highlighted source inside preview. ([cfa6376](https://gitlab.com/staticcanvas/lume/-/commit/cfa6376d1d5721b1723698dd408bf514dacaeaa2) — @sgkens)
+- Prevent first render from animating offscreen. ([fe54189](https://gitlab.com/staticcanvas/lume/-/commit/fe54189ed254bce6b3881ec9fd9f5bb1ce5f9013) — @sgkens)

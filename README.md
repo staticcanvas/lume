@@ -4,7 +4,7 @@
 
 [![license](https://img.shields.io/gitlab/license/staticcanvas/lume?style=flat-square&logo=gitlab&labelColor=%231c1c1c&color=%230087af&logoColor=%23ffffff)](https://gitlab.com/staticcanvas/lume)
 [![gitlab-pipeline](https://img.shields.io/gitlab/pipeline-status/staticcanvas/lume?style=flat-square&logo=gitlab&labelColor=%231c1c1c&color=%230087af&logoColor=%23ffffff)](https://gitlab.com/staticcanvas/lume/-/pipelines)
-[![codecov](https://codecov.io/gl/staticcanvas/lume/branch/v0.35.2-release/graph/badge.svg?token=RSEZ733CSB)](https://codecov.io/gl/staticcanvas/lume)
+[![codecov](https://codecov.io/gl/staticcanvas/lume/branch/v0.36.1-release/graph/badge.svg?token=RSEZ733CSB)](https://codecov.io/gl/staticcanvas/lume)
 [![documentation](https://img.shields.io/badge/docs-online-0087af?style=flat-square&logo=gitbook&logoColor=ffffff)](https://staticcanvas.gitlab.io/lume)
 [![gitlab-issues](https://img.shields.io/gitlab/issues/open/staticcanvas/lume?style=flat-square&logo=gitlab&labelColor=%231c1c1c&color=%230087af&logoColor=%23ffffff)](https://gitlab.com/staticcanvas/lume/-/work_items?sort=created_date&state=opened&first_page_size=20)
 
@@ -17,11 +17,14 @@
 [![jsr-version](https://img.shields.io/jsr/v/%40staticcanvas/lume?style=flat-square&logo=jsr&labelColor=%231c1c1c&color=%230087af&logoColor=%23ffffff)](https://jsr.io/%40staticcanvas/lume)
 [![jsdelivr-hitsperweek](https://img.shields.io/jsdelivr/npm/hw/@staticcanvas/lume?style=flat-square&logo=jsdelivr&labelColor=%231c1c1c&color=%230087af&logoColor=%23ffffff)](https://cdn.jsdelivr.net/package/npm/@staticcanvas/lume)
 
-[![runtime-badge](https://gitlab.com/api/v4/projects/staticcanvas%2FLume/jobs/artifacts/v0.35.2-release/raw/runtime-badge-flat.svg?job=generate-runtime-badge)](https://gitlab.com/api/v4/projects/staticcanvas%2FLume/jobs/artifacts/develop/raw/runtime-badge-flat.svg?job=generate-runtime-badge)
+[![runtime-badge](https://gitlab.com/api/v4/projects/staticcanvas%2FLume/jobs/artifacts/v0.36.1-release/raw/runtime-badge-flat.svg?job=generate-runtime-badge)](https://gitlab.com/api/v4/projects/staticcanvas%2FLume/jobs/artifacts/develop/raw/runtime-badge-flat.svg?job=generate-runtime-badge)
 
 > **Lume** is a lightweight, zero-dependency JavaScript tooltip engine providing mutation-aware DOM lifecycle management, collision detection, and hardware-accelerated positioning.
 
 </div>
+
+> [!note]
+> Lume is in active development, core functionality has been completed but there are still features to be added, bugs and polish to be done.
 
 ---
 
@@ -474,42 +477,42 @@ Repository automation is stored under [`tools/`](tools/). The scripts support CI
 
 ### Repository metadata automation
 
-[`glmeta`](https://gitlab.com/staticcanvas/glmeta) is installed as an ignored repository-local checkout by the tracked `glm.ps1` launcher. The launcher clones glmeta when absent and forwards commands with Lume selected as the consuming repository. Glmeta calculates versions from Conventional Commits, synchronizes manifests and README metadata, generates release documents, offers reviewed commits, and can synchronize GitLab metadata.
+[`rivet`](https://gitlab.com/staticcanvas/rivet) is installed as an ignored repository-local checkout by the tracked `rivet.ps1` launcher. The launcher clones rivet when absent and forwards commands with Lume selected as the consuming repository. Rivet calculates versions from Conventional Commits, synchronizes manifests and README metadata, generates release documents, offers reviewed commits, and can synchronize GitLab metadata.
 
 Preview local metadata changes without writing files:
 
 ```powershell
-./glm.ps1 -DryRun
+./rivet.ps1 -DryRun
 ```
 
 For day-to-day work, start with the interactive command center:
 
 ```powershell
-./glm.ps1 menu
+./rivet.ps1 menu
 ```
 
 The usual repository workflow is:
 
-1. Run `./glm.ps1 doctor`, then `./glm.ps1 status`, to validate the repository and see its release state.
+1. Run `./rivet.ps1 doctor`, then `./rivet.ps1 status`, to validate the repository and see its release state.
 2. Choose **Prep Release** to preview or synchronize manifests, README metadata, changelog, release notes, and `mr.md` in one reviewed workflow.
-3. Choose **Conventional Commit** to select a type, scope, and exact files. glmeta suggests paths from the scope configuration, then shows the subject, extracted release note, diff totals, and patch before staging anything.
-4. Use `./glm.ps1 version` to explain the next version or `-glo` for enriched history. Add `-CommitScope core` for an exact scope filter.
-5. Preview the complete release set with `./glm.ps1 prep-release -DryRun`. Entries include a linked short commit hash and GitLab `@username` mention by default.
-6. Create a CI-ignored checkpoint with `./glm.ps1 -Tag -Snapshot`, then use `./glm.ps1 -Tag` for atomic branch-and-tag production publication.
+3. Choose **Conventional Commit** to select a type, scope, and exact files. rivet suggests paths from the scope configuration, then shows the subject, extracted release note, diff totals, and patch before staging anything.
+4. Use `./rivet.ps1 version` to explain the next version or `-glo` for enriched history. Add `-CommitScope core` for an exact scope filter.
+5. Preview the complete release set with `./rivet.ps1 prep-release -DryRun`. Entries include a linked short commit hash and GitLab `@username` mention by default.
+6. Create a CI-ignored checkpoint with `./rivet.ps1 -Tag -Snapshot`, then use `./rivet.ps1 -Tag` for atomic branch-and-tag production publication.
 
-Use `./glm.ps1 help` for the grouped manual or `./glm.ps1 help CommitScope` for parameter-specific guidance. Every writing or remote workflow offers a preview path; GitLab synchronization is never enabled by the default local run.
+Use `./rivet.ps1 help` for the grouped manual or `./rivet.ps1 help CommitScope` for parameter-specific guidance. Every writing or remote workflow offers a preview path; GitLab synchronization is never enabled by the default local run.
 
-Remote GitLab changes are opt-in and use `GITLAB_API_KEY`. Configuration, command switches, script responsibilities, and dry-run examples are documented in the [glmeta reference](https://gitlab.com/staticcanvas/glmeta).
+Remote GitLab changes are opt-in and use `GITLAB_API_KEY`. Configuration, command switches, script responsibilities, and dry-run examples are documented in the [rivet reference](https://gitlab.com/staticcanvas/rivet).
 
-Run `./glm.ps1 -Commit` to select a Conventional Commit type and scope, accept or replace the configured description, review the subject and changed files, and explicitly confirm submission.
+Run `./rivet.ps1 -Commit` to select a Conventional Commit type and scope, accept or replace the configured description, review the subject and changed files, and explicitly confirm submission.
 
-Run `./glm.ps1 -glo` for the read-only detailed Git history view with enriched one-line commits, branch and upstream state, aggregate history statistics, and current worktree details.
+Run `./rivet.ps1 -glo` for the read-only detailed Git history view with enriched one-line commits, branch and upstream state, aggregate history statistics, and current worktree details.
 
-Run `./glm.ps1 help` for the colored terminal manual or `./glm.ps1 help <parameter>` for full behavior, constraints, interactions, and examples for an individual runner parameter. Direct `help.ps1` invocation remains available for reuse.
+Run `./rivet.ps1 help` for the colored terminal manual or `./rivet.ps1 help <parameter>` for full behavior, constraints, interactions, and examples for an individual runner parameter. Direct `help.ps1` invocation remains available for reuse.
 
-Run `./glm.ps1 menu` to open the reusable interactive command center. It covers release preparation, local metadata, GitLab merge-request creation and updating, repository initialization, GitLab metadata synchronization, Conventional Commits, snapshot and production tags, Git history, and help, with workflow-specific safe defaults and command review before execution.
+Run `./rivet.ps1 menu` to open the reusable interactive command center. It covers release preparation, local metadata, GitLab merge-request creation and updating, repository initialization, GitLab metadata synchronization, Conventional Commits, snapshot and production tags, Git history, and help, with workflow-specific safe defaults and command review before execution.
 
-Use `./glm.ps1 -Tag -Snapshot` for a pushed checkpoint tag ignored by CI, or `./glm.ps1 -Tag` for a strict SemVer production tag that starts publishing and release pipelines. Add `-DryRun` to either command for a non-writing review.
+Use `./rivet.ps1 -Tag -Snapshot` for a pushed checkpoint tag ignored by CI, or `./rivet.ps1 -Tag` for a strict SemVer production tag that starts publishing and release pipelines. Add `-DryRun` to either command for a non-writing review.
 
 ### CI and release scripts
 
