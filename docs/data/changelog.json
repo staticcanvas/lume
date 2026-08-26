@@ -8,6 +8,32 @@
   "project": "staticcanvas/lume",
   "versions": [
     {
+      "version": "0.35.2",
+      "date": "2026-08-26",
+      "from": "v0.35.2-release",
+      "to": "HEAD",
+      "entries": [
+        {
+          "category": "Fixed",
+          "type": "fix",
+          "scope": "ci",
+          "breaking": false,
+          "text": "Use direct gitlab rest api for release creation with automatic update on conflict.",
+          "commit": {
+            "short": "bafe190",
+            "hash": "bafe190e707cb0a4994f83d424ce064238212af5",
+            "url": "https://gitlab.com/staticcanvas/lume/-/commit/bafe190e707cb0a4994f83d424ce064238212af5"
+          },
+          "author": {
+            "name": "sgkens",
+            "reference": "@sgkens"
+          }
+        }
+      ],
+      "included": 1,
+      "excluded_non_version_bump": 0
+    },
+    {
       "version": "0.35.0",
       "date": "2026-08-26",
       "from": "v0.30.1",
