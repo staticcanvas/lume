@@ -46,6 +46,8 @@
     "format": "prettier --write .",
     "test": "vitest run",
     "test:coverage": "vitest run --coverage",
+    "test:bun": "bun test",
+    "test:coverage:bun": "bun test --coverage",
     "check:size": "node scripts/check-bundle-size.mjs",
     "validate:release": "node scripts/validate-release.mjs",
     "check:quality": "npm run build && npm run check:size && npm test"
