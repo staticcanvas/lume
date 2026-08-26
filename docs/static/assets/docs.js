@@ -397,7 +397,7 @@ if (themeLab) {
     fullscreen: themeLab.querySelector('[data-lab-fullscreen]'),
     reset: themeLab.querySelector('[data-lab-reset]'),
   };
-  const defaultDescription = `{l}Features{/lme}
+  const defaultTextDescription = `{l}Features{/lme}
 {ul}{li}{b}Motion{/lme}{/lme}{li}{b}Positioning{/lme}{/lme}{li}{b}Triggering{/lme}{/lme}{li}{b}Reusable instance nodes{/lme}{/lme}{/lme}
 {l}Formatting Tokens{/lme}
 {ul}{li}{b}Bold{/lme}, {i}italic{/lme}, {c}code{/lme}, {s}small{/lme}, {l}large{/lme}, and {u}underline{/lme}{/lme}{li}{mark}Highlight{/lme} and {kbd}Ctrl+K{/lme}{/lme}{li}Line breaks use {br} and lists use compact LIRL groups.{/lme}{/lme}{li}Combine inline styles with {sp-blue:b:u:i}pastel emphasis{/lme}{/lme}{/lme}
@@ -408,9 +408,111 @@ if (themeLab) {
 {l}Positioning{/lme}
 {ul}{li}{c}left{/lme}, {c}right{/lme}, {c}top{/lme}, and {c}bottom{/lme}{/lme}{li}Alignment: {c}center{/lme}, {c}left{/lme}, or {c}right{/lme}{/lme}{/lme}
 {eyebrow}reference{/lme}{p}Every LIRL structure stays safe text.{/lme}{row}{label}status{/lme}{value}ready{/lme}{chip}AA{/lme}{/lme}{emp}Important notes, feature callouts, and useful context use the square emphasis marker.{/lme}{foot}lume · LIRL example{/lme}`;
+
+  const defaultHtmlDescription = `<div class="user-card">
+  <div class="user-card-header">
+    <div class="user-avatar">SC</div>
+    <div class="user-details">
+      <strong class="user-name">StaticCanvas</strong>
+      <span class="user-handle">@staticcanvas</span>
+    </div>
+    <span class="user-badge">PRO</span>
+  </div>
+  <p class="user-bio">Building lightweight, zero-dependency tools for modern web applications.</p>
+  <div class="user-stats">
+    <div class="user-stat"><span class="stat-num">12</span><span class="stat-lbl">Projects</span></div>
+    <div class="user-stat"><span class="stat-num">99.9%</span><span class="stat-lbl">Uptime</span></div>
+    <div class="user-stat"><span class="stat-num">Active</span><span class="stat-lbl">Status</span></div>
+  </div>
+</div>`;
+
+  const defaultHtmlCss = `.user-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 220px;
+  padding: 12px;
+  font-family: inherit;
+}
+.user-card-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.user-avatar {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--accent, #57e6aa);
+  color: #06150e;
+  font-weight: 700;
+  font-size: 11px;
+}
+.user-details {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.25;
+}
+.user-name {
+  font-size: 13px;
+  color: var(--lume-text, inherit);
+}
+.user-handle {
+  font-size: 11px;
+  color: var(--muted, #8a99aa);
+}
+.user-badge {
+  margin-left: auto;
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: var(--accent-soft, rgba(87, 230, 170, 0.12));
+  border: 1px solid var(--accent, #57e6aa);
+  color: var(--accent, #57e6aa);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+}
+.user-bio {
+  margin: 0;
+  font-size: 11.5px;
+  line-height: 1.45;
+  color: var(--muted, #8a99aa);
+}
+.user-stats {
+  display: flex;
+  justify-content: space-between;
+  padding-top: 8px;
+  border-top: 1px solid var(--line, rgba(255, 255, 255, 0.1));
+}
+.user-stat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.stat-num {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--lume-text, inherit);
+}
+.stat-lbl {
+  font-size: 9px;
+  text-transform: uppercase;
+  color: var(--faint, #566575);
+}`;
+
+  let savedTextContent = defaultTextDescription;
+  let savedHtmlContent = defaultHtmlDescription;
+  let currentHtmlMode = controls.html.checked;
+
   if (controls.text.value === 'The selected configuration is applied to this tooltip.') {
-    controls.text.value = defaultDescription;
-    controls.text.defaultValue = defaultDescription;
+    controls.text.value = currentHtmlMode ? defaultHtmlDescription : defaultTextDescription;
+    controls.text.defaultValue = defaultTextDescription;
+  }
+  if (!controls.htmlCss.value.trim() || controls.htmlCss.value.includes('.lume-tooltip strong')) {
+    controls.htmlCss.value = defaultHtmlCss;
+    controls.htmlCss.defaultValue = defaultHtmlCss;
   }
   const inputControls = [controls.sourceType, controls.action, controls.align, controls.tier, controls.title, controls.text, controls.htmlCss, controls.theme, controls.direction, controls.priority, controls.motion, controls.offset, controls.intensity, controls.padding, controls.showDelay, controls.hideDelay, controls.icon, controls.className, controls.selector, controls.container, controls.boundary, controls.smart, controls.autoInit, controls.observeMutations, controls.metrics, controls.debug, controls.html];
   let metricsController;
@@ -421,8 +523,24 @@ if (themeLab) {
   let persistentPreview = false;
   let persistentTimer;
   const sourceCode = themeLab.querySelector('[data-lab-source]');
+
+  const setContentMode = (htmlMode) => {
+    if (currentHtmlMode === htmlMode) return;
+    if (currentHtmlMode) {
+      savedHtmlContent = controls.text.value;
+    } else {
+      savedTextContent = controls.text.value;
+    }
+    currentHtmlMode = htmlMode;
+    controls.html.checked = htmlMode;
+    controls.text.value = htmlMode ? savedHtmlContent : savedTextContent;
+  };
+
   const syncContentMode = () => {
     const htmlMode = controls.html.checked;
+    if (htmlMode !== currentHtmlMode) {
+      setContentMode(htmlMode);
+    }
     themeLab.classList.toggle('html-mode', htmlMode);
     controls.contentModeButtons.forEach((button) => button.setAttribute('aria-pressed', String(button.dataset.labContentMode === (htmlMode ? 'html' : 'text'))));
     if (controls.htmlCssPane) controls.htmlCssPane.hidden = !htmlMode;
@@ -434,9 +552,16 @@ if (themeLab) {
   };
   controls.contentModeButtons.forEach((button) => {
     button.addEventListener('click', () => {
-      controls.html.checked = button.dataset.labContentMode === 'html';
+      setContentMode(button.dataset.labContentMode === 'html');
       updateLab();
     });
+  });
+  controls.text.addEventListener('input', () => {
+    if (controls.html.checked) {
+      savedHtmlContent = controls.text.value;
+    } else {
+      savedTextContent = controls.text.value;
+    }
   });
   themeLab.querySelectorAll('[data-syntax-editor] textarea').forEach((textarea) => {
     textarea.addEventListener('scroll', () => {
@@ -504,10 +629,15 @@ if (themeLab) {
     }
   };
   const resetLab = () => {
+    savedTextContent = defaultTextDescription;
+    savedHtmlContent = defaultHtmlDescription;
+    currentHtmlMode = false;
     inputControls.forEach((control) => {
       if (control.type === 'checkbox') control.checked = control.defaultChecked;
       else control.value = control.defaultValue;
     });
+    controls.text.value = defaultTextDescription;
+    controls.htmlCss.value = defaultHtmlCss;
     updateLab();
   };
   const updateFullscreenButton = () => {

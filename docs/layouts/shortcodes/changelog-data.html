@@ -17,10 +17,16 @@
       <li>
         <span>{{ .text }}</span>
         {{ with .scope }}<code>{{ . }}</code>{{ end }}
-        <a href="{{ .commit.url }}" aria-label="View commit {{ .commit.short }}"
-          >{{ .commit.short }}</a
-        >
-        {{ with .author.reference }}<span class="changelog-author">{{ . }}</span>{{ end }}
+        {{ with .commit }}
+          {{ if and .url .short }}
+          <a href="{{ .url }}" aria-label="View commit {{ .short }}">{{ .short }}</a>
+          {{ else if .short }}
+          <span>{{ .short }}</span>
+          {{ end }}
+        {{ end }}
+        {{ with .author }}
+          {{ with .reference }}<span class="changelog-author">{{ . }}</span>{{ end }}
+        {{ end }}
       </li>
       {{ end }}
     </ul>

@@ -1,270 +1,70 @@
 {
-  "schema_version": 1,
+  "schema_version": 2,
   "source": {
     "history": "git",
     "canonical_record": "CHANGELOG.md"
   },
-  "projection": "Version-bumping Conventional Commits: breaking, feat, fix, and perf.",
+  "projection": "Complete canonical changelog notes with Git metadata when available.",
   "project": "staticcanvas/lume",
   "versions": [
     {
-      "version": "0.35.3",
+      "version": "0.36.1",
       "date": "2026-08-26",
-      "from": "v0.30.1",
+      "from": "v0.36.1-release",
       "to": "HEAD",
       "entries": [
         {
-          "category": "Added",
-          "type": "feat",
-          "scope": "tooling",
+          "category": "Changed",
+          "type": null,
+          "scope": null,
           "breaking": false,
-          "text": "Configure bun test runner and bun lockfile support.",
+          "text": "Resolve bundle paths dynamically in release validation scripts.",
           "commit": {
-            "short": "e798597",
-            "hash": "e7985972ab6e980655ad3ad0cddcb4a250d12ffe",
-            "url": "https://gitlab.com/staticcanvas/lume/-/commit/e7985972ab6e980655ad3ad0cddcb4a250d12ffe"
+            "short": "66b278e",
+            "hash": "66b278ef7c109cca9ad65625812bdad13938a95e",
+            "url": "https://gitlab.com/staticcanvas/lume/-/commit/66b278ef7c109cca9ad65625812bdad13938a95e"
           },
           "author": {
-            "name": "sgkens",
-            "reference": "@sgkens"
-          }
-        },
-        {
-          "category": "Fixed",
-          "type": "fix",
-          "scope": "ci",
-          "breaking": false,
-          "text": "Use direct gitlab rest api for release creation with automatic update on conflict.",
-          "commit": {
-            "short": "bafe190",
-            "hash": "bafe190e707cb0a4994f83d424ce064238212af5",
-            "url": "https://gitlab.com/staticcanvas/lume/-/commit/bafe190e707cb0a4994f83d424ce064238212af5"
-          },
-          "author": {
-            "name": "sgkens",
+            "name": null,
             "reference": "@sgkens"
           }
         },
         {
           "category": "Changed",
-          "type": "perf",
-          "scope": "ci",
+          "type": null,
+          "scope": null,
           "breaking": false,
-          "text": "Maximize pipeline speed with DAG parallelism, caching and MR-centric rules.",
+          "text": "Provide user card template and separate text and html mode buffers.",
           "commit": {
-            "short": "43ed05f",
-            "hash": "43ed05f3a462bb5507a488f383fd29380cc994c9",
-            "url": "https://gitlab.com/staticcanvas/lume/-/commit/43ed05f3a462bb5507a488f383fd29380cc994c9"
+            "short": "c897e74",
+            "hash": "c897e7431f262fe117215335ae6cd63f13937cb7",
+            "url": "https://gitlab.com/staticcanvas/lume/-/commit/c897e7431f262fe117215335ae6cd63f13937cb7"
           },
           "author": {
-            "name": "sgkens",
-            "reference": "@sgkens"
-          }
-        },
-        {
-          "category": "Fixed",
-          "type": "fix",
-          "scope": "ci",
-          "breaking": false,
-          "text": "Support gitlab api key and omit ref flag in release job.",
-          "commit": {
-            "short": "783f34b",
-            "hash": "783f34be7257da3e1dd8585596245ce13ae17a4a",
-            "url": "https://gitlab.com/staticcanvas/lume/-/commit/783f34be7257da3e1dd8585596245ce13ae17a4a"
-          },
-          "author": {
-            "name": "sgkens",
-            "reference": "@sgkens"
-          }
-        },
-        {
-          "category": "Fixed",
-          "type": "fix",
-          "scope": "config",
-          "breaking": false,
-          "text": "Include changelog json and readmes in release scope paths.",
-          "commit": {
-            "short": "535eb3d",
-            "hash": "535eb3dae69e79e0dcb9d0152ae7736383e919ca",
-            "url": "https://gitlab.com/staticcanvas/lume/-/commit/535eb3dae69e79e0dcb9d0152ae7736383e919ca"
-          },
-          "author": {
-            "name": "sgkens",
-            "reference": "@sgkens"
-          }
-        },
-        {
-          "category": "Added",
-          "type": "feat",
-          "scope": "tooling",
-          "breaking": false,
-          "text": "Bootstrap standalone glmeta.",
-          "commit": {
-            "short": "9298387",
-            "hash": "9298387f8f2114bf540c646219d06aced88e12f8",
-            "url": "https://gitlab.com/staticcanvas/lume/-/commit/9298387f8f2114bf540c646219d06aced88e12f8"
-          },
-          "author": {
-            "name": "sgkens",
-            "reference": "@sgkens"
-          }
-        },
-        {
-          "category": "Fixed",
-          "type": "fix",
-          "scope": "glmeta",
-          "breaking": false,
-          "text": "Align prepared release identity.",
-          "commit": {
-            "short": "0a50eb8",
-            "hash": "0a50eb840c6e8737b30542c5c77e4a4b91c84075",
-            "url": "https://gitlab.com/staticcanvas/lume/-/commit/0a50eb840c6e8737b30542c5c77e4a4b91c84075"
-          },
-          "author": {
-            "name": "sgkens",
-            "reference": "@sgkens"
-          }
-        },
-        {
-          "category": "Fixed",
-          "type": "fix",
-          "scope": "glmeta",
-          "breaking": false,
-          "text": "Support compact package manifests.",
-          "commit": {
-            "short": "2765895",
-            "hash": "276589590bee300acd2d0904f38d9a5d20b1b7ff",
-            "url": "https://gitlab.com/staticcanvas/lume/-/commit/276589590bee300acd2d0904f38d9a5d20b1b7ff"
-          },
-          "author": {
-            "name": "sgkens",
-            "reference": "@sgkens"
-          }
-        },
-        {
-          "category": "Fixed",
-          "type": "fix",
-          "scope": "glmeta",
-          "breaking": false,
-          "text": "Keep package lock version synchronized.",
-          "commit": {
-            "short": "0777930",
-            "hash": "07779301b6c3946525bba907e10f278f1ad6c4d4",
-            "url": "https://gitlab.com/staticcanvas/lume/-/commit/07779301b6c3946525bba907e10f278f1ad6c4d4"
-          },
-          "author": {
-            "name": "sgkens",
-            "reference": "@sgkens"
-          }
-        },
-        {
-          "category": "Added",
-          "type": "feat",
-          "scope": "glmeta",
-          "breaking": false,
-          "text": "Complete release operations workflow.",
-          "commit": {
-            "short": "ed87d89",
-            "hash": "ed87d893ab9653db3bb64fd228d996be400773b3",
-            "url": "https://gitlab.com/staticcanvas/lume/-/commit/ed87d893ab9653db3bb64fd228d996be400773b3"
-          },
-          "author": {
-            "name": "sgkens",
-            "reference": "@sgkens"
-          }
-        },
-        {
-          "category": "Added",
-          "type": "feat",
-          "scope": "docs",
-          "breaking": false,
-          "text": "Redesign release downloads browser.",
-          "commit": {
-            "short": "cab49d5",
-            "hash": "cab49d59b15ce083e8600637407d271be2c5e304",
-            "url": "https://gitlab.com/staticcanvas/lume/-/commit/cab49d59b15ce083e8600637407d271be2c5e304"
-          },
-          "author": {
-            "name": "sgkens",
-            "reference": "@sgkens"
-          }
-        },
-        {
-          "category": "Added",
-          "type": "feat",
-          "scope": "docs",
-          "breaking": false,
-          "text": "Load latest Lume from jsDelivr.",
-          "commit": {
-            "short": "127bc9b",
-            "hash": "127bc9b887b3b78a5189abc5db573c6bbc1a9e9c",
-            "url": "https://gitlab.com/staticcanvas/lume/-/commit/127bc9b887b3b78a5189abc5db573c6bbc1a9e9c"
-          },
-          "author": {
-            "name": "sgkens",
-            "reference": "@sgkens"
-          }
-        },
-        {
-          "category": "Fixed",
-          "type": "fix",
-          "scope": "docs",
-          "breaking": false,
-          "text": "Load optional runtime modules explicitly.",
-          "commit": {
-            "short": "160bcac",
-            "hash": "160bcac3d63f5724979c4ea6559e09afa01defb3",
-            "url": "https://gitlab.com/staticcanvas/lume/-/commit/160bcac3d63f5724979c4ea6559e09afa01defb3"
-          },
-          "author": {
-            "name": "sgkens",
-            "reference": "@sgkens"
-          }
-        },
-        {
-          "category": "Added",
-          "type": "feat",
-          "scope": "automation",
-          "breaking": false,
-          "text": "Make glmeta portable and harden releases.",
-          "commit": {
-            "short": "7811c9a",
-            "hash": "7811c9af946ab8565a594e235a00ec6ca483a26d",
-            "url": "https://gitlab.com/staticcanvas/lume/-/commit/7811c9af946ab8565a594e235a00ec6ca483a26d"
-          },
-          "author": {
-            "name": "sgkens",
+            "name": null,
             "reference": "@sgkens"
           }
         }
       ],
-      "included": 14,
-      "excluded_non_version_bump": 18
+      "included": 2,
+      "excluded_non_version_bump": 0
+    },
+    {
+      "version": "0.35.3",
+      "date": "2026-08-26",
+      "from": "v0.30.1",
+      "to": "HEAD",
+      "entries": [],
+      "included": 0,
+      "excluded_non_version_bump": 0
     },
     {
       "version": "0.35.2",
       "date": "2026-08-26",
       "from": "v0.35.2-release",
       "to": "HEAD",
-      "entries": [
-        {
-          "category": "Fixed",
-          "type": "fix",
-          "scope": "ci",
-          "breaking": false,
-          "text": "Use direct gitlab rest api for release creation with automatic update on conflict.",
-          "commit": {
-            "short": "bafe190",
-            "hash": "bafe190e707cb0a4994f83d424ce064238212af5",
-            "url": "https://gitlab.com/staticcanvas/lume/-/commit/bafe190e707cb0a4994f83d424ce064238212af5"
-          },
-          "author": {
-            "name": "sgkens",
-            "reference": "@sgkens"
-          }
-        }
-      ],
-      "included": 1,
+      "entries": [],
+      "included": 0,
       "excluded_non_version_bump": 0
     },
     {
@@ -272,356 +72,991 @@
       "date": "2026-08-26",
       "from": "v0.30.1",
       "to": "HEAD",
-      "entries": [
-        {
-          "category": "Changed",
-          "type": "perf",
-          "scope": "ci",
-          "breaking": false,
-          "text": "Maximize pipeline speed with DAG parallelism, caching and MR-centric rules.",
-          "commit": {
-            "short": "43ed05f",
-            "hash": "43ed05f3a462bb5507a488f383fd29380cc994c9",
-            "url": "https://gitlab.com/staticcanvas/lume/-/commit/43ed05f3a462bb5507a488f383fd29380cc994c9"
-          },
-          "author": {
-            "name": "sgkens",
-            "reference": "@sgkens"
-          }
-        },
-        {
-          "category": "Fixed",
-          "type": "fix",
-          "scope": "ci",
-          "breaking": false,
-          "text": "Support gitlab api key and omit ref flag in release job.",
-          "commit": {
-            "short": "783f34b",
-            "hash": "783f34be7257da3e1dd8585596245ce13ae17a4a",
-            "url": "https://gitlab.com/staticcanvas/lume/-/commit/783f34be7257da3e1dd8585596245ce13ae17a4a"
-          },
-          "author": {
-            "name": "sgkens",
-            "reference": "@sgkens"
-          }
-        },
-        {
-          "category": "Fixed",
-          "type": "fix",
-          "scope": "config",
-          "breaking": false,
-          "text": "Include changelog json and readmes in release scope paths.",
-          "commit": {
-            "short": "535eb3d",
-            "hash": "535eb3dae69e79e0dcb9d0152ae7736383e919ca",
-            "url": "https://gitlab.com/staticcanvas/lume/-/commit/535eb3dae69e79e0dcb9d0152ae7736383e919ca"
-          },
-          "author": {
-            "name": "sgkens",
-            "reference": "@sgkens"
-          }
-        },
-        {
-          "category": "Added",
-          "type": "feat",
-          "scope": "tooling",
-          "breaking": false,
-          "text": "Bootstrap standalone glmeta.",
-          "commit": {
-            "short": "9298387",
-            "hash": "9298387f8f2114bf540c646219d06aced88e12f8",
-            "url": "https://gitlab.com/staticcanvas/lume/-/commit/9298387f8f2114bf540c646219d06aced88e12f8"
-          },
-          "author": {
-            "name": "sgkens",
-            "reference": "@sgkens"
-          }
-        },
-        {
-          "category": "Fixed",
-          "type": "fix",
-          "scope": "glmeta",
-          "breaking": false,
-          "text": "Align prepared release identity.",
-          "commit": {
-            "short": "0a50eb8",
-            "hash": "0a50eb840c6e8737b30542c5c77e4a4b91c84075",
-            "url": "https://gitlab.com/staticcanvas/lume/-/commit/0a50eb840c6e8737b30542c5c77e4a4b91c84075"
-          },
-          "author": {
-            "name": "sgkens",
-            "reference": "@sgkens"
-          }
-        },
-        {
-          "category": "Fixed",
-          "type": "fix",
-          "scope": "glmeta",
-          "breaking": false,
-          "text": "Support compact package manifests.",
-          "commit": {
-            "short": "2765895",
-            "hash": "276589590bee300acd2d0904f38d9a5d20b1b7ff",
-            "url": "https://gitlab.com/staticcanvas/lume/-/commit/276589590bee300acd2d0904f38d9a5d20b1b7ff"
-          },
-          "author": {
-            "name": "sgkens",
-            "reference": "@sgkens"
-          }
-        },
-        {
-          "category": "Fixed",
-          "type": "fix",
-          "scope": "glmeta",
-          "breaking": false,
-          "text": "Keep package lock version synchronized.",
-          "commit": {
-            "short": "0777930",
-            "hash": "07779301b6c3946525bba907e10f278f1ad6c4d4",
-            "url": "https://gitlab.com/staticcanvas/lume/-/commit/07779301b6c3946525bba907e10f278f1ad6c4d4"
-          },
-          "author": {
-            "name": "sgkens",
-            "reference": "@sgkens"
-          }
-        },
-        {
-          "category": "Added",
-          "type": "feat",
-          "scope": "glmeta",
-          "breaking": false,
-          "text": "Complete release operations workflow.",
-          "commit": {
-            "short": "ed87d89",
-            "hash": "ed87d893ab9653db3bb64fd228d996be400773b3",
-            "url": "https://gitlab.com/staticcanvas/lume/-/commit/ed87d893ab9653db3bb64fd228d996be400773b3"
-          },
-          "author": {
-            "name": "sgkens",
-            "reference": "@sgkens"
-          }
-        },
-        {
-          "category": "Added",
-          "type": "feat",
-          "scope": "docs",
-          "breaking": false,
-          "text": "Redesign release downloads browser.",
-          "commit": {
-            "short": "cab49d5",
-            "hash": "cab49d59b15ce083e8600637407d271be2c5e304",
-            "url": "https://gitlab.com/staticcanvas/lume/-/commit/cab49d59b15ce083e8600637407d271be2c5e304"
-          },
-          "author": {
-            "name": "sgkens",
-            "reference": "@sgkens"
-          }
-        },
-        {
-          "category": "Added",
-          "type": "feat",
-          "scope": "docs",
-          "breaking": false,
-          "text": "Load latest Lume from jsDelivr.",
-          "commit": {
-            "short": "127bc9b",
-            "hash": "127bc9b887b3b78a5189abc5db573c6bbc1a9e9c",
-            "url": "https://gitlab.com/staticcanvas/lume/-/commit/127bc9b887b3b78a5189abc5db573c6bbc1a9e9c"
-          },
-          "author": {
-            "name": "sgkens",
-            "reference": "@sgkens"
-          }
-        },
-        {
-          "category": "Fixed",
-          "type": "fix",
-          "scope": "docs",
-          "breaking": false,
-          "text": "Load optional runtime modules explicitly.",
-          "commit": {
-            "short": "160bcac",
-            "hash": "160bcac3d63f5724979c4ea6559e09afa01defb3",
-            "url": "https://gitlab.com/staticcanvas/lume/-/commit/160bcac3d63f5724979c4ea6559e09afa01defb3"
-          },
-          "author": {
-            "name": "sgkens",
-            "reference": "@sgkens"
-          }
-        },
-        {
-          "category": "Added",
-          "type": "feat",
-          "scope": "automation",
-          "breaking": false,
-          "text": "Make glmeta portable and harden releases.",
-          "commit": {
-            "short": "7811c9a",
-            "hash": "7811c9af946ab8565a594e235a00ec6ca483a26d",
-            "url": "https://gitlab.com/staticcanvas/lume/-/commit/7811c9af946ab8565a594e235a00ec6ca483a26d"
-          },
-          "author": {
-            "name": "sgkens",
-            "reference": "@sgkens"
-          }
-        }
-      ],
-      "included": 12,
-      "excluded_non_version_bump": 15
+      "entries": [],
+      "included": 0,
+      "excluded_non_version_bump": 0
     },
     {
       "version": "0.34.0",
       "date": "2026-08-26",
       "from": "v0.30.1",
       "to": "HEAD",
+      "entries": [],
+      "included": 0,
+      "excluded_non_version_bump": 0
+    },
+    {
+      "version": "0.33.0",
+      "date": "2026-08-26",
+      "from": null,
+      "to": null,
+      "entries": [],
+      "included": 0,
+      "excluded_non_version_bump": 0
+    },
+    {
+      "version": "0.31.0",
+      "date": "2026-08-26",
+      "from": null,
+      "to": null,
+      "entries": [],
+      "included": 0,
+      "excluded_non_version_bump": 0
+    },
+    {
+      "version": "0.30.1",
+      "date": "2026-08-24",
+      "from": null,
+      "to": null,
+      "entries": [],
+      "included": 0,
+      "excluded_non_version_bump": 0
+    },
+    {
+      "version": "0.29.0",
+      "date": "2026-08-24",
+      "from": null,
+      "to": null,
+      "entries": [],
+      "included": 0,
+      "excluded_non_version_bump": 0
+    },
+    {
+      "version": "unreleased",
+      "date": null,
+      "from": "v0.36.1-release",
+      "to": "66b278ef7c109cca9ad65625812bdad13938a95e",
+      "entries": [
+        {
+          "category": "Changed",
+          "type": null,
+          "scope": null,
+          "breaking": false,
+          "text": "Resolve bundle paths dynamically in release validation scripts.",
+          "commit": {
+            "short": "66b278e",
+            "hash": "66b278ef7c109cca9ad65625812bdad13938a95e",
+            "url": "https://gitlab.com/staticcanvas/lume/-/commit/66b278ef7c109cca9ad65625812bdad13938a95e"
+          },
+          "author": {
+            "name": null,
+            "reference": "@sgkens"
+          }
+        },
+        {
+          "category": "Changed",
+          "type": null,
+          "scope": null,
+          "breaking": false,
+          "text": "Provide user card template and separate text and html mode buffers.",
+          "commit": {
+            "short": "c897e74",
+            "hash": "c897e7431f262fe117215335ae6cd63f13937cb7",
+            "url": "https://gitlab.com/staticcanvas/lume/-/commit/c897e7431f262fe117215335ae6cd63f13937cb7"
+          },
+          "author": {
+            "name": null,
+            "reference": "@sgkens"
+          }
+        },
+        {
+          "category": "Added",
+          "type": null,
+          "scope": null,
+          "breaking": false,
+          "text": "Added opt-in glmeta changelog and release-note generation with protected manual content, Conventional Commit categorization, finalization support, automatic GitLab release baselines, and an explicit historical `FromTag` override.",
+          "commit": null,
+          "author": null
+        }
+      ],
+      "included": 3,
+      "excluded_non_version_bump": 2
+    },
+    {
+      "version": "0.28.0",
+      "date": "2026-08-23",
+      "from": null,
+      "to": null,
       "entries": [
         {
           "category": "Added",
-          "type": "feat",
-          "scope": "tooling",
+          "type": null,
+          "scope": null,
           "breaking": false,
-          "text": "Bootstrap standalone glmeta.",
-          "commit": {
-            "short": "9298387",
-            "hash": "9298387f8f2114bf540c646219d06aced88e12f8",
-            "url": "https://gitlab.com/staticcanvas/lume/-/commit/9298387f8f2114bf540c646219d06aced88e12f8"
-          },
-          "author": {
-            "name": "sgkens",
-            "reference": "@sgkens"
-          }
-        },
-        {
-          "category": "Fixed",
-          "type": "fix",
-          "scope": "glmeta",
-          "breaking": false,
-          "text": "Align prepared release identity.",
-          "commit": {
-            "short": "0a50eb8",
-            "hash": "0a50eb840c6e8737b30542c5c77e4a4b91c84075",
-            "url": "https://gitlab.com/staticcanvas/lume/-/commit/0a50eb840c6e8737b30542c5c77e4a4b91c84075"
-          },
-          "author": {
-            "name": "sgkens",
-            "reference": "@sgkens"
-          }
-        },
-        {
-          "category": "Fixed",
-          "type": "fix",
-          "scope": "glmeta",
-          "breaking": false,
-          "text": "Support compact package manifests.",
-          "commit": {
-            "short": "2765895",
-            "hash": "276589590bee300acd2d0904f38d9a5d20b1b7ff",
-            "url": "https://gitlab.com/staticcanvas/lume/-/commit/276589590bee300acd2d0904f38d9a5d20b1b7ff"
-          },
-          "author": {
-            "name": "sgkens",
-            "reference": "@sgkens"
-          }
-        },
-        {
-          "category": "Fixed",
-          "type": "fix",
-          "scope": "glmeta",
-          "breaking": false,
-          "text": "Keep package lock version synchronized.",
-          "commit": {
-            "short": "0777930",
-            "hash": "07779301b6c3946525bba907e10f278f1ad6c4d4",
-            "url": "https://gitlab.com/staticcanvas/lume/-/commit/07779301b6c3946525bba907e10f278f1ad6c4d4"
-          },
-          "author": {
-            "name": "sgkens",
-            "reference": "@sgkens"
-          }
+          "text": "Added the `{emp}` LIRL semantic token for theme-aware emphasis callouts.",
+          "commit": null,
+          "author": null
         },
         {
           "category": "Added",
-          "type": "feat",
-          "scope": "glmeta",
+          "type": null,
+          "scope": null,
           "breaking": false,
-          "text": "Complete release operations workflow.",
-          "commit": {
-            "short": "ed87d89",
-            "hash": "ed87d893ab9653db3bb64fd228d996be400773b3",
-            "url": "https://gitlab.com/staticcanvas/lume/-/commit/ed87d893ab9653db3bb64fd228d996be400773b3"
-          },
-          "author": {
-            "name": "sgkens",
-            "reference": "@sgkens"
-          }
+          "text": "Added LIRL syntax definitions and setup guidance for VS Code, Neovim, and Zed.",
+          "commit": null,
+          "author": null
         },
         {
           "category": "Added",
-          "type": "feat",
-          "scope": "docs",
+          "type": null,
+          "scope": null,
           "breaking": false,
-          "text": "Redesign release downloads browser.",
-          "commit": {
-            "short": "cab49d5",
-            "hash": "cab49d59b15ce083e8600637407d271be2c5e304",
-            "url": "https://gitlab.com/staticcanvas/lume/-/commit/cab49d59b15ce083e8600637407d271be2c5e304"
-          },
-          "author": {
-            "name": "sgkens",
-            "reference": "@sgkens"
-          }
+          "text": "Added repo-local PowerShell automation for Conventional Commit versioning, canonical README badges, coverage tags, table-of-contents generation, and opt-in GitLab project metadata synchronization, with a public runner, dedicated scripts directory, and separate repository configuration and metadata files.",
+          "commit": null,
+          "author": null
         },
         {
           "category": "Added",
-          "type": "feat",
-          "scope": "docs",
+          "type": null,
+          "scope": null,
           "breaking": false,
-          "text": "Load latest Lume from jsDelivr.",
-          "commit": {
-            "short": "127bc9b",
-            "hash": "127bc9b887b3b78a5189abc5db573c6bbc1a9e9c",
-            "url": "https://gitlab.com/staticcanvas/lume/-/commit/127bc9b887b3b78a5189abc5db573c6bbc1a9e9c"
-          },
-          "author": {
-            "name": "sgkens",
-            "reference": "@sgkens"
-          }
+          "text": "Added an ANSI truecolor ASCII header, live LazyLog messages for every metadata action, and a separate color-coded final execution report.",
+          "commit": null,
+          "author": null
+        },
+        {
+          "category": "Added",
+          "type": null,
+          "scope": null,
+          "breaking": false,
+          "text": "Added a configuration-driven README header generator with shared project identity, badge styling, colors, package paths, and GitLab description metadata.",
+          "commit": null,
+          "author": null
+        },
+        {
+          "category": "Changed",
+          "type": null,
+          "scope": null,
+          "breaking": false,
+          "text": "Documented the glmeta script responsibilities and added a root README tools reference for repository metadata, CI runtime, badge, release-download, and generic-package automation.",
+          "commit": null,
+          "author": null
         },
         {
           "category": "Fixed",
-          "type": "fix",
-          "scope": "docs",
+          "type": null,
+          "scope": null,
           "breaking": false,
-          "text": "Load optional runtime modules explicitly.",
-          "commit": {
-            "short": "160bcac",
-            "hash": "160bcac3d63f5724979c4ea6559e09afa01defb3",
-            "url": "https://gitlab.com/staticcanvas/lume/-/commit/160bcac3d63f5724979c4ea6559e09afa01defb3"
-          },
-          "author": {
-            "name": "sgkens",
-            "reference": "@sgkens"
-          }
+          "text": "Preserved an explicitly requested tooltip direction during updates when trigger geometry is not measurable yet, while retaining smart collision handling after layout.",
+          "commit": null,
+          "author": null
         },
         {
-          "category": "Added",
-          "type": "feat",
-          "scope": "automation",
+          "category": "Fixed",
+          "type": null,
+          "scope": null,
           "breaking": false,
-          "text": "Make glmeta portable and harden releases.",
-          "commit": {
-            "short": "7811c9a",
-            "hash": "7811c9af946ab8565a594e235a00ec6ca483a26d",
-            "url": "https://gitlab.com/staticcanvas/lume/-/commit/7811c9af946ab8565a594e235a00ec6ca483a26d"
-          },
-          "author": {
-            "name": "sgkens",
-            "reference": "@sgkens"
-          }
+          "text": "Published the registry-specific README as `README.md` in the staged package so npm and JSR display the intended package documentation.",
+          "commit": null,
+          "author": null
+        },
+        {
+          "category": "Fixed",
+          "type": null,
+          "scope": null,
+          "breaking": false,
+          "text": "Corrected copied GitLab metadata catalogs and configuration so they target Lume instead of TypeFlow.",
+          "commit": null,
+          "author": null
+        },
+        {
+          "category": "Fixed",
+          "type": null,
+          "scope": null,
+          "breaking": false,
+          "text": "Corrected GitLab release metadata generation so paginated package responses remain separate records instead of becoming a nested package array.",
+          "commit": null,
+          "author": null
         }
       ],
-      "included": 9,
-      "excluded_non_version_bump": 6
+      "included": 10,
+      "excluded_non_version_bump": 0
+    },
+    {
+      "version": "0.25.0",
+      "date": "2026-08-19",
+      "from": null,
+      "to": null,
+      "entries": [
+        {
+          "category": "Added",
+          "type": null,
+          "scope": null,
+          "breaking": false,
+          "text": "Added the dedicated downloads page with versioned release assets and accessible download links.",
+          "commit": null,
+          "author": null
+        },
+        {
+          "category": "Added",
+          "type": null,
+          "scope": null,
+          "breaking": false,
+          "text": "Added format and HTML-content guides with live tooltip examples.",
+          "commit": null,
+          "author": null
+        },
+        {
+          "category": "Added",
+          "type": null,
+          "scope": null,
+          "breaking": false,
+          "text": "Added composite formatting tokens with the `{/lme}` terminator and eight safe pastel text-color classes.",
+          "commit": null,
+          "author": null
+        },
+        {
+          "category": "Added",
+          "type": null,
+          "scope": null,
+          "breaking": false,
+          "text": "Added a selection-aware Playground formatting toolbar for wrapping title and description text with supported tokens.",
+          "commit": null,
+          "author": null
+        },
+        {
+          "category": "Added",
+          "type": null,
+          "scope": null,
+          "breaking": false,
+          "text": "Added Playground text/HTML description modes with a trusted-HTML advisory, syntax-highlighted HTML/CSS editors, and generated CSS preview support.",
+          "commit": null,
+          "author": null
+        },
+        {
+          "category": "Added",
+          "type": null,
+          "scope": null,
+          "breaking": false,
+          "text": "Added optional `lume-metrics.js` and `lume-debug.js` builds for performance and Logcad diagnostics.",
+          "commit": null,
+          "author": null
+        },
+        {
+          "category": "Changed",
+          "type": null,
+          "scope": null,
+          "breaking": false,
+          "text": "Consolidated documentation page descriptions so front matter is the single visible and metadata source.",
+          "commit": null,
+          "author": null
+        },
+        {
+          "category": "Changed",
+          "type": null,
+          "scope": null,
+          "breaking": false,
+          "text": "Updated the Playground and release documentation to reflect priority-aware placement and the current tooltip presentation system.",
+          "commit": null,
+          "author": null
+        },
+        {
+          "category": "Changed",
+          "type": null,
+          "scope": null,
+          "breaking": false,
+          "text": "Changed Hugo Pages publishing to write directly to the repository-level `public/` artifact.",
+          "commit": null,
+          "author": null
+        },
+        {
+          "category": "Changed",
+          "type": null,
+          "scope": null,
+          "breaking": false,
+          "text": "Improved release download semantics with version-specific release-note names, asset-group labels, and stronger keyboard focus styling.",
+          "commit": null,
+          "author": null
+        },
+        {
+          "category": "Changed",
+          "type": null,
+          "scope": null,
+          "breaking": false,
+          "text": "Updated the playground so all preview triggers receive the active title, description, formatting, and configuration values.",
+          "commit": null,
+          "author": null
+        },
+        {
+          "category": "Changed",
+          "type": null,
+          "scope": null,
+          "breaking": false,
+          "text": "Changed the Playground content editors to full-width rows for title and description editing.",
+          "commit": null,
+          "author": null
+        },
+        {
+          "category": "Changed",
+          "type": null,
+          "scope": null,
+          "breaking": false,
+          "text": "Changed the Playground HTML mode to show HTML and CSS editors side by side for application-owned tooltip design.",
+          "commit": null,
+          "author": null
+        },
+        {
+          "category": "Changed",
+          "type": null,
+          "scope": null,
+          "breaking": false,
+          "text": "Fixed responsive Playground editor typography so the editable text and syntax preview retain the same apparent size.",
+          "commit": null,
+          "author": null
+        },
+        {
+          "category": "Changed",
+          "type": null,
+          "scope": null,
+          "breaking": false,
+          "text": "Fixed HTML mode to share the dedicated editor typography while keeping the token formatting toolbar in Text mode only.",
+          "commit": null,
+          "author": null
+        },
+        {
+          "category": "Changed",
+          "type": null,
+          "scope": null,
+          "breaking": false,
+          "text": "Updated Playground control wiring so HTML mode is visible in the live preview status, selector input is validated, and mutation observation follows its control.",
+          "commit": null,
+          "author": null
+        },
+        {
+          "category": "Changed",
+          "type": null,
+          "scope": null,
+          "breaking": false,
+          "text": "Fixed the Playground HTML editor and syntax mirror to use one shared font size and line height in every mode.",
+          "commit": null,
+          "author": null
+        },
+        {
+          "category": "Changed",
+          "type": null,
+          "scope": null,
+          "breaking": false,
+          "text": "Changed HTML mode to omit tooltip titles and allow authored CSS to define the HTML tooltip container padding.",
+          "commit": null,
+          "author": null
+        },
+        {
+          "category": "Changed",
+          "type": null,
+          "scope": null,
+          "breaking": false,
+          "text": "Updated README.md and README-npm.md with current formatting, trusted HTML, interaction, lifecycle, and diagnostics features and corrected stale defaults.",
+          "commit": null,
+          "author": null
+        },
+        {
+          "category": "Changed",
+          "type": null,
+          "scope": null,
+          "breaking": false,
+          "text": "Changed the Playground formatting toolbar to emit LIRL groups with the shared `{/lme}` terminator, including single-style groups.",
+          "commit": null,
+          "author": null
+        },
+        {
+          "category": "Changed",
+          "type": null,
+          "scope": null,
+          "breaking": false,
+          "text": "Added Playground controls for line breaks, unordered and ordered lists, list items, and a live formatting example with compact themed markers.",
+          "commit": null,
+          "author": null
+        },
+        {
+          "category": "Changed",
+          "type": null,
+          "scope": null,
+          "breaking": false,
+          "text": "Added compact unordered-list dots and subtle numbered-list orbs using theme-aware CSS variables.",
+          "commit": null,
+          "author": null
+        },
+        {
+          "category": "Changed",
+          "type": null,
+          "scope": null,
+          "breaking": false,
+          "text": "Changed Playground formatting layout so list controls precede the live example and Text mode labels the editor as Text content.",
+          "commit": null,
+          "author": null
+        },
+        {
+          "category": "Changed",
+          "type": null,
+          "scope": null,
+          "breaking": false,
+          "text": "Added a current-content preview and a persistent Show tooltip/Hide tooltip interaction for inspecting the active theme and settings while editing.",
+          "commit": null,
+          "author": null
+        },
+        {
+          "category": "Changed",
+          "type": null,
+          "scope": null,
+          "breaking": false,
+          "text": "Refined Playground preview-header spacing and the current-content formatting preview layout.",
+          "commit": null,
+          "author": null
+        },
+        {
+          "category": "Changed",
+          "type": null,
+          "scope": null,
+          "breaking": false,
+          "text": "Fixed the current-content preview so its label and preview remain inside the `.format-example` container below the editor.",
+          "commit": null,
+          "author": null
+        },
+        {
+          "category": "Changed",
+          "type": null,
+          "scope": null,
+          "breaking": false,
+          "text": "Added a Playground feature reference covering triggering, reusable instance nodes, formatting tokens, LIRL, motion presets, and positioning alignment.",
+          "commit": null,
+          "author": null
+        },
+        {
+          "category": "Changed",
+          "type": null,
+          "scope": null,
+          "breaking": false,
+          "text": "Changed the default tooltip stylesheet to use the tooltip-native density, typography, borders, chips, compact rows, and motion timing from the design reference.",
+          "commit": null,
+          "author": null
+        },
+        {
+          "category": "Changed",
+          "type": null,
+          "scope": null,
+          "breaking": false,
+          "text": "Changed documentation theme previews to inherit the default tooltip geometry while preserving each theme's color treatment and effects.",
+          "commit": null,
+          "author": null
+        },
+        {
+          "category": "Changed",
+          "type": null,
+          "scope": null,
+          "breaking": false,
+          "text": "Added minimal, simple, and advanced tooltip tiers with semantic LIRL structures for eyebrows, paragraphs, rows, labels, values, chips, and footers.",
+          "commit": null,
+          "author": null
+        },
+        {
+          "category": "Changed",
+          "type": null,
+          "scope": null,
+          "breaking": false,
+          "text": "Added contrast-safe derived text colors, a Playground tier selector, and a tooltip tiers guide covering the nine reference layouts.",
+          "commit": null,
+          "author": null
+        },
+        {
+          "category": "Changed",
+          "type": null,
+          "scope": null,
+          "breaking": false,
+          "text": "Added optional colored status dots with four shell positions and a built-in outlined `info` icon.",
+          "commit": null,
+          "author": null
+        },
+        {
+          "category": "Changed",
+          "type": null,
+          "scope": null,
+          "breaking": false,
+          "text": "Updated the splash showcase with the nine reference examples plus release, validation, lifecycle, accessibility, and interaction examples.",
+          "commit": null,
+          "author": null
+        },
+        {
+          "category": "Changed",
+          "type": null,
+          "scope": null,
+          "breaking": false,
+          "text": "Expanded the splash gallery with Git-style date formatting and release lifecycle examples, and fixed responsive row sizing so long labels remain aligned.",
+          "commit": null,
+          "author": null
+        },
+        {
+          "category": "Changed",
+          "type": null,
+          "scope": null,
+          "breaking": false,
+          "text": "Added two further showcase rows for verification, migration, provenance, compatibility, and release support scenarios, with a six-column desktop composition for more comfortable labels.",
+          "commit": null,
+          "author": null
+        },
+        {
+          "category": "Changed",
+          "type": null,
+          "scope": null,
+          "breaking": false,
+          "text": "Applied a shared progressive visual grade to all built-in themes with derived panel, border, and contrast-safe text tokens plus a subtle accent hairline.",
+          "commit": null,
+          "author": null
+        },
+        {
+          "category": "Changed",
+          "type": null,
+          "scope": null,
+          "breaking": false,
+          "text": "Prevented long content, semantic values, chips, footers, and minimal-tier text from escaping the tooltip shell, and softened status dots into single-color pastel indicators.",
+          "commit": null,
+          "author": null
+        },
+        {
+          "category": "Changed",
+          "type": null,
+          "scope": null,
+          "breaking": false,
+          "text": "Added explicit `data-lume-direction=\"auto\"` placement and enabled it for the splash grid so edge examples choose the safest available side.",
+          "commit": null,
+          "author": null
+        },
+        {
+          "category": "Changed",
+          "type": null,
+          "scope": null,
+          "breaking": false,
+          "text": "Added ordered automatic placement priorities through `data-lume-priority` and the `priority` option.",
+          "commit": null,
+          "author": null
+        },
+        {
+          "category": "Changed",
+          "type": null,
+          "scope": null,
+          "breaking": false,
+          "text": "Updated smart collision handling to select a fitting priority fallback before clamping coordinates, preventing preferred placements from appearing partially outside the viewport.",
+          "commit": null,
+          "author": null
+        },
+        {
+          "category": "Changed",
+          "type": null,
+          "scope": null,
+          "breaking": false,
+          "text": "Constrained tooltip width and tall content to the viewport, with internal content scrolling for unusually large authored values.",
+          "commit": null,
+          "author": null
+        },
+        {
+          "category": "Changed",
+          "type": null,
+          "scope": null,
+          "breaking": false,
+          "text": "Updated the documentation runtime entry point to the current ESM build so the splash uses the same priority-aware placement logic as the package source.",
+          "commit": null,
+          "author": null
+        },
+        {
+          "category": "Changed",
+          "type": null,
+          "scope": null,
+          "breaking": false,
+          "text": "Fixed edge placement to consider the full tooltip rectangle, allowing top/bottom placements to fall back horizontally when they would overflow; hidden internal scrollbars remain available for long content.",
+          "commit": null,
+          "author": null
+        },
+        {
+          "category": "Changed",
+          "type": null,
+          "scope": null,
+          "breaking": false,
+          "text": "Added a green Healthy release example to complete the splash showcase grid.",
+          "commit": null,
+          "author": null
+        },
+        {
+          "category": "Changed",
+          "type": null,
+          "scope": null,
+          "breaking": false,
+          "text": "Updated README, README-npm, API guides, and Playground controls for priority-aware placement, viewport containment, structured tiers, info icons, pastel dots, and the completed splash gallery.",
+          "commit": null,
+          "author": null
+        },
+        {
+          "category": "Changed",
+          "type": null,
+          "scope": null,
+          "breaking": false,
+          "text": "Changed the Lists and breaks toolbar placement to sit directly below Wrap selection.",
+          "commit": null,
+          "author": null
+        },
+        {
+          "category": "Changed",
+          "type": null,
+          "scope": null,
+          "breaking": false,
+          "text": "Changed Playground syntax notes to follow Lists and breaks and made the formatting example render the current Text or HTML description.",
+          "commit": null,
+          "author": null
+        },
+        {
+          "category": "Changed",
+          "type": null,
+          "scope": null,
+          "breaking": false,
+          "text": "Added JSDoc coverage for the authored runtime, optional modules, build configuration, release scripts, and documentation helpers.",
+          "commit": null,
+          "author": null
+        },
+        {
+          "category": "Changed",
+          "type": null,
+          "scope": null,
+          "breaking": false,
+          "text": "Added release artifact validation for bundle files, archives, PowerShell helper syntax, Hugo output, and generated release metadata.",
+          "commit": null,
+          "author": null
+        },
+        {
+          "category": "Changed",
+          "type": null,
+          "scope": null,
+          "breaking": false,
+          "text": "Expanded the playground with grouped configuration controls, fullscreen mode, metrics/debug toggles, and formatted code examples.",
+          "commit": null,
+          "author": null
+        },
+        {
+          "category": "Changed",
+          "type": null,
+          "scope": null,
+          "breaking": false,
+          "text": "Improved documentation search with relevance ranking, multi-word queries, highlighted matches, contextual snippets, and keyboard navigation.",
+          "commit": null,
+          "author": null
+        },
+        {
+          "category": "Changed",
+          "type": null,
+          "scope": null,
+          "breaking": false,
+          "text": "Improved responsive documentation behavior across 360px mobile, tablet, and desktop layouts.",
+          "commit": null,
+          "author": null
+        },
+        {
+          "category": "Changed",
+          "type": null,
+          "scope": null,
+          "breaking": false,
+          "text": "Refined the narrow splash preview grid so example labels remain readable and aligned.",
+          "commit": null,
+          "author": null
+        },
+        {
+          "category": "Fixed",
+          "type": null,
+          "scope": null,
+          "breaking": false,
+          "text": "Added an idle fade to the documentation sidebar scrollbar; it becomes fully visible on hover and during scrolling.",
+          "commit": null,
+          "author": null
+        },
+        {
+          "category": "Fixed",
+          "type": null,
+          "scope": null,
+          "breaking": false,
+          "text": "Kept the splash preview centered while giving its narrow mobile artwork enough width for the example controls.",
+          "commit": null,
+          "author": null
+        }
+      ],
+      "included": 55,
+      "excluded_non_version_bump": 0
+    },
+    {
+      "version": "0.20.3",
+      "date": "2026-08-19",
+      "from": null,
+      "to": null,
+      "entries": [
+        {
+          "category": "Added",
+          "type": null,
+          "scope": null,
+          "breaking": false,
+          "text": "Added version-synchronized documentation metadata, install tabs, and a versioned Downloads page with release archives.",
+          "commit": null,
+          "author": null
+        },
+        {
+          "category": "Added",
+          "type": null,
+          "scope": null,
+          "breaking": false,
+          "text": "Added horizontal tooltip alignment controls and complete tooltip configuration controls to the Playground.",
+          "commit": null,
+          "author": null
+        },
+        {
+          "category": "Added",
+          "type": null,
+          "scope": null,
+          "breaking": false,
+          "text": "Added the expanded splash configuration matrix and optional metrics and Logcad debug builds.",
+          "commit": null,
+          "author": null
+        },
+        {
+          "category": "Changed",
+          "type": null,
+          "scope": null,
+          "breaking": false,
+          "text": "Expanded the Playground into a dedicated full-width layout with grouped controls, copy actions, formatting guidance, and trusted HTML examples.",
+          "commit": null,
+          "author": null
+        },
+        {
+          "category": "Changed",
+          "type": null,
+          "scope": null,
+          "breaking": false,
+          "text": "Improved documentation search with relevance ranking, multi-word queries, highlighted matches, contextual snippets, and keyboard navigation.",
+          "commit": null,
+          "author": null
+        },
+        {
+          "category": "Changed",
+          "type": null,
+          "scope": null,
+          "breaking": false,
+          "text": "Improved responsive documentation layouts, splash matrix sizing, mobile labels, sidebar behavior, tooltip arrows, and table-of-contents highlighting.",
+          "commit": null,
+          "author": null
+        },
+        {
+          "category": "Changed",
+          "type": null,
+          "scope": null,
+          "breaking": false,
+          "text": "Added the formatting guide, live token preview, trusted HTML showcase, complete guide navigation, and StaticCanvas branding examples.",
+          "commit": null,
+          "author": null
+        },
+        {
+          "category": "Changed",
+          "type": null,
+          "scope": null,
+          "breaking": false,
+          "text": "Added SVG license headers and ordered GitLab Pages/runtime-badge CI stages.",
+          "commit": null,
+          "author": null
+        },
+        {
+          "category": "Fixed",
+          "type": null,
+          "scope": null,
+          "breaking": false,
+          "text": "Fixed Playground control ordering, narrow-screen content containment, arrow alignment, and mobile splash stability.",
+          "commit": null,
+          "author": null
+        },
+        {
+          "category": "Fixed",
+          "type": null,
+          "scope": null,
+          "breaking": false,
+          "text": "Fixed Pages deployment dependencies and synchronized the published npm and JSR bundles with the `v0.20.3` release.",
+          "commit": null,
+          "author": null
+        }
+      ],
+      "included": 10,
+      "excluded_non_version_bump": 0
+    },
+    {
+      "version": "0.9.0",
+      "date": null,
+      "from": null,
+      "to": null,
+      "entries": [
+        {
+          "category": "Added",
+          "type": null,
+          "scope": null,
+          "breaking": false,
+          "text": "Core `Lume` tooltip engine class with zero dependencies.",
+          "commit": null,
+          "author": null
+        },
+        {
+          "category": "Added",
+          "type": null,
+          "scope": null,
+          "breaking": false,
+          "text": "Hardware-accelerated positioning utilizing `translate3d(x, y, 0)`.",
+          "commit": null,
+          "author": null
+        },
+        {
+          "category": "Added",
+          "type": null,
+          "scope": null,
+          "breaking": false,
+          "text": "Smart boundary collision detection for automatic direction flipping (`top`, `bottom`, `left`, `right`).",
+          "commit": null,
+          "author": null
+        },
+        {
+          "category": "Added",
+          "type": null,
+          "scope": null,
+          "breaking": false,
+          "text": "HTML5 data attribute declarative configuration (`data-lume`, `data-lume-title`, `data-lume-content`, `data-lume-direction`, `data-lume-offset`, `data-lume-class`).",
+          "commit": null,
+          "author": null
+        },
+        {
+          "category": "Added",
+          "type": null,
+          "scope": null,
+          "breaking": false,
+          "text": "MutationObserver automation for auto-binding dynamic elements and auto-cleaning removed elements.",
+          "commit": null,
+          "author": null
+        },
+        {
+          "category": "Added",
+          "type": null,
+          "scope": null,
+          "breaking": false,
+          "text": "Reusable DOM tooltip singleton architecture.",
+          "commit": null,
+          "author": null
+        },
+        {
+          "category": "Added",
+          "type": null,
+          "scope": null,
+          "breaking": false,
+          "text": "Modular build configurations for ESM, CJS, UMD, and minified bundles.",
+          "commit": null,
+          "author": null
+        },
+        {
+          "category": "Added",
+          "type": null,
+          "scope": null,
+          "breaking": false,
+          "text": "JSR package configuration (`jsr.jsonc`) and TypeScript typings (`lume.d.ts`).",
+          "commit": null,
+          "author": null
+        },
+        {
+          "category": "Added",
+          "type": null,
+          "scope": null,
+          "breaking": false,
+          "text": "Full CSS styling suite with CSS custom properties and directional arrow mechanics (`lume.css`).",
+          "commit": null,
+          "author": null
+        },
+        {
+          "category": "Added",
+          "type": null,
+          "scope": null,
+          "breaking": false,
+          "text": "Hugo documentation site with getting started, API, guides, theme gallery, playground, FAQ, accessibility, browser support, and comparison pages.",
+          "commit": null,
+          "author": null
+        },
+        {
+          "category": "Added",
+          "type": null,
+          "scope": null,
+          "breaking": false,
+          "text": "Twenty documented themes and ten motion presets with reduced-motion support.",
+          "commit": null,
+          "author": null
+        },
+        {
+          "category": "Added",
+          "type": null,
+          "scope": null,
+          "breaking": false,
+          "text": "Public `update()` and `observeMutations` APIs for changing tooltip content and binding dynamic DOM content.",
+          "commit": null,
+          "author": null
+        },
+        {
+          "category": "Added",
+          "type": null,
+          "scope": null,
+          "breaking": false,
+          "text": "Configurable boundary, padding, custom-container positioning, vertical containment, and arrow alignment.",
+          "commit": null,
+          "author": null
+        },
+        {
+          "category": "Added",
+          "type": null,
+          "scope": null,
+          "breaking": false,
+          "text": "Vitest V8 coverage reporting, LCOV output, Codecov publishing, bundle-size quality checks, and tagged GitLab Pages deployment.",
+          "commit": null,
+          "author": null
+        },
+        {
+          "category": "Added",
+          "type": null,
+          "scope": null,
+          "breaking": false,
+          "text": "npm, JSR, Codecov, package-size, and project-status badges.",
+          "commit": null,
+          "author": null
+        },
+        {
+          "category": "Changed",
+          "type": null,
+          "scope": null,
+          "breaking": false,
+          "text": "Plain text is now the default content mode; trusted HTML requires `allowHTML: true`.",
+          "commit": null,
+          "author": null
+        },
+        {
+          "category": "Changed",
+          "type": null,
+          "scope": null,
+          "breaking": false,
+          "text": "Positioning and observation use scheduled animation-frame and `ResizeObserver` updates to reduce layout work.",
+          "commit": null,
+          "author": null
+        },
+        {
+          "category": "Changed",
+          "type": null,
+          "scope": null,
+          "breaking": false,
+          "text": "Runtime option validation, deterministic tooltip IDs, lifecycle cleanup, and first-paint documentation theme restoration improve reliability.",
+          "commit": null,
+          "author": null
+        },
+        {
+          "category": "Changed",
+          "type": null,
+          "scope": null,
+          "breaking": false,
+          "text": "Documentation layout and typography are responsive across desktop, tablet, and mobile viewports.",
+          "commit": null,
+          "author": null
+        }
+      ],
+      "included": 19,
+      "excluded_non_version_bump": 0
     }
   ]
 }

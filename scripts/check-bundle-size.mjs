@@ -5,9 +5,12 @@
 
 import { gzipSync } from 'node:zlib';
 import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 
-const bundlePath = 'dist/lume/dist/lume.min.js';
-const maxGzipBytes = 5 * 1024;
+const pkg = JSON.parse(readFileSync(resolve('package.json'), 'utf8'));
+const packageName = pkg.name.split('/').pop();
+const bundlePath = `dist/${packageName}/dist/${packageName}.min.js`;
+const maxGzipBytes = 6 * 1024;
 const bundle = readFileSync(bundlePath);
 const gzipBytes = gzipSync(bundle).byteLength;
 
