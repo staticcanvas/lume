@@ -344,6 +344,9 @@ export class Lume {
     div.className = 'lume-tooltip';
     div.setAttribute('role', 'tooltip');
     div.setAttribute('aria-hidden', 'true');
+    if (typeof div.showPopover === 'function') {
+      div.setAttribute('popover', 'manual');
+    }
     // Keep the newly-created node out of layout until its first position is ready.
     div.style.display = 'none';
     div.innerHTML =
@@ -850,6 +853,16 @@ export class Lume {
     el.setAttribute('aria-describedby', this.tooltip.id);
     this.tooltip.setAttribute('aria-hidden', 'false');
     this.tooltip.style.display = 'flex';
+    if (typeof this.tooltip.showPopover === 'function') {
+      try {
+        if (this.tooltip.matches?.(':popover-open')) {
+          this.tooltip.hidePopover();
+        }
+        this.tooltip.showPopover();
+      } catch {
+        // Ignore popover invocation errors in non-standard DOM environments
+      }
+    }
     this.reposition(false);
     this.tooltip.classList.add('lume-no-entry');
     this.tooltip.classList.add('lume-active');
@@ -923,6 +936,15 @@ export class Lume {
     if (this.tooltip) {
       this.tooltip.classList.remove('lume-active');
       this.tooltip.setAttribute('aria-hidden', 'true');
+      if (typeof this.tooltip.hidePopover === 'function') {
+        try {
+          if (this.tooltip.matches?.(':popover-open')) {
+            this.tooltip.hidePopover();
+          }
+        } catch {
+          // Ignore popover invocation errors in non-standard DOM environments
+        }
+      }
     }
     this.activeEl?.removeAttribute('aria-describedby');
     if (typeof window !== 'undefined') {
