@@ -8,6 +8,128 @@
   "project": "staticcanvas/lume",
   "versions": [
     {
+      "version": "0.36.3",
+      "date": "2026-08-28",
+      "from": "v0.36.1-release",
+      "to": "a104867c275bde0149f236d1bd700950034b73b3",
+      "entries": [
+        {
+          "category": "Changed",
+          "type": null,
+          "scope": null,
+          "breaking": false,
+          "text": "Update to include rivet temp filder.",
+          "commit": {
+            "short": "a104867",
+            "hash": "a104867c275bde0149f236d1bd700950034b73b3",
+            "url": "https://gitlab.com/staticcanvas/lume/-/commit/a104867c275bde0149f236d1bd700950034b73b3"
+          },
+          "author": {
+            "name": null,
+            "reference": "@sgkens"
+          }
+        },
+        {
+          "category": "Changed",
+          "type": null,
+          "scope": null,
+          "breaking": false,
+          "text": "Update version documenation and configuration.",
+          "commit": {
+            "short": "339782a",
+            "hash": "339782af3fef9b9b968e5d8bdf5be53037071240",
+            "url": "https://gitlab.com/staticcanvas/lume/-/commit/339782af3fef9b9b968e5d8bdf5be53037071240"
+          },
+          "author": {
+            "name": null,
+            "reference": "@sgkens"
+          }
+        },
+        {
+          "category": "Changed",
+          "type": null,
+          "scope": null,
+          "breaking": false,
+          "text": "Migrate glmeta tooling to rivet and update changelog.",
+          "commit": {
+            "short": "bb35896",
+            "hash": "bb35896205b39edc33cc15bce1b0af3de6c61621",
+            "url": "https://gitlab.com/staticcanvas/lume/-/commit/bb35896205b39edc33cc15bce1b0af3de6c61621"
+          },
+          "author": {
+            "name": null,
+            "reference": "@sgkens"
+          }
+        },
+        {
+          "category": "Changed",
+          "type": null,
+          "scope": null,
+          "breaking": false,
+          "text": "Resolve bundle paths dynamically in release validation scripts.",
+          "commit": {
+            "short": "66b278e",
+            "hash": "66b278ef7c109cca9ad65625812bdad13938a95e",
+            "url": "https://gitlab.com/staticcanvas/lume/-/commit/66b278ef7c109cca9ad65625812bdad13938a95e"
+          },
+          "author": {
+            "name": null,
+            "reference": "@sgkens"
+          }
+        },
+        {
+          "category": "Changed",
+          "type": null,
+          "scope": null,
+          "breaking": false,
+          "text": "Provide user card template and separate text and html mode buffers.",
+          "commit": {
+            "short": "c897e74",
+            "hash": "c897e7431f262fe117215335ae6cd63f13937cb7",
+            "url": "https://gitlab.com/staticcanvas/lume/-/commit/c897e7431f262fe117215335ae6cd63f13937cb7"
+          },
+          "author": {
+            "name": null,
+            "reference": "@sgkens"
+          }
+        },
+        {
+          "category": "Fixed",
+          "type": "fix",
+          "scope": "tooltip",
+          "breaking": false,
+          "text": "Elevate tooltip to top layer via Popover API to prevent occlusion inside popovers and dialogs.",
+          "commit": {
+            "short": "e82f2fb",
+            "hash": "e82f2fbeb5d660eacf8fc589798f8ff185d06491",
+            "url": "https://gitlab.com/staticcanvas/lume/-/commit/e82f2fbeb5d660eacf8fc589798f8ff185d06491"
+          },
+          "author": {
+            "name": "sgkens",
+            "reference": "@sgkens"
+          }
+        },
+        {
+          "category": "Fixed",
+          "type": "fix",
+          "scope": "docs",
+          "breaking": false,
+          "text": "Defensively handle nil commit and author metadata in changelog shortcode.",
+          "commit": {
+            "short": "b684c82",
+            "hash": "b684c825646c07b8b7abb71558fff39d65d93487",
+            "url": "https://gitlab.com/staticcanvas/lume/-/commit/b684c825646c07b8b7abb71558fff39d65d93487"
+          },
+          "author": {
+            "name": "sgkens",
+            "reference": "@sgkens"
+          }
+        }
+      ],
+      "included": 7,
+      "excluded_non_version_bump": 5
+    },
+    {
       "version": "unreleased",
       "date": null,
       "from": "v0.36.1-release",
@@ -63,8 +185,8 @@
         },
         {
           "category": "Fixed",
-          "type": "fix",
-          "scope": "docs",
+          "type": null,
+          "scope": null,
           "breaking": false,
           "text": "Defensively handle nil commit and author metadata in changelog shortcode.",
           "commit": {
@@ -73,13 +195,13 @@
             "url": "https://gitlab.com/staticcanvas/lume/-/commit/b684c825646c07b8b7abb71558fff39d65d93487"
           },
           "author": {
-            "name": "sgkens",
+            "name": null,
             "reference": "@sgkens"
           }
         }
       ],
       "included": 4,
-      "excluded_non_version_bump": 3
+      "excluded_non_version_bump": 0
     },
     {
       "version": "0.36.1-release",
