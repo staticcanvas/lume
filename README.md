@@ -9,7 +9,7 @@
 [![gitlab-issues](https://img.shields.io/gitlab/issues/open/staticcanvas/lume?style=flat-square&logo=gitlab&labelColor=%231c1c1c&color=%230087af&logoColor=%23ffffff)](https://gitlab.com/staticcanvas/lume/-/work_items?sort=created_date&state=opened&first_page_size=20)
 
 [![gitlab-release](https://img.shields.io/gitlab/v/release/staticcanvas/lume?style=flat-square&logo=gitlab&labelColor=%231c1c1c&color=%230087af&logoColor=%23ffffff)](https://gitlab.com/staticcanvas/lume/-/releases/permalink/latest)
-[![gitlab-tag](https://img.shields.io/gitlab/v/tag/staticcanvas/lume?sort=semver&style=flat-square&logo=gitlab&labelColor=%231c1c1c&color=%230087af&logoColor=%23ffffff)](https://gitlab.com/staticcanvas/lume/-/tags)
+[![gitlab-tag](https://img.shields.io/gitlab/v/tag/staticcanvas/lume?&style=flat-square&logo=gitlab&labelColor=%231c1c1c&color=%230087af&logoColor=%23ffffff)](https://gitlab.com/staticcanvas/lume/-/tags)
 
 [![npm-version](https://img.shields.io/npm/v/@staticcanvas/lume?style=flat-square&logo=npm&labelColor=%231c1c1c&color=%230087af&logoColor=%23ffffff)](https://www.npmjs.com/package/@staticcanvas/lume)
 [![npm-downloads](https://img.shields.io/npm/dw/@staticcanvas/lume?style=flat-square&logo=npm&labelColor=%231c1c1c&color=%230087af&logoColor=%23ffffff)](https://www.npmjs.com/package/@staticcanvas/lume)
