@@ -53,5 +53,5 @@ branding/dist
 mr.md
 # Repository-local rivet checkout managed by rivet.ps1
 /rivet/
-# Legacy checkout name retained during launcher migration
-/glmeta/
+# Temporary config folder for rivet
+.rivet
