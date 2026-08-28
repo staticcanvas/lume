@@ -1,3 +1,4 @@
+// @ts-self-types="./lume.d.ts"
 /**
  * @fileoverview Lume Tooltip Engine - Lightweight, zero-dependency contextual tooltip engine.
  * @module @staticcanvas/lume

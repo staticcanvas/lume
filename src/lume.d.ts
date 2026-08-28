@@ -117,7 +117,9 @@ export class Lume {
 
   constructor(options?: LumeOptions);
   init(): void;
-  reposition(): void;
+  /** Schedules a single animation-frame position update. */
+  requestReposition(): void;
+  reposition(activate?: boolean): void;
   show(el: HTMLElement): void;
   update(el: HTMLElement, values: Partial<LumeElementConfig>): void;
   hide(): void;

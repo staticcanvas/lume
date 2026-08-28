@@ -8,6 +8,176 @@
   "project": "staticcanvas/lume",
   "versions": [
     {
+      "version": "0.36.7",
+      "date": "2026-08-28",
+      "from": "v0.36.3-release",
+      "to": "2078ac562d31b4fe7db8ee8a4169f9ddc54dfc32",
+      "entries": [
+        {
+          "category": "Changed",
+          "type": null,
+          "scope": null,
+          "breaking": false,
+          "text": "Update release documentation for 0.36.7 release.",
+          "commit": {
+            "short": "2078ac5",
+            "hash": "2078ac562d31b4fe7db8ee8a4169f9ddc54dfc32",
+            "url": "https://gitlab.com/staticcanvas/lume/-/commit/2078ac562d31b4fe7db8ee8a4169f9ddc54dfc32"
+          },
+          "author": {
+            "name": null,
+            "reference": "@sgkens"
+          }
+        },
+        {
+          "category": "Changed",
+          "type": null,
+          "scope": null,
+          "breaking": false,
+          "text": "Resync lume sourcemaps after ts-self-types directive.",
+          "commit": {
+            "short": "b260b19",
+            "hash": "b260b1970387c351a4107ffec552b65822fc038d",
+            "url": "https://gitlab.com/staticcanvas/lume/-/commit/b260b1970387c351a4107ffec552b65822fc038d"
+          },
+          "author": {
+            "name": null,
+            "reference": "@sgkens"
+          }
+        },
+        {
+          "category": "Changed",
+          "type": null,
+          "scope": null,
+          "breaking": false,
+          "text": "Sync doc-site library bundles to v0.36.3.",
+          "commit": {
+            "short": "edb8dd1",
+            "hash": "edb8dd19f308d45564d151c75dd24614f566c991",
+            "url": "https://gitlab.com/staticcanvas/lume/-/commit/edb8dd19f308d45564d151c75dd24614f566c991"
+          },
+          "author": {
+            "name": null,
+            "reference": "@sgkens"
+          }
+        },
+        {
+          "category": "Changed",
+          "type": null,
+          "scope": null,
+          "breaking": false,
+          "text": "Update logo license header and add Inkscape credit.",
+          "commit": {
+            "short": "dfb2230",
+            "hash": "dfb2230ec73ae9138a778d3635e0c3c3bc54dfd1",
+            "url": "https://gitlab.com/staticcanvas/lume/-/commit/dfb2230ec73ae9138a778d3635e0c3c3bc54dfd1"
+          },
+          "author": {
+            "name": null,
+            "reference": "@sgkens"
+          }
+        },
+        {
+          "category": "Changed",
+          "type": null,
+          "scope": null,
+          "breaking": false,
+          "text": "Add competitor comparison guide and expand build-from-source docs.",
+          "commit": {
+            "short": "22f5f92",
+            "hash": "22f5f9274a6c77a1141572969f469a949fbbed28",
+            "url": "https://gitlab.com/staticcanvas/lume/-/commit/22f5f9274a6c77a1141572969f469a949fbbed28"
+          },
+          "author": {
+            "name": null,
+            "reference": "@sgkens"
+          }
+        },
+        {
+          "category": "Changed",
+          "type": null,
+          "scope": null,
+          "breaking": false,
+          "text": "Add playwright/axe-core competitor benchmark tooling.",
+          "commit": {
+            "short": "9a296c7",
+            "hash": "9a296c79e804def4f136db48bf398c121b932802",
+            "url": "https://gitlab.com/staticcanvas/lume/-/commit/9a296c79e804def4f136db48bf398c121b932802"
+          },
+          "author": {
+            "name": null,
+            "reference": "@sgkens"
+          }
+        },
+        {
+          "category": "Fixed",
+          "type": "fix",
+          "scope": "types",
+          "breaking": false,
+          "text": "Wire package.json exports to their .d.ts declarations.",
+          "commit": {
+            "short": "cd9fdb0",
+            "hash": "cd9fdb049f25d1e8ef1bfe29b570657c1fadc61b",
+            "url": "https://gitlab.com/staticcanvas/lume/-/commit/cd9fdb049f25d1e8ef1bfe29b570657c1fadc61b"
+          },
+          "author": {
+            "name": "sgkens",
+            "reference": "@sgkens"
+          }
+        },
+        {
+          "category": "Fixed",
+          "type": "fix",
+          "scope": "test",
+          "breaking": false,
+          "text": "Scope vitest to tests/ so it stops collecting Playwright specs.",
+          "commit": {
+            "short": "454abc5",
+            "hash": "454abc56fc1556d99f5eb640150f9fe84ec022af",
+            "url": "https://gitlab.com/staticcanvas/lume/-/commit/454abc56fc1556d99f5eb640150f9fe84ec022af"
+          },
+          "author": {
+            "name": "sgkens",
+            "reference": "@sgkens"
+          }
+        },
+        {
+          "category": "Fixed",
+          "type": "fix",
+          "scope": "types",
+          "breaking": false,
+          "text": "Point JSR at the hand-written lume.d.ts to eliminate slow types.",
+          "commit": {
+            "short": "52fe348",
+            "hash": "52fe3482c3d09a1fd8e383e799f1475c13db2ef4",
+            "url": "https://gitlab.com/staticcanvas/lume/-/commit/52fe3482c3d09a1fd8e383e799f1475c13db2ef4"
+          },
+          "author": {
+            "name": "sgkens",
+            "reference": "@sgkens"
+          }
+        },
+        {
+          "category": "Fixed",
+          "type": "fix",
+          "scope": "ci",
+          "breaking": false,
+          "text": "Guard release notes generation against empty output.",
+          "commit": {
+            "short": "f6c3080",
+            "hash": "f6c3080bd23f8e971b21e277490cec5ff06be179",
+            "url": "https://gitlab.com/staticcanvas/lume/-/commit/f6c3080bd23f8e971b21e277490cec5ff06be179"
+          },
+          "author": {
+            "name": "sgkens",
+            "reference": "@sgkens"
+          }
+        }
+      ],
+      "included": 10,
+      "excluded_non_version_bump": 6
+    },
+    {
       "version": "0.36.3",
       "date": "2026-08-28",
       "from": "v0.36.1-release",
@@ -95,8 +265,8 @@
         },
         {
           "category": "Fixed",
-          "type": "fix",
-          "scope": "tooltip",
+          "type": null,
+          "scope": null,
           "breaking": false,
           "text": "Elevate tooltip to top layer via Popover API to prevent occlusion inside popovers and dialogs.",
           "commit": {
@@ -105,14 +275,14 @@
             "url": "https://gitlab.com/staticcanvas/lume/-/commit/e82f2fbeb5d660eacf8fc589798f8ff185d06491"
           },
           "author": {
-            "name": "sgkens",
+            "name": null,
             "reference": "@sgkens"
           }
         },
         {
           "category": "Fixed",
-          "type": "fix",
-          "scope": "docs",
+          "type": null,
+          "scope": null,
           "breaking": false,
           "text": "Defensively handle nil commit and author metadata in changelog shortcode.",
           "commit": {
@@ -121,86 +291,12 @@
             "url": "https://gitlab.com/staticcanvas/lume/-/commit/b684c825646c07b8b7abb71558fff39d65d93487"
           },
           "author": {
-            "name": "sgkens",
+            "name": null,
             "reference": "@sgkens"
           }
         }
       ],
       "included": 7,
-      "excluded_non_version_bump": 5
-    },
-    {
-      "version": "unreleased",
-      "date": null,
-      "from": "v0.36.1-release",
-      "to": "b684c825646c07b8b7abb71558fff39d65d93487",
-      "entries": [
-        {
-          "category": "Changed",
-          "type": null,
-          "scope": null,
-          "breaking": false,
-          "text": "Migrate glmeta tooling to rivet and update changelog.",
-          "commit": {
-            "short": "bb35896",
-            "hash": "bb35896205b39edc33cc15bce1b0af3de6c61621",
-            "url": "https://gitlab.com/staticcanvas/lume/-/commit/bb35896205b39edc33cc15bce1b0af3de6c61621"
-          },
-          "author": {
-            "name": null,
-            "reference": "@sgkens"
-          }
-        },
-        {
-          "category": "Changed",
-          "type": null,
-          "scope": null,
-          "breaking": false,
-          "text": "Resolve bundle paths dynamically in release validation scripts.",
-          "commit": {
-            "short": "66b278e",
-            "hash": "66b278ef7c109cca9ad65625812bdad13938a95e",
-            "url": "https://gitlab.com/staticcanvas/lume/-/commit/66b278ef7c109cca9ad65625812bdad13938a95e"
-          },
-          "author": {
-            "name": null,
-            "reference": "@sgkens"
-          }
-        },
-        {
-          "category": "Changed",
-          "type": null,
-          "scope": null,
-          "breaking": false,
-          "text": "Provide user card template and separate text and html mode buffers.",
-          "commit": {
-            "short": "c897e74",
-            "hash": "c897e7431f262fe117215335ae6cd63f13937cb7",
-            "url": "https://gitlab.com/staticcanvas/lume/-/commit/c897e7431f262fe117215335ae6cd63f13937cb7"
-          },
-          "author": {
-            "name": null,
-            "reference": "@sgkens"
-          }
-        },
-        {
-          "category": "Fixed",
-          "type": null,
-          "scope": null,
-          "breaking": false,
-          "text": "Defensively handle nil commit and author metadata in changelog shortcode.",
-          "commit": {
-            "short": "b684c82",
-            "hash": "b684c825646c07b8b7abb71558fff39d65d93487",
-            "url": "https://gitlab.com/staticcanvas/lume/-/commit/b684c825646c07b8b7abb71558fff39d65d93487"
-          },
-          "author": {
-            "name": null,
-            "reference": "@sgkens"
-          }
-        }
-      ],
-      "included": 4,
       "excluded_non_version_bump": 0
     },
     {
@@ -2756,6 +2852,80 @@
         }
       ],
       "included": 29,
+      "excluded_non_version_bump": 0
+    },
+    {
+      "version": "unreleased",
+      "date": null,
+      "from": "v0.36.1-release",
+      "to": "b684c825646c07b8b7abb71558fff39d65d93487",
+      "entries": [
+        {
+          "category": "Changed",
+          "type": null,
+          "scope": null,
+          "breaking": false,
+          "text": "Migrate glmeta tooling to rivet and update changelog.",
+          "commit": {
+            "short": "bb35896",
+            "hash": "bb35896205b39edc33cc15bce1b0af3de6c61621",
+            "url": "https://gitlab.com/staticcanvas/lume/-/commit/bb35896205b39edc33cc15bce1b0af3de6c61621"
+          },
+          "author": {
+            "name": null,
+            "reference": "@sgkens"
+          }
+        },
+        {
+          "category": "Changed",
+          "type": null,
+          "scope": null,
+          "breaking": false,
+          "text": "Resolve bundle paths dynamically in release validation scripts.",
+          "commit": {
+            "short": "66b278e",
+            "hash": "66b278ef7c109cca9ad65625812bdad13938a95e",
+            "url": "https://gitlab.com/staticcanvas/lume/-/commit/66b278ef7c109cca9ad65625812bdad13938a95e"
+          },
+          "author": {
+            "name": null,
+            "reference": "@sgkens"
+          }
+        },
+        {
+          "category": "Changed",
+          "type": null,
+          "scope": null,
+          "breaking": false,
+          "text": "Provide user card template and separate text and html mode buffers.",
+          "commit": {
+            "short": "c897e74",
+            "hash": "c897e7431f262fe117215335ae6cd63f13937cb7",
+            "url": "https://gitlab.com/staticcanvas/lume/-/commit/c897e7431f262fe117215335ae6cd63f13937cb7"
+          },
+          "author": {
+            "name": null,
+            "reference": "@sgkens"
+          }
+        },
+        {
+          "category": "Fixed",
+          "type": null,
+          "scope": null,
+          "breaking": false,
+          "text": "Defensively handle nil commit and author metadata in changelog shortcode.",
+          "commit": {
+            "short": "b684c82",
+            "hash": "b684c825646c07b8b7abb71558fff39d65d93487",
+            "url": "https://gitlab.com/staticcanvas/lume/-/commit/b684c825646c07b8b7abb71558fff39d65d93487"
+          },
+          "author": {
+            "name": null,
+            "reference": "@sgkens"
+          }
+        }
+      ],
+      "included": 4,
       "excluded_non_version_bump": 0
     }
   ]

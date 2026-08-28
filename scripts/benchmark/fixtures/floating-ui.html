@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Benchmark: Floating UI</title>
+<style>
+  body { font-family: sans-serif; padding: 2rem; }
+  button { margin: 0.5rem; }
+  .tooltip { position: absolute; top: 0; left: 0; background: #222; color: #fff; padding: 4px 8px; border-radius: 4px; font-size: 12px; display: none; }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<div id="tooltip" class="tooltip" role="tooltip"></div>
+<script src="https://cdn.jsdelivr.net/npm/@floating-ui/dom@1.8.0/dist/floating-ui.dom.umd.min.js"></script>
+<script>
+  const root = document.getElementById('root');
+  const tooltip = document.getElementById('tooltip');
+
+  for (let i = 0; i < 30; i++) {
+    const button = document.createElement('button');
+    button.textContent = `Trigger ${i}`;
+    button.setAttribute('aria-describedby', 'tooltip');
+    button.dataset.tooltipText = `Tooltip content for trigger ${i}`;
+    root.appendChild(button);
+  }
+
+  function showTooltip(target) {
+    tooltip.textContent = target.dataset.tooltipText;
+    tooltip.style.display = 'block';
+    FloatingUIDOM.computePosition(target, tooltip, {
+      placement: 'top',
+      middleware: [FloatingUIDOM.offset(8), FloatingUIDOM.flip(), FloatingUIDOM.shift()],
+    }).then(({ x, y }) => {
+      Object.assign(tooltip.style, { left: `${x}px`, top: `${y}px` });
+    });
+  }
+
+  function hideTooltip() {
+    tooltip.style.display = 'none';
+  }
+
+  root.querySelectorAll('button').forEach((button) => {
+    button.addEventListener('mouseenter', () => showTooltip(button));
+    button.addEventListener('mouseleave', hideTooltip);
+    button.addEventListener('focus', () => showTooltip(button));
+    button.addEventListener('blur', hideTooltip);
+  });
+
+  window.__benchmarkReady = true;
+</script>
+</body>
+</html>

@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Benchmark: Tippy.js</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/tippy.js@6.3.7/dist/tippy.css" />
+<style>body { font-family: sans-serif; padding: 2rem; } button { margin: 0.5rem; }</style>
+</head>
+<body>
+<div id="root"></div>
+<script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2/dist/umd/popper.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/tippy.js@6.3.7/dist/tippy-bundle.umd.min.js"></script>
+<script>
+  const root = document.getElementById('root');
+  for (let i = 0; i < 30; i++) {
+    const button = document.createElement('button');
+    button.textContent = `Trigger ${i}`;
+    button.dataset.tippyContent = `Tooltip content for trigger ${i}`;
+    root.appendChild(button);
+  }
+
+  tippy('[data-tippy-content]');
+  window.__benchmarkReady = true;
+</script>
+</body>
+</html>

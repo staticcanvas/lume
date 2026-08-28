@@ -11,6 +11,10 @@ docs/data/releases.json
 coverage/
 *.tmp
 
+# Playwright benchmark output
+test-results/
+playwright-report/
+
 # Ignore environment variable files
 *.env
 .dev.vars*

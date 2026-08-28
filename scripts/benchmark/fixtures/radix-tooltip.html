@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Benchmark: Radix Tooltip</title>
+<style>body { font-family: sans-serif; padding: 2rem; } button { margin: 0.5rem; }</style>
+<script type="importmap">
+{
+  "imports": {
+    "react": "https://esm.sh/react@18",
+    "react/jsx-runtime": "https://esm.sh/react@18/jsx-runtime",
+    "react-dom": "https://esm.sh/react-dom@18",
+    "react-dom/client": "https://esm.sh/react-dom@18/client",
+    "@radix-ui/react-tooltip": "https://esm.sh/@radix-ui/react-tooltip@1.2.16?external=react,react-dom"
+  }
+}
+</script>
+</head>
+<body>
+<div id="root"></div>
+<script type="module">
+  import React from 'react';
+  import { createRoot } from 'react-dom/client';
+  import * as Tooltip from '@radix-ui/react-tooltip';
+
+  const items = Array.from({ length: 30 }, (_, i) =>
+    React.createElement(
+      Tooltip.Root,
+      { key: i },
+      React.createElement(Tooltip.Trigger, { asChild: true }, React.createElement('button', null, `Trigger ${i}`)),
+      React.createElement(Tooltip.Portal, null, React.createElement(Tooltip.Content, null, `Tooltip content for trigger ${i}`)),
+    ),
+  );
+
+  const app = React.createElement(Tooltip.Provider, null, items);
+
+  createRoot(document.getElementById('root')).render(app);
+  window.__benchmarkReady = true;
+</script>
+</body>
+</html>

@@ -62,17 +62,36 @@ npm install
 
 ### Common Commands
 ```bash
-# Run unit test suite
-npm test
+# Start local Vite development server
+npm run dev
 
-# Build production bundles (dist/lume.esm.js, lume.cjs, lume.min.js)
+# Start local server with interactive demo harness
+npm run serve:demo
+
+# Build production bundles (core, metrics, and debug modules)
 npm run build
 
-# Build documentation portal
-npm run docs:build
+# Run unit test suite via Vitest
+npm test
 
-# Run local documentation dev server
-npm run docs:dev
+# Run unit tests with code coverage
+npm run test:coverage
+
+# Validate bundle size against 6 KiB gzip budget
+npm run check:size
+
+# Run full quality verification (build + check:size + test)
+npm run check:quality
+
+# Lint and format codebase
+npm run lint
+npm run format
+
+# Run local documentation dev server (fetches release data + serves Hugo)
+npm run docs:serve
+
+# Build static documentation portal
+npm run docs:build
 ```
 
 ---

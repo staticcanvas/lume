@@ -1,6 +1,6 @@
 {
   "name": "@staticcanvas/lume",
-  "version": "0.36.3",
+  "version": "0.36.7",
   "description": "Zero-dependency contextual tooltip engine with smart collision detection and DOM mutation awareness.",
   "type": "module",
   "main": "./dist/lume.cjs",
@@ -9,17 +9,20 @@
   "types": "./src/lume.d.ts",
   "exports": {
     ".": {
+      "types": "./src/lume.d.ts",
       "import": "./dist/lume.mjs",
       "require": "./dist/lume.cjs",
       "default": "./dist/lume.js"
     },
     "./css": "./src/lume.css",
     "./metrics": {
+      "types": "./src/lume-metrics.d.ts",
       "import": "./dist/lume-metrics.mjs",
       "require": "./dist/lume-metrics.cjs",
       "default": "./dist/lume-metrics.js"
     },
     "./debug": {
+      "types": "./src/lume-debug.d.ts",
       "import": "./dist/lume-debug.mjs",
       "require": "./dist/lume-debug.cjs",
       "default": "./dist/lume-debug.js"
@@ -50,7 +53,9 @@
     "test:coverage:bun": "bun test --coverage",
     "check:size": "node scripts/check-bundle-size.mjs",
     "validate:release": "node scripts/validate-release.mjs",
-    "check:quality": "npm run build && npm run check:size && npm test"
+    "check:quality": "npm run build && npm run check:size && npm test",
+    "bench:size": "node scripts/compare-bundle-size.mjs",
+    "bench:runtime": "playwright test --config scripts/benchmark/playwright.config.mjs"
   },
   "keywords": [
     "tooltip",
@@ -82,8 +87,10 @@
   },
   "devDependencies": {
     "@eslint/js": "^9.20.0",
+    "@playwright/test": "^1.62.1",
     "@rollup/plugin-terser": "^0.4.4",
     "@vitest/coverage-v8": "^3.2.7",
+    "axe-core": "^4.13.0",
     "eslint": "^9.20.0",
     "eslint-config-prettier": "^10.0.1",
     "globals": "^15.14.0",
