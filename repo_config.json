@@ -16,7 +16,7 @@
     "badgeStyle": "flat-square",
     "badgeColor": "#0087af",
     "labelColor": "#1c1c1c",
-    "logoColor": "#ffffff",
+    "logoColor": "#eb9234",
     "codecovToken": "RSEZ733CSB"
   },
   "readme": {
@@ -47,11 +47,40 @@
       { "name": "revert", "description": "revert an earlier commit" }
     ],
     "scopes": [
-      { "name": "rivet", "description": "repository metadata automation", "paths": ["rivet.ps1", "glm.ps1", "rivet/**"] },
-      { "name": "core", "description": "library runtime", "paths": ["src/**", "tests/**", "index.html", "vite*.js", "bunfig.toml"] },
-      { "name": "docs", "description": "documentation site and guides", "paths": ["docs/**", "public/**", "editors/**", "README*.md"] },
-      { "name": "release", "description": "versioning and release assets", "paths": ["CHANGELOG.md", "release-notes.md", "package*.json", "bun.lock", "jsr.jsonc", "scripts/**", "docs/data/changelog.json", "README*.md"] },
-      { "name": "ci", "description": "pipeline configuration", "paths": [".gitlab-ci.yml", "ci-failures.md"] },
+      {
+        "name": "rivet",
+        "description": "repository metadata automation",
+        "paths": ["rivet.ps1", "glm.ps1", "rivet/**"]
+      },
+      {
+        "name": "core",
+        "description": "library runtime",
+        "paths": ["src/**", "tests/**", "index.html", "vite*.js", "bunfig.toml"]
+      },
+      {
+        "name": "docs",
+        "description": "documentation site and guides",
+        "paths": ["docs/**", "public/**", "editors/**", "README*.md"]
+      },
+      {
+        "name": "release",
+        "description": "versioning and release assets",
+        "paths": [
+          "CHANGELOG.md",
+          "release-notes.md",
+          "package*.json",
+          "bun.lock",
+          "jsr.jsonc",
+          "scripts/**",
+          "docs/data/changelog.json",
+          "README*.md"
+        ]
+      },
+      {
+        "name": "ci",
+        "description": "pipeline configuration",
+        "paths": [".gitlab-ci.yml", "ci-failures.md"]
+      },
       { "name": "none", "description": "omit the commit scope", "paths": ["**"] }
     ],
     "preview": {

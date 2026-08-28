@@ -11,8 +11,40 @@
       "version": "0.36.7",
       "date": "2026-08-28",
       "from": "v0.36.3-release",
-      "to": "2078ac562d31b4fe7db8ee8a4169f9ddc54dfc32",
+      "to": "3389a33b702d1625b1da917dcd863543d2eaa98a",
       "entries": [
+        {
+          "category": "Changed",
+          "type": null,
+          "scope": null,
+          "breaking": false,
+          "text": "Update release badge references.",
+          "commit": {
+            "short": "3389a33",
+            "hash": "3389a33b702d1625b1da917dcd863543d2eaa98a",
+            "url": "https://gitlab.com/staticcanvas/lume/-/commit/3389a33b702d1625b1da917dcd863543d2eaa98a"
+          },
+          "author": {
+            "name": null,
+            "reference": "@sgkens"
+          }
+        },
+        {
+          "category": "Changed",
+          "type": null,
+          "scope": null,
+          "breaking": false,
+          "text": "Update changelog, release-notes, and docs data changelog json file.",
+          "commit": {
+            "short": "1168bae",
+            "hash": "1168bae25851d827c65e0a48482014be4c3dc842",
+            "url": "https://gitlab.com/staticcanvas/lume/-/commit/1168bae25851d827c65e0a48482014be4c3dc842"
+          },
+          "author": {
+            "name": null,
+            "reference": "@sgkens"
+          }
+        },
         {
           "category": "Changed",
           "type": null,
@@ -174,8 +206,8 @@
           }
         }
       ],
-      "included": 10,
-      "excluded_non_version_bump": 6
+      "included": 12,
+      "excluded_non_version_bump": 8
     },
     {
       "version": "0.36.3",
