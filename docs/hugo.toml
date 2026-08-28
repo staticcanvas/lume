@@ -84,6 +84,11 @@ disableKinds = ['taxonomy', 'term']
     pageRef = '/guides/accessibility'
     weight = 38
   [[menu.main]]
+    name = 'Comparison'
+    parent = 'guides'
+    pageRef = '/guides/comparison'
+    weight = 39
+  [[menu.main]]
     name = 'API reference'
     pageRef = '/api'
     weight = 40

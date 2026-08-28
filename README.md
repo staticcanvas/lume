@@ -36,12 +36,20 @@
 <summary><strong>📚 Table of Contents</strong></summary>
 
 - [Features](#features)
+- [Comparison](#comparison)
 - [Architecture](#architecture)
 - [Installation](#installation)
   - [Package Manager](#package-manager)
   - [JSR Registry](#jsr-registry)
   - [Direct Browser Import (ESM / CDN)](#direct-browser-import-esm-cdn)
   - [Optional diagnostics](#optional-diagnostics)
+- [Building from Source](#building-from-source)
+  - [Prerequisites](#prerequisites)
+  - [Clone and Install](#clone-and-install)
+  - [Build Commands](#build-commands)
+  - [Distribution Artifacts](#distribution-artifacts)
+  - [Testing and Quality Assurance](#testing-and-quality-assurance)
+  - [Documentation and Demo Server](#documentation-and-demo-server)
 - [Quick Start](#quick-start)
   - [1. Include Stylesheet & JavaScript](#1-include-stylesheet-javascript)
 - [Practical Examples](#practical-examples)
@@ -93,6 +101,25 @@
 - **Viewport-Safe Content**: Constrains tooltip width to the viewport and scrolls unusually tall content inside the content region without exposing unnecessary scrollbars.
 - **Optional Diagnostics**: `@staticcanvas/lume/metrics` provides counters and timings; `@staticcanvas/lume/debug` integrates lifecycle logging with Logcad.
 - **Accessible**: Built-in keyboard navigation support (`focus`/`blur`) and ARIA roles (`role="tooltip"`, `aria-hidden`).
+
+---
+
+## **Comparison**
+
+| Library | Gzip size | Runtime deps | Smart positioning | Auto-binds dynamic DOM |
+| :------ | :-------- | :------------ | :----------------- | :---------------------- |
+| **Lume** | **5.2 KB** | None | Yes | Yes (`MutationObserver`) |
+| Floating UI | 8.2 KB | None | Positioning only | No |
+| Tippy.js | 14.4 KB | Popper | Yes | No |
+| React Tooltip | 14.6 KB | Floating UI, clsx (React not included) | Yes | No |
+| Radix Tooltip | 18.2 KB | Floating UI, Radix internals (React not included) | Yes | No |
+| Hint.css | ~1.5 KB | None | No | N/A |
+
+Sizes verified against bundlephobia and Lume's own production build. Use Lume for framework-agnostic
+sites needing smart positioning at a small footprint, especially where triggers are injected
+dynamically. Use Floating UI when building a custom positioning primitive from scratch, Radix/React
+Tooltip in an existing React app, or Hint.css for plain static text with no positioning needs. Full
+decision matrix and feature comparison: [Comparison guide](https://staticcanvas.gitlab.io/lume/guides/comparison/).
 
 ---
 
@@ -171,6 +198,131 @@ console.table(metrics.snapshot());
 ```
 
 Metrics include activation and dismissal counts, show/reposition timing, active state, trigger count, and direction or motion totals. Debug messages use `@staticcanvas/logcad` v0.6+ and can be detached at any time.
+
+---
+
+## **Building from Source**
+
+Developers contributing to Lume or embedding customized builds can compile the library, run the full test suite, verify bundle size budgets, and host the local documentation portal directly from source.
+
+### Prerequisites
+
+Ensure the following tools are installed in your environment:
+
+- **Node.js**: `v18.0.0` or higher (`v20+` LTS recommended).
+- **Package Manager**: `npm` (`v9.0.0+`), `pnpm`, or `bun`.
+- **Git**: For source control and version synchronization.
+- **Hugo (Extended Edition)**: `v0.125.0+` (required only for building and serving the static documentation site).
+- **PowerShell (pwsh)**: `v7.0+` (optional, for release automation tooling and documentation telemetry scripts).
+
+### Clone and Install
+
+Clone the repository and install developer dependencies:
+
+```bash
+# Clone the repository
+git clone https://gitlab.com/staticcanvas/lume.git
+cd lume
+
+# Install dependencies with npm
+npm install
+
+# Alternatively, using bun or pnpm
+bun install
+# or
+pnpm install
+```
+
+### Build Commands
+
+Lume uses Vite with Rollup and Terser under the hood to compile multi-format bundles, TypeScript definitions, stylesheets, and documentation assets.
+
+```bash
+# 1. Build all production bundles (core, metrics, and debug modules)
+npm run build
+
+# 2. Start Vite local development server with Hot Module Replacement (HMR)
+npm run dev
+
+# 3. Launch local development server and immediately open interactive test demo
+npm run serve:demo
+```
+
+The primary `npm run build` script performs three coordinated passes:
+1. **Core Library**: Builds `lume.js`, `lume.min.js`, `lume.cjs`, `lume.mjs`, `lume.esm.js`, and `lume.esm.min.js` along with sourcemaps.
+2. **Metrics Module**: Runs `vite.optional.config.js` with `npm_config_mode=metrics` to output decoupled telemetry bundles.
+3. **Debug Module**: Runs `vite.optional.config.js` with `npm_config_mode=debug` to compile Logcad-integrated diagnostic bundles.
+4. **Staging & Packaging**: Copies bundled distribution files, styles (`src/lume.css`), TypeScript definitions (`src/lume.d.ts`), and assets into `dist/lume/` and synchronizes documentation libraries in `docs/static/webutil/libs/`.
+
+### Distribution Artifacts
+
+Upon running `npm run build`, the structured output is generated inside `dist/lume/`:
+
+```text
+dist/lume/
+├── dist/
+│   ├── lume.mjs               # Native ES module bundle (primary import)
+│   ├── lume.esm.js            # Standard ES module alias
+│   ├── lume.esm.min.js        # Minified ES module bundle
+│   ├── lume.cjs               # CommonJS module (Node.js / SSR)
+│   ├── lume.js                # UMD bundle with global 'Lume' export
+│   ├── lume.min.js            # Production minified UMD bundle
+│   ├── lume-metrics.*         # Optional performance telemetry bundles (ESM, CJS, UMD)
+│   ├── lume-debug.*           # Optional diagnostic logging bundles (ESM, CJS, UMD)
+│   └── *.map                  # Generated source maps for all formats
+├── src/
+│   ├── lume.css               # Core CSS custom properties and layout rules
+│   └── lume.d.ts              # TypeScript type declarations
+├── branding/                  # Official SVGs, logos, and vector assets
+├── package.json               # Sanitized distribution manifest
+├── jsr.jsonc                  # JSR registry configuration
+├── README.md                  # Package README
+└── LICENSE                    # MIT License
+```
+
+### Testing and Quality Assurance
+
+Lume enforces rigorous testing, strict linting, and a hard 6 KiB gzip bundle budget to maintain zero runtime bloat.
+
+```bash
+# Run the complete Vitest unit test suite (Node.js / JSDOM)
+npm test
+
+# Run tests with V8 code coverage report
+npm run test:coverage
+
+# Run tests under Bun test runner
+npm run test:bun
+npm run test:coverage:bun
+
+# Check code formatting with Prettier
+npm run format
+
+# Run ESLint validation (or fix auto-fixable issues)
+npm run lint
+npm run lint:fix
+
+# Validate production bundle size against the gzip budget (max 6 KiB)
+npm run check:size
+
+# Verify package metadata, exports parity, and release files
+npm run validate:release
+
+# Execute full quality gate (build + check:size + test)
+npm run check:quality
+```
+
+### Documentation and Demo Server
+
+The documentation portal is built with Hugo and styled with static utility harnesses:
+
+```bash
+# Start documentation server with live reload, draft pages, and release data
+npm run docs:serve
+
+# Compile static documentation portal into docs/public/
+npm run docs:build
+```
 
 ---
 
