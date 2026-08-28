@@ -9,17 +9,20 @@
   "types": "./src/lume.d.ts",
   "exports": {
     ".": {
+      "types": "./src/lume.d.ts",
       "import": "./dist/lume.mjs",
       "require": "./dist/lume.cjs",
       "default": "./dist/lume.js"
     },
     "./css": "./src/lume.css",
     "./metrics": {
+      "types": "./src/lume-metrics.d.ts",
       "import": "./dist/lume-metrics.mjs",
       "require": "./dist/lume-metrics.cjs",
       "default": "./dist/lume-metrics.js"
     },
     "./debug": {
+      "types": "./src/lume-debug.d.ts",
       "import": "./dist/lume-debug.mjs",
       "require": "./dist/lume-debug.cjs",
       "default": "./dist/lume-debug.js"
