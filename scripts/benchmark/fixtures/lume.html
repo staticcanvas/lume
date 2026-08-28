@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Benchmark: Lume</title>
+<link rel="stylesheet" href="/src/lume.css" />
+<style>body { font-family: sans-serif; padding: 2rem; } button { margin: 0.5rem; }</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="module">
+  const root = document.getElementById('root');
+  for (let i = 0; i < 30; i++) {
+    const button = document.createElement('button');
+    button.textContent = `Trigger ${i}`;
+    button.setAttribute('data-lume', `Tooltip content for trigger ${i}`);
+    root.appendChild(button);
+  }
+
+  const { Lume } = await import('/dist/lume/dist/lume.esm.min.js');
+  window.__lumeInstance = new Lume();
+  window.__benchmarkReady = true;
+</script>
+</body>
+</html>
