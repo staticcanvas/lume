@@ -375,8 +375,15 @@ generate:generic:release:metadata:
       # Generate Release Notes
       Write-Host "🟢 Generating release notes..."
       $Release_notes = Get-ReleaseNotes -AheadOnly -FeatureNotes -BreakingChanges -FeatureAdditions -Notes -FeatureUpdates -CommitLink -CommitLinkPrefix gitlab -NameSpace $env:CI_PROJECT_NAMESPACE
-      $Release_notes | Out-File -FilePath "$OutputDir/release-notes.md" -Encoding utf8
-      Write-Host "✅ Release notes generated at $OutputDir/release-notes.md"
+      if (-not [string]::IsNullOrWhiteSpace($Release_notes)) {
+        $Release_notes | Out-File -FilePath "$OutputDir/release-notes.md" -Encoding utf8
+        Write-Host "✅ Release notes generated at $OutputDir/release-notes.md"
+      } elseif (Test-Path "release-notes.md") {
+        Copy-Item -Path "release-notes.md" -Destination "$OutputDir/release-notes.md" -Force
+        Write-Host "✅ Copied root release-notes.md to $OutputDir/release-notes.md"
+      } else {
+        Write-Host "⚠️ No release notes generated and no root release-notes.md found."
+      }
 
       EOF
 
@@ -454,8 +461,6 @@ release:gitlab:
       # 3. Create the description string
       # IMPORTANT: EOF must NOT be quoted so that variables like ${PROJECT_VERSION} expand.
       DESCRIPTION=$(cat <<EOF
-
-      ## **Notes**
 
       ${RELEASE_NOTES}
 
