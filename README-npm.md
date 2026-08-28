@@ -4,7 +4,7 @@
 
 [![npm-version](https://img.shields.io/npm/v/@staticcanvas/lume?style=flat-square&color=%230087af)](https://www.npmjs.com/package/@staticcanvas/lume)
 [![jsr-version](https://img.shields.io/jsr/v/%40staticcanvas/lume?style=flat-square&logo=jsr&color=%230087af)](https://jsr.io/%40staticcanvas/lume)
-[![codecov](https://img.shields.io/codecov/c/gl/staticcanvas/lume?branch=develop&style=flat-square&logo=codecov&color=%230087af)](https://codecov.io/gl/staticcanvas/lume)
+[![codecov](https://codecov.io/gl/staticcanvas/lume/branch/v0.36.7-release/graph/badge.svg?token=RSEZ733CSB)](https://codecov.io/gl/staticcanvas/lume)
 [![license](https://img.shields.io/npm/l/@staticcanvas/lume?style=flat-square&color=%230087af)](https://gitlab.com/staticcanvas/lume)
 
 > **Lume** is a lightweight, zero-dependency JavaScript tooltip engine providing mutation-aware DOM lifecycle management, collision detection, and hardware-accelerated positioning.
@@ -85,9 +85,7 @@ const lume = new Lume({ allowHTML: true });
 ```
 
 ```html
-<button data-lume-content="<strong>Status:</strong> <span>Online</span>">
-  Account status
-</button>
+<button data-lume-content="<strong>Status:</strong> <span>Online</span>">Account status</button>
 ```
 
 HTML content can be styled with `.lume-tooltip` and custom classes. Omit `data-lume-title` when the HTML body is the complete tooltip.
@@ -96,22 +94,22 @@ HTML content can be styled with `.lume-tooltip` and custom classes. Omit `data-l
 
 ## Declarative Data Attributes
 
-| Attribute             | Type     | Default | Description                                                    |
-| :-------------------- | :------- | :------ | :------------------------------------------------------------- |
-| `data-lume`           | `string` | `""`    | Plain-text tooltip content with optional Lume formatting tokens. |
-| `data-lume-title`     | `string` | `""`    | Optional header title rendered in `.lume-header`.              |
-| `data-lume-direction` | `string` | `"top"` | Preferred direction: `"auto"`, `"top"`, `"bottom"`, `"left"`, or `"right"`. |
-| `data-lume-priority` | `string` | `"top,bottom,right,left"` | Comma-separated fallback order for automatic and smart placement. |
-| `data-lume-offset`    | `number` | `14`    | Distance in pixels between target element and tooltip.         |
-| `data-lume-content`   | `string` | `""`    | Explicit content source; rendered as HTML only with `allowHTML`. |
-| `data-lume-icon`      | `string` | `""`    | Application-owned SVG URL or `info` for the outlined info icon. |
-| `data-lume-dot`       | CSS color | `""`   | Optional single-color status dot with pastel presentation. |
-| `data-lume-dot-position` | direction | `left` | Position of the status dot. |
-| `data-lume-class`     | `string` | `""`    | Custom CSS class modifier for per-element styling.             |
-| `data-lume-action`    | `hover \| click` | `hover` | Per-element interaction model.                       |
-| `data-lume-motion`    | preset   | `fade`  | Per-element motion preset.                                    |
-| `data-lume-intensity` | `number` | `1`     | Per-element motion intensity from `0` through `3`.              |
-| `data-lume-smart`     | `boolean` | `true` | Per-element collision detection override.                      |
+| Attribute                | Type             | Default                   | Description                                                                 |
+| :----------------------- | :--------------- | :------------------------ | :-------------------------------------------------------------------------- |
+| `data-lume`              | `string`         | `""`                      | Plain-text tooltip content with optional Lume formatting tokens.            |
+| `data-lume-title`        | `string`         | `""`                      | Optional header title rendered in `.lume-header`.                           |
+| `data-lume-direction`    | `string`         | `"top"`                   | Preferred direction: `"auto"`, `"top"`, `"bottom"`, `"left"`, or `"right"`. |
+| `data-lume-priority`     | `string`         | `"top,bottom,right,left"` | Comma-separated fallback order for automatic and smart placement.           |
+| `data-lume-offset`       | `number`         | `14`                      | Distance in pixels between target element and tooltip.                      |
+| `data-lume-content`      | `string`         | `""`                      | Explicit content source; rendered as HTML only with `allowHTML`.            |
+| `data-lume-icon`         | `string`         | `""`                      | Application-owned SVG URL or `info` for the outlined info icon.             |
+| `data-lume-dot`          | CSS color        | `""`                      | Optional single-color status dot with pastel presentation.                  |
+| `data-lume-dot-position` | direction        | `left`                    | Position of the status dot.                                                 |
+| `data-lume-class`        | `string`         | `""`                      | Custom CSS class modifier for per-element styling.                          |
+| `data-lume-action`       | `hover \| click` | `hover`                   | Per-element interaction model.                                              |
+| `data-lume-motion`       | preset           | `fade`                    | Per-element motion preset.                                                  |
+| `data-lume-intensity`    | `number`         | `1`                       | Per-element motion intensity from `0` through `3`.                          |
+| `data-lume-smart`        | `boolean`        | `true`                    | Per-element collision detection override.                                   |
 
 ---
 
