@@ -13,6 +13,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Update release badge references. ([3389a33](https://gitlab.com/staticcanvas/lume/-/commit/3389a33b702d1625b1da917dcd863543d2eaa98a) — @sgkens)
+- Update changelog, release-notes, and docs data changelog json file. ([1168bae](https://gitlab.com/staticcanvas/lume/-/commit/1168bae25851d827c65e0a48482014be4c3dc842) — @sgkens)
 - Update release documentation for 0.36.7 release. ([2078ac5](https://gitlab.com/staticcanvas/lume/-/commit/2078ac562d31b4fe7db8ee8a4169f9ddc54dfc32) — @sgkens)
 - Resync lume sourcemaps after ts-self-types directive. ([b260b19](https://gitlab.com/staticcanvas/lume/-/commit/b260b1970387c351a4107ffec552b65822fc038d) — @sgkens)
 - Sync doc-site library bundles to v0.36.3. ([edb8dd1](https://gitlab.com/staticcanvas/lume/-/commit/edb8dd19f308d45564d151c75dd24614f566c991) — @sgkens)
