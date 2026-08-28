@@ -11,8 +11,24 @@
       "version": "0.36.7",
       "date": "2026-08-28",
       "from": "v0.36.3-release",
-      "to": "b260b1970387c351a4107ffec552b65822fc038d",
+      "to": "2078ac562d31b4fe7db8ee8a4169f9ddc54dfc32",
       "entries": [
+        {
+          "category": "Changed",
+          "type": null,
+          "scope": null,
+          "breaking": false,
+          "text": "Update release documentation for 0.36.7 release.",
+          "commit": {
+            "short": "2078ac5",
+            "hash": "2078ac562d31b4fe7db8ee8a4169f9ddc54dfc32",
+            "url": "https://gitlab.com/staticcanvas/lume/-/commit/2078ac562d31b4fe7db8ee8a4169f9ddc54dfc32"
+          },
+          "author": {
+            "name": null,
+            "reference": "@sgkens"
+          }
+        },
         {
           "category": "Changed",
           "type": null,
@@ -158,8 +174,8 @@
           }
         }
       ],
-      "included": 9,
-      "excluded_non_version_bump": 5
+      "included": 10,
+      "excluded_non_version_bump": 6
     },
     {
       "version": "0.36.3",
