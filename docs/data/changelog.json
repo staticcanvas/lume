@@ -11,8 +11,24 @@
       "version": "0.36.9",
       "date": "2026-09-03",
       "from": "v0.36.7-release",
-      "to": "b4b26cae15fcfc417585ba82f38d0a8d01f8bd52",
+      "to": "231484213ee3aff8f85ac14730cf4e03782b54cc",
       "entries": [
+        {
+          "category": "Changed",
+          "type": null,
+          "scope": null,
+          "breaking": false,
+          "text": "Update release metadata and documenation for v0.36.9.",
+          "commit": {
+            "short": "2314842",
+            "hash": "231484213ee3aff8f85ac14730cf4e03782b54cc",
+            "url": "https://gitlab.com/staticcanvas/lume/-/commit/231484213ee3aff8f85ac14730cf4e03782b54cc"
+          },
+          "author": {
+            "name": null,
+            "reference": "@sgkens"
+          }
+        },
         {
           "category": "Fixed",
           "type": "fix",
@@ -46,8 +62,8 @@
           }
         }
       ],
-      "included": 2,
-      "excluded_non_version_bump": 0
+      "included": 3,
+      "excluded_non_version_bump": 1
     },
     {
       "version": "0.36.7",
