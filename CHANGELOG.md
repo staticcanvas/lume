@@ -5,11 +5,22 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.36.9]
+
+> 2026-09-03
+
+<!-- rivet:changelog:start -->
+
+### Fixed
+
+- Sync popover top-layer CSS reset to docs asset stylesheet. ([b4b26ca](https://gitlab.com/staticcanvas/lume/-/commit/b4b26cae15fcfc417585ba82f38d0a8d01f8bd52) — @sgkens)
+- Keep popover-promoted tooltips positioned in viewport coordinates. ([e5b3e78](https://gitlab.com/staticcanvas/lume/-/commit/e5b3e78d08045ce57437c55faaac463e15b4bf6c) — @sgkens)
+
+<!-- rivet:changelog:end -->
+
 ## [0.36.7]
 
 > 2026-08-28
-
-<!-- rivet:changelog:start -->
 
 ### Changed
 
@@ -28,8 +39,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Scope vitest to tests/ so it stops collecting Playwright specs. ([454abc5](https://gitlab.com/staticcanvas/lume/-/commit/454abc56fc1556d99f5eb640150f9fe84ec022af) — @sgkens)
 - Point JSR at the hand-written lume.d.ts to eliminate slow types. ([52fe348](https://gitlab.com/staticcanvas/lume/-/commit/52fe3482c3d09a1fd8e383e799f1475c13db2ef4) — @sgkens)
 - Guard release notes generation against empty output. ([f6c3080](https://gitlab.com/staticcanvas/lume/-/commit/f6c3080bd23f8e971b21e277490cec5ff06be179) — @sgkens)
-
-<!-- rivet:changelog:end -->
 
 ## [0.36.3]
 
