@@ -8,6 +8,32 @@
   "project": "staticcanvas/lume",
   "versions": [
     {
+      "version": "0.36.10",
+      "date": "2026-09-03",
+      "from": "v0.36.9-release",
+      "to": "e1cad99b2f797084a2dba3469b508eeb8862c767",
+      "entries": [
+        {
+          "category": "Fixed",
+          "type": "fix",
+          "scope": "tooltip",
+          "breaking": false,
+          "text": "Pin popover inset explicitly instead of unsetting it.",
+          "commit": {
+            "short": "e1cad99",
+            "hash": "e1cad99b2f797084a2dba3469b508eeb8862c767",
+            "url": "https://gitlab.com/staticcanvas/lume/-/commit/e1cad99b2f797084a2dba3469b508eeb8862c767"
+          },
+          "author": {
+            "name": "sgkens",
+            "reference": "@sgkens"
+          }
+        }
+      ],
+      "included": 1,
+      "excluded_non_version_bump": 0
+    },
+    {
       "version": "0.36.9",
       "date": "2026-09-03",
       "from": "v0.36.7-release",
@@ -31,8 +57,8 @@
         },
         {
           "category": "Fixed",
-          "type": "fix",
-          "scope": "docs",
+          "type": null,
+          "scope": null,
           "breaking": false,
           "text": "Sync popover top-layer CSS reset to docs asset stylesheet.",
           "commit": {
@@ -41,14 +67,14 @@
             "url": "https://gitlab.com/staticcanvas/lume/-/commit/b4b26cae15fcfc417585ba82f38d0a8d01f8bd52"
           },
           "author": {
-            "name": "sgkens",
+            "name": null,
             "reference": "@sgkens"
           }
         },
         {
           "category": "Fixed",
-          "type": "fix",
-          "scope": "tooltip",
+          "type": null,
+          "scope": null,
           "breaking": false,
           "text": "Keep popover-promoted tooltips positioned in viewport coordinates.",
           "commit": {
@@ -57,13 +83,13 @@
             "url": "https://gitlab.com/staticcanvas/lume/-/commit/e5b3e78d08045ce57437c55faaac463e15b4bf6c"
           },
           "author": {
-            "name": "sgkens",
+            "name": null,
             "reference": "@sgkens"
           }
         }
       ],
       "included": 3,
-      "excluded_non_version_bump": 1
+      "excluded_non_version_bump": 0
     },
     {
       "version": "0.36.7",
