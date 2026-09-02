@@ -100,11 +100,20 @@
   --lume-accent-safe: color-mix(in srgb, var(--lume-text) 76%, var(--lume-accent) 24%);
 }
 
-/* Popover API reset for top-layer positioning */
+/* Popover API reset for top-layer positioning. The [popover] attribute
+   selector matches whether the popover is open or closed, so the anchor
+   must stay pinned in both states: `inset: unset` here would fall back to
+   the CSS auto-position algorithm, which resolves near the viewport
+   origin while promoted to the top layer but resolves to this element's
+   normal-flow position (the end of <body>) once closed, inflating the
+   document's scroll height. */
 .lume-tooltip:popover-open,
 .lume-tooltip[popover] {
   margin: 0;
-  inset: unset;
+  top: 0;
+  right: auto;
+  bottom: auto;
+  left: 0;
   overflow: visible;
 }
 
