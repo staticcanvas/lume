@@ -935,6 +935,59 @@ describe('Lume Tooltip Engine', () => {
     }
   });
 
+  it('should position a top-layer popover tooltip in viewport coordinates, ignoring page scroll', () => {
+    window.pageYOffset = 800;
+    window.pageXOffset = 400;
+
+    const btn = document.createElement('button');
+    btn.setAttribute('data-lume', 'Scrolled popover test');
+    btn.setAttribute('data-lume-direction', 'bottom');
+    document.body.appendChild(btn);
+    vi.spyOn(btn, 'getBoundingClientRect').mockReturnValue({
+      top: 100,
+      bottom: 140,
+      left: 50,
+      right: 150,
+      width: 100,
+      height: 40,
+    });
+
+    const origShow = HTMLElement.prototype.showPopover;
+    const origHide = HTMLElement.prototype.hidePopover;
+    HTMLElement.prototype.showPopover = vi.fn();
+    HTMLElement.prototype.hidePopover = vi.fn();
+
+    try {
+      lumeInstance = new Lume({ smart: false, padding: 0 });
+      lumeInstance._create();
+      vi.spyOn(lumeInstance.tooltip, 'getBoundingClientRect').mockReturnValue({
+        top: 0,
+        bottom: 30,
+        left: 0,
+        right: 80,
+        width: 80,
+        height: 30,
+      });
+      lumeInstance.show(btn);
+
+      // Viewport-relative: bottom (140) + offset (14) = 154px.
+      // A stale document-relative calculation would add the 800px scroll
+      // offset here and push the tooltip far below the viewport.
+      expect(lumeInstance.tooltip.style.getPropertyValue('--lume-y')).toBe('154px');
+    } finally {
+      if (origShow) {
+        HTMLElement.prototype.showPopover = origShow;
+      } else {
+        delete HTMLElement.prototype.showPopover;
+      }
+      if (origHide) {
+        HTMLElement.prototype.hidePopover = origHide;
+      } else {
+        delete HTMLElement.prototype.hidePopover;
+      }
+    }
+  });
+
   it('should handle Popover API errors gracefully without throwing', () => {
     const btn = document.createElement('button');
     btn.setAttribute('data-lume', 'Error handling test');
