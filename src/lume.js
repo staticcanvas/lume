@@ -587,15 +587,25 @@ export class Lume {
     const tip = this.tooltip.getBoundingClientRect();
     let dir = config.direction;
     const offset = config.offset;
+    // A tooltip promoted to the top layer (Popover API) is laid out against
+    // the viewport as its containing block, not the document, regardless of
+    // `position: absolute` in the stylesheet. Document scroll offsets and
+    // container-relative offsets (both computed for an in-flow element)
+    // no longer apply once the tooltip lives in the top layer.
+    const usesTopLayer = typeof this.tooltip.showPopover === 'function';
     const positioningContainer =
-      this.options.container && this.options.container !== document.body
+      !usesTopLayer && this.options.container && this.options.container !== document.body
         ? this.options.container
         : null;
     const containerRect = positioningContainer?.getBoundingClientRect();
     const containerScrollX = positioningContainer?.scrollLeft || 0;
     const containerScrollY = positioningContainer?.scrollTop || 0;
-    const scrollY = window.pageYOffset || document.documentElement.scrollTop || 0;
-    const scrollX = window.pageXOffset || document.documentElement.scrollLeft || 0;
+    const scrollY = usesTopLayer
+      ? 0
+      : window.pageYOffset || document.documentElement.scrollTop || 0;
+    const scrollX = usesTopLayer
+      ? 0
+      : window.pageXOffset || document.documentElement.scrollLeft || 0;
     const coordinateX = positioningContainer
       ? target.left - containerRect.left + containerScrollX
       : target.left + scrollX;
