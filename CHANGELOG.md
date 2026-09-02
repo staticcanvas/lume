@@ -11,6 +11,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 <!-- rivet:changelog:start -->
 
+### Changed
+
+- Update release metadata and documenation for v0.36.9. ([2314842](https://gitlab.com/staticcanvas/lume/-/commit/231484213ee3aff8f85ac14730cf4e03782b54cc) — @sgkens)
+
 ### Fixed
 
 - Sync popover top-layer CSS reset to docs asset stylesheet. ([b4b26ca](https://gitlab.com/staticcanvas/lume/-/commit/b4b26cae15fcfc417585ba82f38d0a8d01f8bd52) — @sgkens)
