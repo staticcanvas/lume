@@ -5,23 +5,19 @@
   "project": {
     "description": "Lume is a lightweight, zero-dependency JavaScript tooltip engine providing mutation-aware DOM lifecycle management, collision detection, and hardware-accelerated positioning.",
     "topics": [
-      "core",
+      "tooltips",
+      "JavaScript",
+      "lightweight",
+      "UMD",
+      "module",
+      "ESM",
       "positioning",
       "formatting",
       "accessibility",
-      "performance",
+      "performant",
       "typescript",
-      "tests",
-      "build",
-      "release",
-      "docs",
       "playground",
-      "ui",
-      "branding",
-      "security",
-      "tooling",
-      "ci",
-      "maintenance"
+      "ui"
     ]
   },
   "labels": [

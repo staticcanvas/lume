@@ -4,7 +4,7 @@
 
 [![license](https://img.shields.io/gitlab/license/staticcanvas/lume?style=flat-square&logo=gitlab&labelColor=%231c1c1c&color=%230087af&logoColor=%23eb9234)](https://gitlab.com/staticcanvas/lume)
 [![gitlab-pipeline](https://img.shields.io/gitlab/pipeline-status/staticcanvas/lume?style=flat-square&logo=gitlab&labelColor=%231c1c1c&color=%230087af&logoColor=%23eb9234)](https://gitlab.com/staticcanvas/lume/-/pipelines)
-[![codecov](https://codecov.io/gl/staticcanvas/lume/branch/v0.36.10-release/graph/badge.svg?token=RSEZ733CSB)](https://codecov.io/gl/staticcanvas/lume)
+[![codecov](https://codecov.io/gl/staticcanvas/lume/branch/v0.36.16-release/graph/badge.svg?token=RSEZ733CSB)](https://codecov.io/gl/staticcanvas/lume)
 [![documentation](https://img.shields.io/badge/docs-online-0087af?style=flat-square&logo=gitbook&logoColor=eb9234)](https://staticcanvas.gitlab.io/lume)
 [![gitlab-issues](https://img.shields.io/gitlab/issues/open/staticcanvas/lume?style=flat-square&logo=gitlab&labelColor=%231c1c1c&color=%230087af&logoColor=%23eb9234)](https://gitlab.com/staticcanvas/lume/-/work_items?sort=created_date&state=opened&first_page_size=20)
 
@@ -24,7 +24,7 @@
 </div>
 
 > [!note]
-> Lume is in active development, core functionality has been completed but there are still features to be added, bugs and polish to be done.
+> Lume.js core is stable and ready for production use for bugs or feature requests please [open an issue](https://github.com/staticcanvas/lume/issues/new).
 
 ---
 
@@ -106,14 +106,14 @@
 
 ## **Comparison**
 
-| Library | Gzip size | Runtime deps | Smart positioning | Auto-binds dynamic DOM |
-| :------ | :-------- | :------------ | :----------------- | :---------------------- |
-| **Lume** | **5.2 KB** | None | Yes | Yes (`MutationObserver`) |
-| Floating UI | 8.2 KB | None | Positioning only | No |
-| Tippy.js | 14.4 KB | Popper | Yes | No |
-| React Tooltip | 14.6 KB | Floating UI, clsx (React not included) | Yes | No |
-| Radix Tooltip | 18.2 KB | Floating UI, Radix internals (React not included) | Yes | No |
-| Hint.css | ~1.5 KB | None | No | N/A |
+| Library       | Gzip size  | Runtime deps                                      | Smart positioning | Auto-binds dynamic DOM   |
+| :------------ | :--------- | :------------------------------------------------ | :---------------- | :----------------------- |
+| **Lume**      | **5.2 KB** | None                                              | Yes               | Yes (`MutationObserver`) |
+| Floating UI   | 8.2 KB     | None                                              | Positioning only  | No                       |
+| Tippy.js      | 14.4 KB    | Popper                                            | Yes               | No                       |
+| React Tooltip | 14.6 KB    | Floating UI, clsx (React not included)            | Yes               | No                       |
+| Radix Tooltip | 18.2 KB    | Floating UI, Radix internals (React not included) | Yes               | No                       |
+| Hint.css      | ~1.5 KB    | None                                              | No                | N/A                      |
 
 Sizes verified against bundlephobia and Lume's own production build. Use Lume for framework-agnostic
 sites needing smart positioning at a small footprint, especially where triggers are injected
@@ -249,6 +249,7 @@ npm run serve:demo
 ```
 
 The primary `npm run build` script performs three coordinated passes:
+
 1. **Core Library**: Builds `lume.js`, `lume.min.js`, `lume.cjs`, `lume.mjs`, `lume.esm.js`, and `lume.esm.min.js` along with sourcemaps.
 2. **Metrics Module**: Runs `vite.optional.config.js` with `npm_config_mode=metrics` to output decoupled telemetry bundles.
 3. **Debug Module**: Runs `vite.optional.config.js` with `npm_config_mode=debug` to compile Logcad-integrated diagnostic bundles.
