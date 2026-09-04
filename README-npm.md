@@ -1,13 +1,13 @@
 <img src="https://gitlab.com/staticcanvas/lume/-/raw/develop/branding/lume-logo.svg" width="64" height="64" alt="Lume logo" />
 
-# **@staticcanvas/lume**
+# **lume.js**
+
+**Lume** is a lightweight, zero-dependency JavaScript tooltip engine providing mutation-aware DOM lifecycle management, collision detection, and hardware-accelerated positioning.
 
 [![npm-version](https://img.shields.io/npm/v/@staticcanvas/lume?style=flat-square&color=%230087af)](https://www.npmjs.com/package/@staticcanvas/lume)
 [![jsr-version](https://img.shields.io/jsr/v/%40staticcanvas/lume?style=flat-square&logo=jsr&color=%230087af)](https://jsr.io/%40staticcanvas/lume)
 [![codecov](https://codecov.io/gl/staticcanvas/lume/branch/v0.36.10-release/graph/badge.svg?token=RSEZ733CSB)](https://codecov.io/gl/staticcanvas/lume)
 [![license](https://img.shields.io/npm/l/@staticcanvas/lume?style=flat-square&color=%230087af)](https://gitlab.com/staticcanvas/lume)
-
-> **Lume** is a lightweight, zero-dependency JavaScript tooltip engine providing mutation-aware DOM lifecycle management, collision detection, and hardware-accelerated positioning.
 
 ---
 
