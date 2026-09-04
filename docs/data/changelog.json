@@ -8,6 +8,352 @@
   "project": "staticcanvas/lume",
   "versions": [
     {
+      "version": "0.36.16",
+      "date": "2026-09-04",
+      "from": "v0.36.9-release",
+      "to": "6a6d23ee3446a0d1c8913482fba63291ccc79355",
+      "entries": [
+        {
+          "category": "Changed",
+          "type": null,
+          "scope": null,
+          "breaking": false,
+          "text": "Update metadata.",
+          "commit": {
+            "short": "6a6d23e",
+            "hash": "6a6d23ee3446a0d1c8913482fba63291ccc79355",
+            "url": "https://gitlab.com/staticcanvas/lume/-/commit/6a6d23ee3446a0d1c8913482fba63291ccc79355"
+          },
+          "author": {
+            "name": null,
+            "reference": "@sgkens"
+          }
+        },
+        {
+          "category": "Changed",
+          "type": null,
+          "scope": null,
+          "breaking": false,
+          "text": "Update description and some metadata in git/npm/js readmes.",
+          "commit": {
+            "short": "1d0c4b4",
+            "hash": "1d0c4b4edc94cb8a2eae029152f4fa1ce8199aa2",
+            "url": "https://gitlab.com/staticcanvas/lume/-/commit/1d0c4b4edc94cb8a2eae029152f4fa1ce8199aa2"
+          },
+          "author": {
+            "name": null,
+            "reference": "@sgkens"
+          }
+        },
+        {
+          "category": "Changed",
+          "type": null,
+          "scope": null,
+          "breaking": false,
+          "text": "Update release metadata and documenation for v0.36.10.",
+          "commit": {
+            "short": "8eb4b75",
+            "hash": "8eb4b75637f953a46bdacf39fa1c7b640f49f051",
+            "url": "https://gitlab.com/staticcanvas/lume/-/commit/8eb4b75637f953a46bdacf39fa1c7b640f49f051"
+          },
+          "author": {
+            "name": null,
+            "reference": "@sgkens"
+          }
+        },
+        {
+          "category": "Changed",
+          "type": null,
+          "scope": null,
+          "breaking": false,
+          "text": "Udpate changelog and release meta data.",
+          "commit": {
+            "short": "db0e572",
+            "hash": "db0e572c97ca0b540c11582e1db1042996e9096f",
+            "url": "https://gitlab.com/staticcanvas/lume/-/commit/db0e572c97ca0b540c11582e1db1042996e9096f"
+          },
+          "author": {
+            "name": null,
+            "reference": "@sgkens"
+          }
+        },
+        {
+          "category": "Changed",
+          "type": null,
+          "scope": null,
+          "breaking": false,
+          "text": "Update release metadata and documenation for v0.36.9.",
+          "commit": {
+            "short": "f44e0a1",
+            "hash": "f44e0a1d6e7b213b04669347bbc11dddc5bd88c1",
+            "url": "https://gitlab.com/staticcanvas/lume/-/commit/f44e0a1d6e7b213b04669347bbc11dddc5bd88c1"
+          },
+          "author": {
+            "name": null,
+            "reference": "@sgkens"
+          }
+        },
+        {
+          "category": "Changed",
+          "type": null,
+          "scope": null,
+          "breaking": false,
+          "text": "Update release documenation - corrected shields.io bagdes.",
+          "commit": {
+            "short": "13c0389",
+            "hash": "13c0389c26661f366948cffe32c9230759e7d19b",
+            "url": "https://gitlab.com/staticcanvas/lume/-/commit/13c0389c26661f366948cffe32c9230759e7d19b"
+          },
+          "author": {
+            "name": null,
+            "reference": "@sgkens"
+          }
+        },
+        {
+          "category": "Changed",
+          "type": null,
+          "scope": null,
+          "breaking": false,
+          "text": "Update release badge references.",
+          "commit": {
+            "short": "54e24c5",
+            "hash": "54e24c5dfe996ef04c3626fd09bedd9217cf3c10",
+            "url": "https://gitlab.com/staticcanvas/lume/-/commit/54e24c5dfe996ef04c3626fd09bedd9217cf3c10"
+          },
+          "author": {
+            "name": null,
+            "reference": "@sgkens"
+          }
+        },
+        {
+          "category": "Changed",
+          "type": null,
+          "scope": null,
+          "breaking": false,
+          "text": "Update changelog, release-notes, and docs data changelog json file.",
+          "commit": {
+            "short": "8523dff",
+            "hash": "8523dffd7bb6c6a2a11476a171d96efa0dfcbbd1",
+            "url": "https://gitlab.com/staticcanvas/lume/-/commit/8523dffd7bb6c6a2a11476a171d96efa0dfcbbd1"
+          },
+          "author": {
+            "name": null,
+            "reference": "@sgkens"
+          }
+        },
+        {
+          "category": "Changed",
+          "type": null,
+          "scope": null,
+          "breaking": false,
+          "text": "Update release documentation for 0.36.7 release.",
+          "commit": {
+            "short": "97c95a4",
+            "hash": "97c95a46ee4e8ab62550333815b4f6c0c1861cff",
+            "url": "https://gitlab.com/staticcanvas/lume/-/commit/97c95a46ee4e8ab62550333815b4f6c0c1861cff"
+          },
+          "author": {
+            "name": null,
+            "reference": "@sgkens"
+          }
+        },
+        {
+          "category": "Changed",
+          "type": null,
+          "scope": null,
+          "breaking": false,
+          "text": "Resync lume sourcemaps after ts-self-types directive.",
+          "commit": {
+            "short": "b8f75b6",
+            "hash": "b8f75b62a907066191b773d7041fce5a35fdc468",
+            "url": "https://gitlab.com/staticcanvas/lume/-/commit/b8f75b62a907066191b773d7041fce5a35fdc468"
+          },
+          "author": {
+            "name": null,
+            "reference": "@sgkens"
+          }
+        },
+        {
+          "category": "Changed",
+          "type": null,
+          "scope": null,
+          "breaking": false,
+          "text": "Sync doc-site library bundles to v0.36.3.",
+          "commit": {
+            "short": "e9cfe3a",
+            "hash": "e9cfe3af8e8ceb8dc2c9700e935bb58d99b1bc79",
+            "url": "https://gitlab.com/staticcanvas/lume/-/commit/e9cfe3af8e8ceb8dc2c9700e935bb58d99b1bc79"
+          },
+          "author": {
+            "name": null,
+            "reference": "@sgkens"
+          }
+        },
+        {
+          "category": "Changed",
+          "type": null,
+          "scope": null,
+          "breaking": false,
+          "text": "Update logo license header and add Inkscape credit.",
+          "commit": {
+            "short": "d3e248f",
+            "hash": "d3e248f0567efed4f15dacff933e1c15c3ce8586",
+            "url": "https://gitlab.com/staticcanvas/lume/-/commit/d3e248f0567efed4f15dacff933e1c15c3ce8586"
+          },
+          "author": {
+            "name": null,
+            "reference": "@sgkens"
+          }
+        },
+        {
+          "category": "Changed",
+          "type": null,
+          "scope": null,
+          "breaking": false,
+          "text": "Add competitor comparison guide and expand build-from-source docs.",
+          "commit": {
+            "short": "779d0a0",
+            "hash": "779d0a06f72324e1eb8a60a30a6b4424450e9320",
+            "url": "https://gitlab.com/staticcanvas/lume/-/commit/779d0a06f72324e1eb8a60a30a6b4424450e9320"
+          },
+          "author": {
+            "name": null,
+            "reference": "@sgkens"
+          }
+        },
+        {
+          "category": "Changed",
+          "type": null,
+          "scope": null,
+          "breaking": false,
+          "text": "Add playwright/axe-core competitor benchmark tooling.",
+          "commit": {
+            "short": "117ca1b",
+            "hash": "117ca1b94b3fa491110de8f31657bace3f3fc946",
+            "url": "https://gitlab.com/staticcanvas/lume/-/commit/117ca1b94b3fa491110de8f31657bace3f3fc946"
+          },
+          "author": {
+            "name": null,
+            "reference": "@sgkens"
+          }
+        },
+        {
+          "category": "Fixed",
+          "type": "fix",
+          "scope": "tooltip",
+          "breaking": false,
+          "text": "Pin popover inset explicitly instead of unsetting it.",
+          "commit": {
+            "short": "a1dae40",
+            "hash": "a1dae4055947721afda921e7bfa490423352189e",
+            "url": "https://gitlab.com/staticcanvas/lume/-/commit/a1dae4055947721afda921e7bfa490423352189e"
+          },
+          "author": {
+            "name": "sgkens",
+            "reference": "@sgkens"
+          }
+        },
+        {
+          "category": "Fixed",
+          "type": "fix",
+          "scope": "docs",
+          "breaking": false,
+          "text": "Sync popover top-layer CSS reset to docs asset stylesheet.",
+          "commit": {
+            "short": "a3f0de3",
+            "hash": "a3f0de37cdd71e021521c5259fac76a38cf1252b",
+            "url": "https://gitlab.com/staticcanvas/lume/-/commit/a3f0de37cdd71e021521c5259fac76a38cf1252b"
+          },
+          "author": {
+            "name": "sgkens",
+            "reference": "@sgkens"
+          }
+        },
+        {
+          "category": "Fixed",
+          "type": "fix",
+          "scope": "tooltip",
+          "breaking": false,
+          "text": "Keep popover-promoted tooltips positioned in viewport coordinates.",
+          "commit": {
+            "short": "f1f13f3",
+            "hash": "f1f13f37e4446035099328dd45c0a8a6f9b536bd",
+            "url": "https://gitlab.com/staticcanvas/lume/-/commit/f1f13f37e4446035099328dd45c0a8a6f9b536bd"
+          },
+          "author": {
+            "name": "sgkens",
+            "reference": "@sgkens"
+          }
+        },
+        {
+          "category": "Fixed",
+          "type": "fix",
+          "scope": "types",
+          "breaking": false,
+          "text": "Wire package.json exports to their .d.ts declarations.",
+          "commit": {
+            "short": "c9a0f76",
+            "hash": "c9a0f7624d0c19cf8c849f03198d0a5436667aff",
+            "url": "https://gitlab.com/staticcanvas/lume/-/commit/c9a0f7624d0c19cf8c849f03198d0a5436667aff"
+          },
+          "author": {
+            "name": "sgkens",
+            "reference": "@sgkens"
+          }
+        },
+        {
+          "category": "Fixed",
+          "type": "fix",
+          "scope": "test",
+          "breaking": false,
+          "text": "Scope vitest to tests/ so it stops collecting Playwright specs.",
+          "commit": {
+            "short": "4e8086a",
+            "hash": "4e8086ada3d708afeae863d0504dc4550962cf2b",
+            "url": "https://gitlab.com/staticcanvas/lume/-/commit/4e8086ada3d708afeae863d0504dc4550962cf2b"
+          },
+          "author": {
+            "name": "sgkens",
+            "reference": "@sgkens"
+          }
+        },
+        {
+          "category": "Fixed",
+          "type": "fix",
+          "scope": "types",
+          "breaking": false,
+          "text": "Point JSR at the hand-written lume.d.ts to eliminate slow types.",
+          "commit": {
+            "short": "acc7c9e",
+            "hash": "acc7c9e9bcfb38a778c91a01364dd82167e18f33",
+            "url": "https://gitlab.com/staticcanvas/lume/-/commit/acc7c9e9bcfb38a778c91a01364dd82167e18f33"
+          },
+          "author": {
+            "name": "sgkens",
+            "reference": "@sgkens"
+          }
+        },
+        {
+          "category": "Fixed",
+          "type": "fix",
+          "scope": "ci",
+          "breaking": false,
+          "text": "Guard release notes generation against empty output.",
+          "commit": {
+            "short": "356b022",
+            "hash": "356b02253facceb628a94cc4ecbc44784c1d4ca3",
+            "url": "https://gitlab.com/staticcanvas/lume/-/commit/356b02253facceb628a94cc4ecbc44784c1d4ca3"
+          },
+          "author": {
+            "name": "sgkens",
+            "reference": "@sgkens"
+          }
+        }
+      ],
+      "included": 21,
+      "excluded_non_version_bump": 14
+    },
+    {
       "version": "0.36.10",
       "date": "2026-09-03",
       "from": "v0.36.9-release",
@@ -15,8 +361,8 @@
       "entries": [
         {
           "category": "Fixed",
-          "type": "fix",
-          "scope": "tooltip",
+          "type": null,
+          "scope": null,
           "breaking": false,
           "text": "Pin popover inset explicitly instead of unsetting it.",
           "commit": {
@@ -25,7 +371,7 @@
             "url": "https://gitlab.com/staticcanvas/lume/-/commit/e1cad99b2f797084a2dba3469b508eeb8862c767"
           },
           "author": {
-            "name": "sgkens",
+            "name": null,
             "reference": "@sgkens"
           }
         }
