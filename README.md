@@ -19,12 +19,12 @@
 
 [![runtime-badge](https://gitlab.com/api/v4/projects/staticcanvas%2FLume/jobs/artifacts/v0.36.9-release/raw/runtime-badge-flat.svg?job=generate-runtime-badge)](https://gitlab.com/api/v4/projects/staticcanvas%2FLume/jobs/artifacts/develop/raw/runtime-badge-flat.svg?job=generate-runtime-badge)
 
-> **Lume** is a lightweight, zero-dependency JavaScript tooltip engine providing mutation-aware DOM lifecycle management, collision detection, and hardware-accelerated positioning.
+> **Lume.js** is a lightweight, zero-dependency JavaScript tooltip engine providing mutation-aware DOM lifecycle management, collision detection, and hardware-accelerated positioning.
 
 </div>
 
 > [!note]
-> Lume is in active development, core functionality has been completed but there are still features to be added, bugs and polish to be done.
+> Lume.js core is stable and ready for production use for bugs or feature requests please [open an issue](https://github.com/staticcanvas/lume/issues/new).
 
 ---
 
@@ -106,14 +106,14 @@
 
 ## **Comparison**
 
-| Library | Gzip size | Runtime deps | Smart positioning | Auto-binds dynamic DOM |
-| :------ | :-------- | :------------ | :----------------- | :---------------------- |
-| **Lume** | **5.2 KB** | None | Yes | Yes (`MutationObserver`) |
-| Floating UI | 8.2 KB | None | Positioning only | No |
-| Tippy.js | 14.4 KB | Popper | Yes | No |
-| React Tooltip | 14.6 KB | Floating UI, clsx (React not included) | Yes | No |
-| Radix Tooltip | 18.2 KB | Floating UI, Radix internals (React not included) | Yes | No |
-| Hint.css | ~1.5 KB | None | No | N/A |
+| Library       | Gzip size  | Runtime deps                                      | Smart positioning | Auto-binds dynamic DOM   |
+| :------------ | :--------- | :------------------------------------------------ | :---------------- | :----------------------- |
+| **Lume**      | **5.2 KB** | None                                              | Yes               | Yes (`MutationObserver`) |
+| Floating UI   | 8.2 KB     | None                                              | Positioning only  | No                       |
+| Tippy.js      | 14.4 KB    | Popper                                            | Yes               | No                       |
+| React Tooltip | 14.6 KB    | Floating UI, clsx (React not included)            | Yes               | No                       |
+| Radix Tooltip | 18.2 KB    | Floating UI, Radix internals (React not included) | Yes               | No                       |
+| Hint.css      | ~1.5 KB    | None                                              | No                | N/A                      |
 
 Sizes verified against bundlephobia and Lume's own production build. Use Lume for framework-agnostic
 sites needing smart positioning at a small footprint, especially where triggers are injected
@@ -249,6 +249,7 @@ npm run serve:demo
 ```
 
 The primary `npm run build` script performs three coordinated passes:
+
 1. **Core Library**: Builds `lume.js`, `lume.min.js`, `lume.cjs`, `lume.mjs`, `lume.esm.js`, and `lume.esm.min.js` along with sourcemaps.
 2. **Metrics Module**: Runs `vite.optional.config.js` with `npm_config_mode=metrics` to output decoupled telemetry bundles.
 3. **Debug Module**: Runs `vite.optional.config.js` with `npm_config_mode=debug` to compile Logcad-integrated diagnostic bundles.
