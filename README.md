@@ -127,20 +127,6 @@ decision matrix and feature comparison: [Comparison guide](https://staticcanvas.
 
 Lume operates as a singleton or instance-based manager that binds declarative HTML5 data attributes to viewport-aware positioning routines. DOM additions and removals are intercepted using a `MutationObserver` to prevent memory leaks and orphan tooltip instances.
 
-```mermaid
-flowchart TD
-    A[Trigger Event: mouseenter / focus] --> B[Resolve Data Attributes]
-    B --> C[Check Reusable Tooltip Element]
-    C --> D[Calculate Target & Viewport Coordinates]
-    D --> E{Collision Detected?}
-    E -- Yes --> F[Invert Direction Vector]
-    E -- No --> G[Maintain Preferred Direction]
-    F --> H[Apply translate3d Coordinates]
-    G --> H
-    H --> I[Attach Passive Scroll & Resize Listeners]
-    I --> J[Set aria-hidden false & lume-active class]
-```
-
 ---
 
 ## **Installation**
