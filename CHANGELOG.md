@@ -5,6 +5,19 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- Add opt-in interactive tooltip mode (`interactive: true` / `data-lume-interactive="true"`) with hover grace buffer allowing interaction with tooltip contents ([`src/lume.js`](file:///home/sgkens/devspace/projects/web/_repo/staticcanvas/lume/src/lume.js)).
+- Add lifecycle callback options (`onShow`, `onHide`, `onReposition`) and dispatch semantic DOM custom events (`lume:show`, `lume:hide`) on target triggers.
+- Support CSS selector strings in `lume.show(target)`.
+
+### Fixed
+
+- Add document-level outside touch/click tap-to-dismiss for active hover-mode tooltips on mobile and touch devices.
+- Scope `npm run test:bun` and `test:coverage:bun` directly to unit tests (`tests/lume.test.js`) to prevent Bun from loading Playwright specs.
+
 ## [0.36.11]
 
 > 2026-09-08

@@ -100,6 +100,10 @@ export class Lume {
       padding: 10,
       autoInit: true,
       observeMutations: true,
+      interactive: false,
+      onShow: null,
+      onHide: null,
+      onReposition: null,
       ...options,
     };
 
@@ -121,9 +125,27 @@ export class Lume {
     this._resizeObserver = null;
 
     this._scrollRef = () => this.requestReposition();
+    this._tooltipEnter = () => {
+      if (!this.activeEl || !this._getElementConfig(this.activeEl).interactive) return;
+      window.clearTimeout(this._hideTimer);
+      const state = this.interactionState.get(this.activeEl);
+      if (state) state.pointer = true;
+    };
+    this._tooltipLeave = () => {
+      if (!this.activeEl || !this._getElementConfig(this.activeEl).interactive) return;
+      const state = this.interactionState.get(this.activeEl);
+      if (state) state.pointer = false;
+      if (!state?.focus) this.hide();
+    };
     this._clickRef = (event) => {
-      if (!this.activeEl || this._getElementConfig(this.activeEl).action !== 'click') return;
-      if (event.target === this.activeEl || this.activeEl.contains(event.target)) return;
+      if (!this.activeEl) return;
+      if (
+        event.target === this.activeEl ||
+        this.activeEl.contains(event.target) ||
+        (this.tooltip && (event.target === this.tooltip || this.tooltip.contains(event.target)))
+      ) {
+        return;
+      }
       this.hide();
     };
     this._keyRef = (event) => {
@@ -137,6 +159,7 @@ export class Lume {
     if (typeof document !== 'undefined') {
       document.addEventListener('keydown', this._keyRef);
       document.addEventListener('click', this._clickRef);
+      document.addEventListener('touchstart', this._clickRef, { passive: true });
     }
   }
 
@@ -355,6 +378,8 @@ export class Lume {
 
     const container = this.options.container || document.body;
     container.appendChild(div);
+    div.addEventListener('pointerenter', this._tooltipEnter);
+    div.addEventListener('pointerleave', this._tooltipLeave);
     this.tooltip = div;
     return div;
   }
@@ -393,6 +418,7 @@ export class Lume {
     const requestedMotion = el.getAttribute('data-lume-motion') || this.options.motion;
     const requestedAction = el.getAttribute('data-lume-action') || this.options.action;
     const rawSmart = el.getAttribute('data-lume-smart');
+    const rawInteractive = el.getAttribute('data-lume-interactive');
     const rawMotionIntensity = el.getAttribute('data-lume-intensity');
     const motionIntensity =
       rawMotionIntensity !== null
@@ -433,6 +459,10 @@ export class Lume {
         : this.options.motionIntensity,
       action: ['hover', 'click'].includes(requestedAction) ? requestedAction : 'hover',
       smart: rawSmart === null ? this.options.smart : rawSmart !== 'false',
+      interactive:
+        rawInteractive === null
+          ? Boolean(this.options.interactive)
+          : rawInteractive !== 'false' && rawInteractive !== '0',
     };
   }
 
@@ -576,6 +606,7 @@ export class Lume {
       `lume-dir-${config.direction}`,
       `lume-motion-${config.motion}`,
       `lume-tier-${config.tier}`,
+      ...(config.interactive ? ['lume-interactive'] : []),
       ...(config.dot ? ['lume-has-dot', `lume-dot-${config.dotPosition}`] : []),
     ];
     if (config.customClass) {
@@ -686,6 +717,7 @@ export class Lume {
       `lume-dir-${dir}`,
       `lume-motion-${config.motion}`,
       `lume-tier-${config.tier}`,
+      ...(config.interactive ? ['lume-interactive'] : []),
       ...(config.dot ? ['lume-has-dot', `lume-dot-${config.dotPosition}`] : []),
     ];
     if (config.customClass) {
@@ -762,14 +794,32 @@ export class Lume {
     this.tooltip.style.setProperty('--lume-motion-intensity', String(config.motionIntensity));
     this.tooltip.style.setProperty('--lume-arrow-x', `${Math.round(arrowX)}px`);
     this.tooltip.style.setProperty('--lume-arrow-y', `${Math.round(arrowY)}px`);
+
+    if (typeof this.options.onReposition === 'function') {
+      try {
+        this.options.onReposition(this, {
+          direction: dir,
+          x: Math.round(left),
+          y: Math.round(top),
+          arrowX: Math.round(arrowX),
+          arrowY: Math.round(arrowY),
+        });
+      } catch {
+        // Ignore errors thrown in user callback
+      }
+    }
   }
 
   /**
-   * Activates and positions tooltip for a specified target element.
-   * @param {HTMLElement} el - Element to show tooltip for.
+   * Activates and positions tooltip for a specified target element or CSS selector.
+   * @param {HTMLElement|string} target - Element or CSS selector to show tooltip for.
    * @returns {void}
    */
-  show(el) {
+  show(target) {
+    const el =
+      typeof target === 'string' && typeof document !== 'undefined'
+        ? document.querySelector(target)
+        : target;
     if (!el || !(el instanceof HTMLElement)) return;
 
     window.clearTimeout(this._hideTimer);
@@ -890,6 +940,26 @@ export class Lume {
 
     window.addEventListener('scroll', this._scrollRef, { passive: true, capture: true });
     window.addEventListener('resize', this._scrollRef, { passive: true });
+
+    if (typeof el.dispatchEvent === 'function') {
+      try {
+        el.dispatchEvent(
+          new CustomEvent('lume:show', {
+            bubbles: true,
+            detail: { instance: this, element: el, tooltip: this.tooltip },
+          })
+        );
+      } catch {
+        // Ignore event dispatch errors
+      }
+    }
+    if (typeof this.options.onShow === 'function') {
+      try {
+        this.options.onShow(this, el, this.tooltip);
+      } catch {
+        // Ignore errors in user callback
+      }
+    }
   }
 
   /**
@@ -900,7 +970,9 @@ export class Lume {
     window.clearTimeout(this._showTimer);
     window.clearTimeout(this._hideTimer);
     if (!this.tooltip) return;
-    const delay = Math.max(0, Number(this.options.hideDelay) || 0);
+    const isInteractive = this.activeEl && this._getElementConfig(this.activeEl).interactive;
+    const configuredDelay = Math.max(0, Number(this.options.hideDelay) || 0);
+    const delay = configuredDelay === 0 && isInteractive ? 80 : configuredDelay;
     if (delay === 0) {
       this._hideNow();
       return;
@@ -968,7 +1040,28 @@ export class Lume {
     }
     this._resizeObserver?.disconnect();
     this._resizeObserver = null;
+    const closingEl = this.activeEl;
     this.activeEl = null;
+
+    if (closingEl && typeof closingEl.dispatchEvent === 'function') {
+      try {
+        closingEl.dispatchEvent(
+          new CustomEvent('lume:hide', {
+            bubbles: true,
+            detail: { instance: this, element: closingEl, tooltip: this.tooltip },
+          })
+        );
+      } catch {
+        // Ignore event dispatch errors
+      }
+    }
+    if (closingEl && typeof this.options.onHide === 'function') {
+      try {
+        this.options.onHide(this, closingEl, this.tooltip);
+      } catch {
+        // Ignore errors in user callback
+      }
+    }
   }
 
   /**
@@ -991,13 +1084,18 @@ export class Lume {
     if (typeof document !== 'undefined') {
       document.removeEventListener('keydown', this._keyRef);
       document.removeEventListener('click', this._clickRef);
+      document.removeEventListener('touchstart', this._clickRef);
     }
     if (this.observer) {
       this.observer.disconnect();
       this.observer = null;
     }
-    if (this.tooltip && this.tooltip.parentNode) {
-      this.tooltip.parentNode.removeChild(this.tooltip);
+    if (this.tooltip) {
+      this.tooltip.removeEventListener('pointerenter', this._tooltipEnter);
+      this.tooltip.removeEventListener('pointerleave', this._tooltipLeave);
+      if (this.tooltip.parentNode) {
+        this.tooltip.parentNode.removeChild(this.tooltip);
+      }
       this.tooltip = null;
     }
     this.boundElements = new WeakSet();

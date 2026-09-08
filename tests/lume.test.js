@@ -624,6 +624,94 @@ describe('Lume Tooltip Engine', () => {
     expect(lumeInstance.activeEl).toBe(btn);
   });
 
+  it('should dismiss active hover tooltips on outside touch or click', () => {
+    const btn = document.createElement('button');
+    btn.setAttribute('data-lume', 'Hover tooltip');
+    document.body.appendChild(btn);
+
+    lumeInstance = new Lume();
+    lumeInstance.show(btn);
+    expect(lumeInstance.activeEl).toBe(btn);
+
+    // Outside touch dismisses
+    document.body.dispatchEvent(new Event('touchstart', { bubbles: true }));
+    expect(lumeInstance.activeEl).toBeNull();
+
+    lumeInstance.show(btn);
+    expect(lumeInstance.activeEl).toBe(btn);
+
+    // Outside click dismisses
+    document.body.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    expect(lumeInstance.activeEl).toBeNull();
+  });
+
+  it('should allow show() to target elements using a CSS selector string', () => {
+    const btn = document.createElement('button');
+    btn.id = 'selector-target-button';
+    btn.setAttribute('data-lume', 'Targeted by selector');
+    document.body.appendChild(btn);
+
+    lumeInstance = new Lume();
+    lumeInstance.show('#selector-target-button');
+    expect(lumeInstance.activeEl).toBe(btn);
+    expect(lumeInstance.tooltip.classList.contains('lume-active')).toBe(true);
+  });
+
+  it('should trigger onShow, onHide, onReposition callbacks and custom DOM events', () => {
+    const btn = document.createElement('button');
+    btn.setAttribute('data-lume', 'Lifecycle test tooltip');
+    document.body.appendChild(btn);
+
+    const onShow = vi.fn();
+    const onHide = vi.fn();
+    const onReposition = vi.fn();
+    const domShow = vi.fn();
+    const domHide = vi.fn();
+
+    btn.addEventListener('lume:show', domShow);
+    btn.addEventListener('lume:hide', domHide);
+
+    lumeInstance = new Lume({ onShow, onHide, onReposition });
+    lumeInstance.show(btn);
+
+    expect(onShow).toHaveBeenCalledTimes(1);
+    expect(onShow).toHaveBeenCalledWith(lumeInstance, btn, lumeInstance.tooltip);
+    expect(domShow).toHaveBeenCalledTimes(1);
+    expect(onReposition).toHaveBeenCalled();
+
+    lumeInstance.hide();
+    expect(onHide).toHaveBeenCalledTimes(1);
+    expect(onHide).toHaveBeenCalledWith(lumeInstance, btn, lumeInstance.tooltip);
+    expect(domHide).toHaveBeenCalledTimes(1);
+  });
+
+  it('should support interactive mode allowing pointer to move into tooltip', async () => {
+    const btn = document.createElement('button');
+    btn.setAttribute('data-lume', 'Interactive tooltip content');
+    btn.setAttribute('data-lume-interactive', 'true');
+    document.body.appendChild(btn);
+
+    lumeInstance = new Lume();
+    btn.dispatchEvent(new MouseEvent('mouseenter', { bubbles: true }));
+    expect(lumeInstance.activeEl).toBe(btn);
+    expect(lumeInstance.tooltip.classList.contains('lume-interactive')).toBe(true);
+
+    // Mouse leaves trigger - scheduled to hide with grace buffer
+    btn.dispatchEvent(new MouseEvent('mouseleave', { bubbles: true }));
+
+    // Pointer enters tooltip before grace timeout expires
+    lumeInstance.tooltip.dispatchEvent(new Event('pointerenter', { bubbles: true }));
+
+    // Wait past standard hide delay
+    await new Promise((resolve) => setTimeout(resolve, 30));
+    expect(lumeInstance.activeEl).toBe(btn);
+
+    // Pointer leaves tooltip - now it hides after grace delay
+    lumeInstance.tooltip.dispatchEvent(new Event('pointerleave', { bubbles: true }));
+    await new Promise((resolve) => setTimeout(resolve, 100));
+    expect(lumeInstance.activeEl).toBeNull();
+  });
+
   it('should switch action modes without rebinding the trigger', () => {
     const btn = document.createElement('button');
     btn.setAttribute('data-lume', 'Switchable action tooltip');
