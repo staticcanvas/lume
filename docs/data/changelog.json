@@ -8,6 +8,32 @@
   "project": "staticcanvas/lume",
   "versions": [
     {
+      "version": "0.36.11",
+      "date": "2026-09-08",
+      "from": "v0.36.16-release",
+      "to": "616f91ed25c8bd2f78c216cf5af21556f6901b6b",
+      "entries": [
+        {
+          "category": "Fixed",
+          "type": "fix",
+          "scope": "tooltip",
+          "breaking": false,
+          "text": "Fix popover positioning and nested scroll event capture.",
+          "commit": {
+            "short": "616f91e",
+            "hash": "616f91ed25c8bd2f78c216cf5af21556f6901b6b",
+            "url": "https://gitlab.com/staticcanvas/lume/-/commit/616f91ed25c8bd2f78c216cf5af21556f6901b6b"
+          },
+          "author": {
+            "name": "sgkens",
+            "reference": "@sgkens"
+          }
+        }
+      ],
+      "included": 1,
+      "excluded_non_version_bump": 0
+    },
+    {
       "version": "0.36.16",
       "date": "2026-09-04",
       "from": "v0.36.9-release",
@@ -239,8 +265,8 @@
         },
         {
           "category": "Fixed",
-          "type": "fix",
-          "scope": "tooltip",
+          "type": null,
+          "scope": null,
           "breaking": false,
           "text": "Pin popover inset explicitly instead of unsetting it.",
           "commit": {
@@ -249,14 +275,14 @@
             "url": "https://gitlab.com/staticcanvas/lume/-/commit/a1dae4055947721afda921e7bfa490423352189e"
           },
           "author": {
-            "name": "sgkens",
+            "name": null,
             "reference": "@sgkens"
           }
         },
         {
           "category": "Fixed",
-          "type": "fix",
-          "scope": "docs",
+          "type": null,
+          "scope": null,
           "breaking": false,
           "text": "Sync popover top-layer CSS reset to docs asset stylesheet.",
           "commit": {
@@ -265,14 +291,14 @@
             "url": "https://gitlab.com/staticcanvas/lume/-/commit/a3f0de37cdd71e021521c5259fac76a38cf1252b"
           },
           "author": {
-            "name": "sgkens",
+            "name": null,
             "reference": "@sgkens"
           }
         },
         {
           "category": "Fixed",
-          "type": "fix",
-          "scope": "tooltip",
+          "type": null,
+          "scope": null,
           "breaking": false,
           "text": "Keep popover-promoted tooltips positioned in viewport coordinates.",
           "commit": {
@@ -281,14 +307,14 @@
             "url": "https://gitlab.com/staticcanvas/lume/-/commit/f1f13f37e4446035099328dd45c0a8a6f9b536bd"
           },
           "author": {
-            "name": "sgkens",
+            "name": null,
             "reference": "@sgkens"
           }
         },
         {
           "category": "Fixed",
-          "type": "fix",
-          "scope": "types",
+          "type": null,
+          "scope": null,
           "breaking": false,
           "text": "Wire package.json exports to their .d.ts declarations.",
           "commit": {
@@ -297,14 +323,14 @@
             "url": "https://gitlab.com/staticcanvas/lume/-/commit/c9a0f7624d0c19cf8c849f03198d0a5436667aff"
           },
           "author": {
-            "name": "sgkens",
+            "name": null,
             "reference": "@sgkens"
           }
         },
         {
           "category": "Fixed",
-          "type": "fix",
-          "scope": "test",
+          "type": null,
+          "scope": null,
           "breaking": false,
           "text": "Scope vitest to tests/ so it stops collecting Playwright specs.",
           "commit": {
@@ -313,14 +339,14 @@
             "url": "https://gitlab.com/staticcanvas/lume/-/commit/4e8086ada3d708afeae863d0504dc4550962cf2b"
           },
           "author": {
-            "name": "sgkens",
+            "name": null,
             "reference": "@sgkens"
           }
         },
         {
           "category": "Fixed",
-          "type": "fix",
-          "scope": "types",
+          "type": null,
+          "scope": null,
           "breaking": false,
           "text": "Point JSR at the hand-written lume.d.ts to eliminate slow types.",
           "commit": {
@@ -329,14 +355,14 @@
             "url": "https://gitlab.com/staticcanvas/lume/-/commit/acc7c9e9bcfb38a778c91a01364dd82167e18f33"
           },
           "author": {
-            "name": "sgkens",
+            "name": null,
             "reference": "@sgkens"
           }
         },
         {
           "category": "Fixed",
-          "type": "fix",
-          "scope": "ci",
+          "type": null,
+          "scope": null,
           "breaking": false,
           "text": "Guard release notes generation against empty output.",
           "commit": {
@@ -345,13 +371,13 @@
             "url": "https://gitlab.com/staticcanvas/lume/-/commit/356b02253facceb628a94cc4ecbc44784c1d4ca3"
           },
           "author": {
-            "name": "sgkens",
+            "name": null,
             "reference": "@sgkens"
           }
         }
       ],
       "included": 21,
-      "excluded_non_version_bump": 14
+      "excluded_non_version_bump": 0
     },
     {
       "version": "0.36.10",
