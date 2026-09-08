@@ -8,11 +8,59 @@
   "project": "staticcanvas/lume",
   "versions": [
     {
-      "version": "0.36.11",
-      "date": "2026-09-08",
+      "version": "0.37.1",
+      "date": "2026-09-09",
       "from": "v0.36.16-release",
-      "to": "616f91ed25c8bd2f78c216cf5af21556f6901b6b",
+      "to": "556758e3b0fa6524a00f7f9c6cff7b9cd879ab50",
       "entries": [
+        {
+          "category": "Added",
+          "type": "feat",
+          "scope": "runtime",
+          "breaking": false,
+          "text": "Add interactive mode, touch dismissal, lifecycle hooks, and selector targets.",
+          "commit": {
+            "short": "556758e",
+            "hash": "556758e3b0fa6524a00f7f9c6cff7b9cd879ab50",
+            "url": "https://gitlab.com/staticcanvas/lume/-/commit/556758e3b0fa6524a00f7f9c6cff7b9cd879ab50"
+          },
+          "author": {
+            "name": "sgkens",
+            "reference": "@sgkens"
+          }
+        },
+        {
+          "category": "Changed",
+          "type": null,
+          "scope": null,
+          "breaking": false,
+          "text": "Remove mermaid chart from readme, kept docs site version.",
+          "commit": {
+            "short": "facc2bc",
+            "hash": "facc2bcc8effdb74fc209bdaa60b0daad7d8fa5a",
+            "url": "https://gitlab.com/staticcanvas/lume/-/commit/facc2bcc8effdb74fc209bdaa60b0daad7d8fa5a"
+          },
+          "author": {
+            "name": null,
+            "reference": "@sgkens"
+          }
+        },
+        {
+          "category": "Changed",
+          "type": null,
+          "scope": null,
+          "breaking": false,
+          "text": "Update release metadata and documenation for v0.36.11.",
+          "commit": {
+            "short": "7109ed5",
+            "hash": "7109ed5fa5654b590ad7c373091ec846ff18c69a",
+            "url": "https://gitlab.com/staticcanvas/lume/-/commit/7109ed5fa5654b590ad7c373091ec846ff18c69a"
+          },
+          "author": {
+            "name": null,
+            "reference": "@sgkens"
+          }
+        },
         {
           "category": "Fixed",
           "type": "fix",
@@ -26,6 +74,77 @@
           },
           "author": {
             "name": "sgkens",
+            "reference": "@sgkens"
+          }
+        },
+        {
+          "category": "Added",
+          "type": null,
+          "scope": null,
+          "breaking": false,
+          "text": "Add opt-in interactive tooltip mode (`interactive: true` / `data-lume-interactive=\"true\"`) with hover grace buffer allowing interaction with tooltip contents ([`src/lume.js`](file:///home/sgkens/devspace/projects/web/_repo/staticcanvas/lume/src/lume.js)).",
+          "commit": null,
+          "author": null
+        },
+        {
+          "category": "Added",
+          "type": null,
+          "scope": null,
+          "breaking": false,
+          "text": "Add lifecycle callback options (`onShow`, `onHide`, `onReposition`) and dispatch semantic DOM custom events (`lume:show`, `lume:hide`) on target triggers.",
+          "commit": null,
+          "author": null
+        },
+        {
+          "category": "Added",
+          "type": null,
+          "scope": null,
+          "breaking": false,
+          "text": "Support CSS selector strings in `lume.show(target)`.",
+          "commit": null,
+          "author": null
+        },
+        {
+          "category": "Fixed",
+          "type": null,
+          "scope": null,
+          "breaking": false,
+          "text": "Add document-level outside touch/click tap-to-dismiss for active hover-mode tooltips on mobile and touch devices.",
+          "commit": null,
+          "author": null
+        },
+        {
+          "category": "Fixed",
+          "type": null,
+          "scope": null,
+          "breaking": false,
+          "text": "Scope `npm run test:bun` and `test:coverage:bun` directly to unit tests (`tests/lume.test.js`) to prevent Bun from loading Playwright specs.",
+          "commit": null,
+          "author": null
+        }
+      ],
+      "included": 9,
+      "excluded_non_version_bump": 2
+    },
+    {
+      "version": "0.36.11",
+      "date": "2026-09-08",
+      "from": "v0.36.16-release",
+      "to": "616f91ed25c8bd2f78c216cf5af21556f6901b6b",
+      "entries": [
+        {
+          "category": "Fixed",
+          "type": null,
+          "scope": null,
+          "breaking": false,
+          "text": "Fix popover positioning and nested scroll event capture.",
+          "commit": {
+            "short": "616f91e",
+            "hash": "616f91ed25c8bd2f78c216cf5af21556f6901b6b",
+            "url": "https://gitlab.com/staticcanvas/lume/-/commit/616f91ed25c8bd2f78c216cf5af21556f6901b6b"
+          },
+          "author": {
+            "name": null,
             "reference": "@sgkens"
           }
         }

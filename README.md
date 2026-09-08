@@ -4,7 +4,7 @@
 
 [![license](https://img.shields.io/gitlab/license/staticcanvas/lume?style=flat-square&logo=gitlab&labelColor=%231c1c1c&color=%230087af&logoColor=%23eb9234)](https://gitlab.com/staticcanvas/lume)
 [![gitlab-pipeline](https://img.shields.io/gitlab/pipeline-status/staticcanvas/lume?style=flat-square&logo=gitlab&labelColor=%231c1c1c&color=%230087af&logoColor=%23eb9234)](https://gitlab.com/staticcanvas/lume/-/pipelines)
-[![codecov](https://codecov.io/gl/staticcanvas/lume/branch/v0.36.11-release/graph/badge.svg?token=RSEZ733CSB)](https://codecov.io/gl/staticcanvas/lume)
+[![codecov](https://codecov.io/gl/staticcanvas/lume/branch/v0.37.1-release/graph/badge.svg?token=RSEZ733CSB)](https://codecov.io/gl/staticcanvas/lume)
 [![documentation](https://img.shields.io/badge/docs-online-0087af?style=flat-square&logo=gitbook&logoColor=eb9234)](https://staticcanvas.gitlab.io/lume)
 [![gitlab-issues](https://img.shields.io/gitlab/issues/open/staticcanvas/lume?style=flat-square&logo=gitlab&labelColor=%231c1c1c&color=%230087af&logoColor=%23eb9234)](https://gitlab.com/staticcanvas/lume/-/work_items?sort=created_date&state=opened&first_page_size=20)
 
@@ -80,6 +80,9 @@
   - [Data Attributes](#data-attributes)
   - [Instance Methods](#instance-methods)
   - [CSS Variables](#css-variables)
+- [Contributing](#contributing)
+  - [Support](#support)
+  - [Links](#links)
   - [License](#license)
 
 </details>
