@@ -17,7 +17,7 @@
 [![jsr-version](https://img.shields.io/jsr/v/%40staticcanvas/lume?style=flat-square&logo=jsr&labelColor=%231c1c1c&color=%230087af&logoColor=%23eb9234)](https://jsr.io/%40staticcanvas/lume)
 [![jsdelivr-hitsperweek](https://img.shields.io/jsdelivr/npm/hw/@staticcanvas/lume?style=flat-square&logo=jsdelivr&labelColor=%231c1c1c&color=%230087af&logoColor=%23eb9234)](https://cdn.jsdelivr.net/package/npm/@staticcanvas/lume)
 
-[![runtime-badge](https://gitlab.com/api/v4/projects/staticcanvas%2FLume/jobs/artifacts/v0.36.16-release/raw/runtime-badge-flat.svg?job=generate-runtime-badge)](https://gitlab.com/api/v4/projects/staticcanvas%2FLume/jobs/artifacts/develop/raw/runtime-badge-flat.svg?job=generate-runtime-badge)
+[![runtime-badge](https://gitlab.com/api/v4/projects/staticcanvas%2FLume/jobs/artifacts/v0.37.1-release/raw/runtime-badge-flat.svg?job=generate-runtime-badge)](https://gitlab.com/api/v4/projects/staticcanvas%2FLume/jobs/artifacts/v0.37.1-release/raw/runtime-badge-flat.svg?job=generate-runtime-badge)
 
 > **Lume** is a lightweight, zero-dependency JavaScript tooltip engine providing mutation-aware DOM lifecycle management, collision detection, and hardware-accelerated positioning.
 
@@ -694,8 +694,8 @@ Run `npm run docs:serve` for local documentation development. It refreshes `docs
 | `autoInit`         | `boolean`                               | `true`                               | Executes initial DOM query and registers MutationObserver automatically.                             |
 | `observeMutations` | `boolean`                               | `true`                               | Binds matching elements added after initialization.                                                  |
 | `interactive`      | `boolean`                               | `false`                              | Enables pointer interaction over tooltip contents with an exit grace period.                         |
-| `onShow`           | `Function`                              | `null`                               | Callback invoked when a tooltip is displayed: `(instance, el, tooltip)`.                            |
-| `onHide`           | `Function`                              | `null`                               | Callback invoked when a tooltip is hidden: `(instance, el, tooltip)`.                               |
+| `onShow`           | `Function`                              | `null`                               | Callback invoked when a tooltip is displayed: `(instance, el, tooltip)`.                             |
+| `onHide`           | `Function`                              | `null`                               | Callback invoked when a tooltip is hidden: `(instance, el, tooltip)`.                                |
 | `onReposition`     | `Function`                              | `null`                               | Callback invoked on coordinate recalculation: `(instance, details)`.                                 |
 
 ### **Data Attributes**
@@ -719,13 +719,13 @@ Run `npm run docs:serve` for local documentation development. It refreshes `docs
 
 ### **Instance Methods**
 
-| Method         | Parameters                 | Return Type | Description                                                               |
-| :------------- | :------------------------- | :---------- | :------------------------------------------------------------------------ |
-| `init()`       | None                       | `void`      | Scans the container and binds matching selector elements.                 |
-| `show(target)` | `target: HTMLElement \| string` | `void` | Activates and positions tooltip for the given target element or selector. |
-| `hide()`       | None                       | `void`      | Hides active tooltip and unbinds scroll/resize listeners.                 |
-| `reposition()` | None                       | `void`      | Recalculates bounding rect coordinates and applies hardware transforms.   |
-| `destroy()`    | None                       | `void`      | Disconnects observers, unbinds all events, and removes tooltip DOM nodes. |
+| Method         | Parameters                      | Return Type | Description                                                               |
+| :------------- | :------------------------------ | :---------- | :------------------------------------------------------------------------ |
+| `init()`       | None                            | `void`      | Scans the container and binds matching selector elements.                 |
+| `show(target)` | `target: HTMLElement \| string` | `void`      | Activates and positions tooltip for the given target element or selector. |
+| `hide()`       | None                            | `void`      | Hides active tooltip and unbinds scroll/resize listeners.                 |
+| `reposition()` | None                            | `void`      | Recalculates bounding rect coordinates and applies hardware transforms.   |
+| `destroy()`    | None                            | `void`      | Disconnects observers, unbinds all events, and removes tooltip DOM nodes. |
 
 ### **CSS Variables**
 
