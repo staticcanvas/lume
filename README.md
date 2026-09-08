@@ -4,7 +4,7 @@
 
 [![license](https://img.shields.io/gitlab/license/staticcanvas/lume?style=flat-square&logo=gitlab&labelColor=%231c1c1c&color=%230087af&logoColor=%23eb9234)](https://gitlab.com/staticcanvas/lume)
 [![gitlab-pipeline](https://img.shields.io/gitlab/pipeline-status/staticcanvas/lume?style=flat-square&logo=gitlab&labelColor=%231c1c1c&color=%230087af&logoColor=%23eb9234)](https://gitlab.com/staticcanvas/lume/-/pipelines)
-[![codecov](https://codecov.io/gl/staticcanvas/lume/branch/v0.36.11-release/graph/badge.svg?token=RSEZ733CSB)](https://codecov.io/gl/staticcanvas/lume)
+[![codecov](https://codecov.io/gl/staticcanvas/lume/branch/v0.37.1-release/graph/badge.svg?token=RSEZ733CSB)](https://codecov.io/gl/staticcanvas/lume)
 [![documentation](https://img.shields.io/badge/docs-online-0087af?style=flat-square&logo=gitbook&logoColor=eb9234)](https://staticcanvas.gitlab.io/lume)
 [![gitlab-issues](https://img.shields.io/gitlab/issues/open/staticcanvas/lume?style=flat-square&logo=gitlab&labelColor=%231c1c1c&color=%230087af&logoColor=%23eb9234)](https://gitlab.com/staticcanvas/lume/-/work_items?sort=created_date&state=opened&first_page_size=20)
 
@@ -80,6 +80,9 @@
   - [Data Attributes](#data-attributes)
   - [Instance Methods](#instance-methods)
   - [CSS Variables](#css-variables)
+- [Contributing](#contributing)
+  - [Support](#support)
+  - [Links](#links)
   - [License](#license)
 
 </details>
@@ -126,20 +129,6 @@ decision matrix and feature comparison: [Comparison guide](https://staticcanvas.
 ## **Architecture**
 
 Lume operates as a singleton or instance-based manager that binds declarative HTML5 data attributes to viewport-aware positioning routines. DOM additions and removals are intercepted using a `MutationObserver` to prevent memory leaks and orphan tooltip instances.
-
-```mermaid
-flowchart TD
-    A[Trigger Event: mouseenter / focus] --> B[Resolve Data Attributes]
-    B --> C[Check Reusable Tooltip Element]
-    C --> D[Calculate Target & Viewport Coordinates]
-    D --> E{Collision Detected?}
-    E -- Yes --> F[Invert Direction Vector]
-    E -- No --> G[Maintain Preferred Direction]
-    F --> H[Apply translate3d Coordinates]
-    G --> H
-    H --> I[Attach Passive Scroll & Resize Listeners]
-    I --> J[Set aria-hidden false & lume-active class]
-```
 
 ---
 
@@ -354,7 +343,7 @@ Or via HTML:
 
 ## **Practical Examples**
 
-### 1. Declarative Markup
+### **1. Declarative Markup**
 
 #### Basic Tooltip
 
@@ -462,7 +451,7 @@ new Lume({ allowHTML: true });
 
 ---
 
-### 2. Programmatic Control
+### **2. Programmatic Control**
 
 You can manually trigger, reposition, hide, or destroy tooltips programmatically.
 
@@ -493,7 +482,7 @@ lume.destroy();
 
 ---
 
-### 3. Dynamic DOM & SPA Lifecycle
+### **3. Dynamic DOM & SPA Lifecycle**
 
 Lume uses `MutationObserver` to automatically observe dynamically created elements and cleans up ghost popovers when triggers are removed.
 
@@ -532,7 +521,7 @@ export function App() {
 }
 ```
 
-#### Vue 3 Integration
+#### **Vue 3 Integration**
 
 ```vue
 <script setup>
@@ -558,7 +547,7 @@ onUnmounted(() => {
 
 ---
 
-### 4. Theming Recipes
+### **4. Theming Recipes**
 
 #### Global Custom Theme
 
@@ -596,7 +585,7 @@ Override CSS custom properties on `:root` or `.lume-tooltip`:
 
 ---
 
-### 5. Custom Animation Recipes
+### **5. Custom Animation Recipes**
 
 #### Smooth Scale & Fade In
 
@@ -628,7 +617,7 @@ Override CSS custom properties on `:root` or `.lume-tooltip`:
 
 Repository automation is stored under [`tools/`](tools/). The scripts support CI release metadata, generated badges, and repeatable repository maintenance.
 
-### Repository metadata automation
+### **Repository metadata automation**
 
 [`rivet`](https://gitlab.com/staticcanvas/rivet) is installed as an ignored repository-local checkout by the tracked `rivet.ps1` launcher. The launcher clones rivet when absent and forwards commands with Lume selected as the consuming repository. Rivet calculates versions from Conventional Commits, synchronizes manifests and README metadata, generates release documents, offers reviewed commits, and can synchronize GitLab metadata.
 
@@ -680,7 +669,7 @@ Run `npm run docs:serve` for local documentation development. It refreshes `docs
 
 ## **API Reference**
 
-### Constructor Options
+### **Constructor Options**
 
 | Key                | Type                                    | Default                              | Description                                                                                          |
 | :----------------- | :-------------------------------------- | :----------------------------------- | :--------------------------------------------------------------------------------------------------- |
@@ -704,36 +693,41 @@ Run `npm run docs:serve` for local documentation development. It refreshes `docs
 | `padding`          | `number`                                | `10`                                 | Minimum distance from the positioning boundary.                                                      |
 | `autoInit`         | `boolean`                               | `true`                               | Executes initial DOM query and registers MutationObserver automatically.                             |
 | `observeMutations` | `boolean`                               | `true`                               | Binds matching elements added after initialization.                                                  |
+| `interactive`      | `boolean`                               | `false`                              | Enables pointer interaction over tooltip contents with an exit grace period.                         |
+| `onShow`           | `Function`                              | `null`                               | Callback invoked when a tooltip is displayed: `(instance, el, tooltip)`.                            |
+| `onHide`           | `Function`                              | `null`                               | Callback invoked when a tooltip is hidden: `(instance, el, tooltip)`.                               |
+| `onReposition`     | `Function`                              | `null`                               | Callback invoked on coordinate recalculation: `(instance, details)`.                                 |
 
-### Data Attributes
+### **Data Attributes**
 
-| Attribute             | Type                      | Default                   | Description                                                                          |
-| :-------------------- | :------------------------ | :------------------------ | :----------------------------------------------------------------------------------- |
-| `data-lume`           | `string`                  | `""`                      | Primary plain-text tooltip content.                                                  |
-| `data-lume-content`   | `string`                  | `""`                      | Explicit content source; rendered as text with tokens unless `allowHTML` is enabled. |
-| `data-lume-title`     | `string`                  | `""`                      | Optional header title text rendered inside `.lume-header`.                           |
-| `data-lume-icon`      | `string`                  | `""`                      | Optional application-owned SVG URL rendered before the title.                        |
-| `data-lume-align`     | `left \| center \| right` | `center`                  | Horizontal alignment for top and bottom placement.                                   |
-| `data-lume-direction` | `string`                  | `"top"`                   | Preferred placement: `"auto"`, `"top"`, `"bottom"`, `"left"`, or `"right"`.          |
-| `data-lume-priority`  | `string`                  | `"top,bottom,right,left"` | Comma-separated fallback order used by `auto` and smart collision handling.          |
-| `data-lume-offset`    | `number`                  | `14`                      | Per-element pixel offset distance override.                                          |
-| `data-lume-class`     | `string`                  | `""`                      | Per-element custom CSS class override.                                               |
-| `data-lume-action`    | `hover \| click`          | `hover`                   | Per-element hover/focus or click/tap activation.                                     |
-| `data-lume-motion`    | Preset                    | `fade`                    | Per-element motion override.                                                         |
-| `data-lume-intensity` | `number`                  | `1`                       | Per-element motion intensity from `0` through `3`.                                   |
-| `data-lume-smart`     | `boolean`                 | `true`                    | Per-element collision detection override.                                            |
+| Attribute               | Type                      | Default                   | Description                                                                          |
+| :---------------------- | :------------------------ | :------------------------ | :----------------------------------------------------------------------------------- |
+| `data-lume`             | `string`                  | `""`                      | Primary plain-text tooltip content.                                                  |
+| `data-lume-content`     | `string`                  | `""`                      | Explicit content source; rendered as text with tokens unless `allowHTML` is enabled. |
+| `data-lume-title`       | `string`                  | `""`                      | Optional header title text rendered inside `.lume-header`.                           |
+| `data-lume-icon`        | `string`                  | `""`                      | Optional application-owned SVG URL rendered before the title.                        |
+| `data-lume-align`       | `left \| center \| right` | `center`                  | Horizontal alignment for top and bottom placement.                                   |
+| `data-lume-direction`   | `string`                  | `"top"`                   | Preferred placement: `"auto"`, `"top"`, `"bottom"`, `"left"`, or `"right"`.          |
+| `data-lume-priority`    | `string`                  | `"top,bottom,right,left"` | Comma-separated fallback order used by `auto` and smart collision handling.          |
+| `data-lume-offset`      | `number`                  | `14`                      | Per-element pixel offset distance override.                                          |
+| `data-lume-class`       | `string`                  | `""`                      | Per-element custom CSS class override.                                               |
+| `data-lume-action`      | `hover \| click`          | `hover`                   | Per-element hover/focus or click/tap activation.                                     |
+| `data-lume-interactive` | `boolean`                 | `false`                   | Per-element interactive hover override (`"true"` allows tooltip selection/clicks).   |
+| `data-lume-motion`      | Preset                    | `fade`                    | Per-element motion override.                                                         |
+| `data-lume-intensity`   | `number`                  | `1`                       | Per-element motion intensity from `0` through `3`.                                   |
+| `data-lume-smart`       | `boolean`                 | `true`                    | Per-element collision detection override.                                            |
 
-### Instance Methods
+### **Instance Methods**
 
-| Method         | Parameters        | Return Type | Description                                                               |
-| :------------- | :---------------- | :---------- | :------------------------------------------------------------------------ |
-| `init()`       | None              | `void`      | Scans the container and binds matching selector elements.                 |
-| `show(el)`     | `el: HTMLElement` | `void`      | Activates and positions tooltip for the given target element.             |
-| `hide()`       | None              | `void`      | Hides active tooltip and unbinds scroll/resize listeners.                 |
-| `reposition()` | None              | `void`      | Recalculates bounding rect coordinates and applies hardware transforms.   |
-| `destroy()`    | None              | `void`      | Disconnects observers, unbinds all events, and removes tooltip DOM nodes. |
+| Method         | Parameters                 | Return Type | Description                                                               |
+| :------------- | :------------------------- | :---------- | :------------------------------------------------------------------------ |
+| `init()`       | None                       | `void`      | Scans the container and binds matching selector elements.                 |
+| `show(target)` | `target: HTMLElement \| string` | `void` | Activates and positions tooltip for the given target element or selector. |
+| `hide()`       | None                       | `void`      | Hides active tooltip and unbinds scroll/resize listeners.                 |
+| `reposition()` | None                       | `void`      | Recalculates bounding rect coordinates and applies hardware transforms.   |
+| `destroy()`    | None                       | `void`      | Disconnects observers, unbinds all events, and removes tooltip DOM nodes. |
 
-### CSS Variables
+### **CSS Variables**
 
 | Variable             | Default                                                                    | Description                                             |
 | :------------------- | :------------------------------------------------------------------------- | :------------------------------------------------------ |
@@ -750,6 +744,29 @@ Run `npm run docs:serve` for local documentation development. It refreshes `docs
 | `--lume-max-width`   | `280px`                                                                    | Maximum container width before word wrapping.           |
 
 ---
+
+## **Contributing**
+
+Feel free to contribute! Fork the repo and submit a **merge request** with your improvements. Or, open an **issue** with the `enhancement` tag to discuss ideas.
+
+1. Fork the Project and clone it: `git clone https://gitlab.com/staticcanvas/lume.git`
+2. Switch to dev and create your branch: `git checkout develop; git checkout -b feature/AmazingFeature`
+3. Commit your changes: `git commit -m 'feat: New Feature'`
+4. Push to the branch: `git push origin feature/AmazingFeature`
+5. Open a Merge Request:
+   [<img src="https://img.shields.io/badge/Open_Merge_Request-gitlab-orange?style=for-the-badge&logo=gitlab">](https://gitlab.com/staticcanvas/lume/-/merge_requests/new)
+
+### **Support**
+
+- 📝 [Documentation](https://staticcanvas.gitlab.io/lume)
+- 🐛 [Issue Tracker](https://gitlab.com/staticcanvas/lume/-/issues)
+- 💬 [Discussions](https://gitlab.com/staticcanvas/lume/-/issues)
+
+### **Links**
+
+- [GitLab Repository](https://gitlab.com/staticcanvas/lume)
+- [Issue Tracker](https://gitlab.com/staticcanvas/lume/-/issues)
+- [npm Package](https://www.npmjs.com/package/@staticcanvas/lume)
 
 ### **License**
 

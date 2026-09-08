@@ -160,6 +160,10 @@
   --lume-motion-scale: 1;
 }
 
+.lume-tooltip.lume-interactive.lume-active {
+  pointer-events: auto;
+}
+
 /* Prime the first measured position without animating from the origin. */
 .lume-tooltip.lume-positioning {
   transition: none !important;
