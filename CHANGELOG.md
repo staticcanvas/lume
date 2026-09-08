@@ -5,11 +5,21 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.36.11]
+
+> 2026-09-08
+
+<!-- rivet:changelog:start -->
+
+### Fixed
+
+- Fix popover positioning and nested scroll event capture. ([616f91e](https://gitlab.com/staticcanvas/lume/-/commit/616f91ed25c8bd2f78c216cf5af21556f6901b6b) — @sgkens)
+
+<!-- rivet:changelog:end -->
+
 ## [0.36.16]
 
 > 2026-09-04
-
-<!-- rivet:changelog:start -->
 
 ### Changed
 
@@ -37,8 +47,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Scope vitest to tests/ so it stops collecting Playwright specs. ([4e8086a](https://gitlab.com/staticcanvas/lume/-/commit/4e8086ada3d708afeae863d0504dc4550962cf2b) — @sgkens)
 - Point JSR at the hand-written lume.d.ts to eliminate slow types. ([acc7c9e](https://gitlab.com/staticcanvas/lume/-/commit/acc7c9e9bcfb38a778c91a01364dd82167e18f33) — @sgkens)
 - Guard release notes generation against empty output. ([356b022](https://gitlab.com/staticcanvas/lume/-/commit/356b02253facceb628a94cc4ecbc44784c1d4ca3) — @sgkens)
-
-<!-- rivet:changelog:end -->
 
 ## [0.36.10]
 

@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="stylesheet" href="/src/lume.css" />
+    <style>
+      body {
+        min-block-size: 2600px;
+        min-inline-size: 2200px;
+      }
+
+      #document-trigger {
+        margin-block-start: 1100px;
+        margin-inline-start: 1200px;
+      }
+
+      .scroller {
+        block-size: 260px;
+        inline-size: 420px;
+        margin-block-start: 180px;
+        overflow: auto;
+      }
+
+      .scroller-content {
+        block-size: 900px;
+        inline-size: 1200px;
+        position: relative;
+      }
+
+      #nested-trigger {
+        inset-block-start: 600px;
+        inset-inline-start: 760px;
+        position: absolute;
+      }
+    </style>
+  </head>
+  <body>
+    <button
+      id="document-trigger"
+      data-lume
+      data-lume-class="scroll-test-theme"
+      data-lume-content="Document scroll test"
+      data-lume-direction="bottom"
+      data-lume-motion="none"
+    >
+      Document trigger
+    </button>
+
+    <div class="scroller" id="scroller">
+      <div class="scroller-content">
+        <button
+          id="nested-trigger"
+          data-lume
+          data-lume-content="Nested scroll test"
+          data-lume-direction="bottom"
+          data-lume-motion="none"
+        >
+          Nested trigger
+        </button>
+      </div>
+    </div>
+
+    <script type="module">
+      import { Lume } from '/src/lume.js';
+
+      window.lume = new Lume({ smart: false });
+      window.lumeReady = true;
+    </script>
+  </body>
+</html>

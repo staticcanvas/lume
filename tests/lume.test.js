@@ -3,8 +3,12 @@
  */
 
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { Lume } from '../src/lume.js';
 import { createLumeMetrics } from '../src/lume-metrics.js';
+
+const lumeStyles = readFileSync(resolve('src/lume.css'), 'utf8');
 
 describe('Lume Tooltip Engine', () => {
   let lumeInstance = null;
@@ -321,6 +325,67 @@ describe('Lume Tooltip Engine', () => {
     frameCallbacks[0]();
     expect(reposition).toHaveBeenCalledTimes(1);
     requestFrame.mockRestore();
+  });
+
+  it('should capture non-bubbling scroll events from nested containers', () => {
+    const scroller = document.createElement('div');
+    const btn = document.createElement('button');
+    btn.setAttribute('data-lume', 'Nested scroll tooltip');
+    scroller.appendChild(btn);
+    document.body.appendChild(scroller);
+
+    const frameCallbacks = [];
+    const requestFrame = vi
+      .spyOn(window, 'requestAnimationFrame')
+      .mockImplementation((callback) => {
+        frameCallbacks.push(callback);
+        return frameCallbacks.length;
+      });
+    lumeInstance = new Lume();
+    lumeInstance.show(btn);
+    const reposition = vi.spyOn(lumeInstance, 'reposition');
+
+    scroller.dispatchEvent(new Event('scroll', { bubbles: false }));
+    scroller.dispatchEvent(new Event('scroll', { bubbles: false }));
+
+    expect(requestFrame).toHaveBeenCalledTimes(1);
+    frameCallbacks[0]();
+    expect(reposition).toHaveBeenCalledTimes(1);
+    requestFrame.mockRestore();
+  });
+
+  it('should remove the capturing scroll listener and cancel a pending frame on hide', () => {
+    const btn = document.createElement('button');
+    btn.setAttribute('data-lume', 'Scroll cleanup tooltip');
+    document.body.appendChild(btn);
+
+    const removeListener = vi.spyOn(window, 'removeEventListener');
+    const requestFrame = vi.spyOn(window, 'requestAnimationFrame').mockReturnValue(42);
+    const cancelFrame = vi.spyOn(window, 'cancelAnimationFrame').mockImplementation(() => {});
+    lumeInstance = new Lume();
+    lumeInstance.show(btn);
+    window.dispatchEvent(new Event('scroll'));
+
+    lumeInstance.hide();
+
+    expect(removeListener).toHaveBeenCalledWith('scroll', lumeInstance._scrollRef, {
+      capture: true,
+    });
+    expect(cancelFrame).toHaveBeenCalledWith(42);
+    expect(lumeInstance._repositionFrame).toBeNull();
+    removeListener.mockRestore();
+    requestFrame.mockRestore();
+    cancelFrame.mockRestore();
+  });
+
+  it('should keep Popover API tooltips fixed without theme overrides', () => {
+    expect(lumeStyles).toMatch(
+      /\.lume-tooltip:popover-open,\s*\.lume-tooltip\[popover\]\s*\{[^}]*position:\s*fixed;/,
+    );
+
+    const themeRule = lumeStyles.match(/\.lume-tooltip\[class\*='lume-'\]\s*\{([^}]*)\}/);
+    expect(themeRule).not.toBeNull();
+    expect(themeRule[1]).not.toMatch(/position\s*:/);
   });
 
   it('should support direction attributes', () => {

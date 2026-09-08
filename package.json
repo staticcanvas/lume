@@ -1,6 +1,6 @@
 {
   "name": "@staticcanvas/lume",
-  "version": "0.36.16",
+  "version": "0.36.11",
   "description": "Zero-dependency contextual tooltip engine with smart collision detection and DOM mutation awareness.",
   "type": "module",
   "main": "./dist/lume.cjs",
@@ -48,6 +48,7 @@
     "lint:fix": "eslint . --fix",
     "format": "prettier --write .",
     "test": "vitest run",
+    "test:browser": "playwright test --config tests/browser/playwright.config.mjs",
     "test:coverage": "vitest run --coverage",
     "test:bun": "bun test",
     "test:coverage:bun": "bun test --coverage",

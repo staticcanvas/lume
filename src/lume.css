@@ -109,6 +109,7 @@
    document's scroll height. */
 .lume-tooltip:popover-open,
 .lume-tooltip[popover] {
+  position: fixed;
   margin: 0;
   top: 0;
   right: auto;
@@ -126,7 +127,6 @@
   --lume-muted-safe: color-mix(in srgb, var(--lume-text) 72%, var(--lume-bg) 28%);
   --lume-faint-safe: color-mix(in srgb, var(--lume-text) 58%, var(--lume-bg) 42%);
   --lume-accent-safe: color-mix(in srgb, var(--lume-text) 76%, var(--lume-accent) 24%);
-  position: absolute;
 }
 
 .lume-tooltip[class*='lume-']::before {
