@@ -14,6 +14,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - Add interactive mode, touch dismissal, lifecycle hooks, and selector targets. ([556758e](https://gitlab.com/staticcanvas/lume/-/commit/556758e3b0fa6524a00f7f9c6cff7b9cd879ab50) — @sgkens)
+- Add opt-in interactive tooltip mode (`interactive: true` / `data-lume-interactive="true"`) with hover grace buffer allowing interaction with tooltip contents ([`src/lume.js`](file:///home/sgkens/devspace/projects/web/_repo/staticcanvas/lume/src/lume.js)).
+- Add lifecycle callback options (`onShow`, `onHide`, `onReposition`) and dispatch semantic DOM custom events (`lume:show`, `lume:hide`) on target triggers.
+- Support CSS selector strings in `lume.show(target)`.
 
 ### Changed
 
@@ -23,19 +26,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 
 - Fix popover positioning and nested scroll event capture. ([616f91e](https://gitlab.com/staticcanvas/lume/-/commit/616f91ed25c8bd2f78c216cf5af21556f6901b6b) — @sgkens)
-
-<!-- rivet:changelog:end -->
-
-### Added
-
-- Add opt-in interactive tooltip mode (`interactive: true` / `data-lume-interactive="true"`) with hover grace buffer allowing interaction with tooltip contents ([`src/lume.js`](file:///home/sgkens/devspace/projects/web/_repo/staticcanvas/lume/src/lume.js)).
-- Add lifecycle callback options (`onShow`, `onHide`, `onReposition`) and dispatch semantic DOM custom events (`lume:show`, `lume:hide`) on target triggers.
-- Support CSS selector strings in `lume.show(target)`.
-
-### Fixed
-
 - Add document-level outside touch/click tap-to-dismiss for active hover-mode tooltips on mobile and touch devices.
 - Scope `npm run test:bun` and `test:coverage:bun` directly to unit tests (`tests/lume.test.js`) to prevent Bun from loading Playwright specs.
+
+<!-- rivet:changelog:end -->
 
 ## [0.36.11]
 
