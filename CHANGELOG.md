@@ -5,17 +5,45 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [0.36.11]
+## [0.37.1]
 
-> 2026-09-08
+> 2026-09-09
 
 <!-- rivet:changelog:start -->
+
+### Added
+
+- Add interactive mode, touch dismissal, lifecycle hooks, and selector targets. ([556758e](https://gitlab.com/staticcanvas/lume/-/commit/556758e3b0fa6524a00f7f9c6cff7b9cd879ab50) — @sgkens)
+
+### Changed
+
+- Remove mermaid chart from readme, kept docs site version. ([facc2bc](https://gitlab.com/staticcanvas/lume/-/commit/facc2bcc8effdb74fc209bdaa60b0daad7d8fa5a) — @sgkens)
+- Update release metadata and documenation for v0.36.11. ([7109ed5](https://gitlab.com/staticcanvas/lume/-/commit/7109ed5fa5654b590ad7c373091ec846ff18c69a) — @sgkens)
 
 ### Fixed
 
 - Fix popover positioning and nested scroll event capture. ([616f91e](https://gitlab.com/staticcanvas/lume/-/commit/616f91ed25c8bd2f78c216cf5af21556f6901b6b) — @sgkens)
 
 <!-- rivet:changelog:end -->
+
+### Added
+
+- Add opt-in interactive tooltip mode (`interactive: true` / `data-lume-interactive="true"`) with hover grace buffer allowing interaction with tooltip contents ([`src/lume.js`](file:///home/sgkens/devspace/projects/web/_repo/staticcanvas/lume/src/lume.js)).
+- Add lifecycle callback options (`onShow`, `onHide`, `onReposition`) and dispatch semantic DOM custom events (`lume:show`, `lume:hide`) on target triggers.
+- Support CSS selector strings in `lume.show(target)`.
+
+### Fixed
+
+- Add document-level outside touch/click tap-to-dismiss for active hover-mode tooltips on mobile and touch devices.
+- Scope `npm run test:bun` and `test:coverage:bun` directly to unit tests (`tests/lume.test.js`) to prevent Bun from loading Playwright specs.
+
+## [0.36.11]
+
+> 2026-09-08
+
+### Fixed
+
+- Fix popover positioning and nested scroll event capture. ([616f91e](https://gitlab.com/staticcanvas/lume/-/commit/616f91ed25c8bd2f78c216cf5af21556f6901b6b) — @sgkens)
 
 ## [0.36.16]
 

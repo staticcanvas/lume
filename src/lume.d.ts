@@ -87,6 +87,34 @@ export interface LumeOptions {
    * @default true
    */
   observeMutations?: boolean;
+  /**
+   * Allow interactive pointer events over tooltip contents with hover grace.
+   * @default false
+   */
+  interactive?: boolean;
+  /**
+   * Callback invoked when a tooltip is displayed.
+   */
+  onShow?: ((instance: Lume, el: HTMLElement, tooltip: HTMLElement | null) => void) | null;
+  /**
+   * Callback invoked when a tooltip is hidden.
+   */
+  onHide?: ((instance: Lume, el: HTMLElement, tooltip: HTMLElement | null) => void) | null;
+  /**
+   * Callback invoked when tooltip coordinates are recalculated.
+   */
+  onReposition?:
+    | ((
+        instance: Lume,
+        details: {
+          direction: 'top' | 'bottom' | 'left' | 'right';
+          x: number;
+          y: number;
+          arrowX: number;
+          arrowY: number;
+        }
+      ) => void)
+    | null;
 }
 
 export interface LumeElementConfig {
@@ -106,6 +134,7 @@ export interface LumeElementConfig {
   motionIntensity: number;
   action: 'hover' | 'click';
   smart: boolean;
+  interactive: boolean;
 }
 
 export class Lume {
@@ -120,7 +149,7 @@ export class Lume {
   /** Schedules a single animation-frame position update. */
   requestReposition(): void;
   reposition(activate?: boolean): void;
-  show(el: HTMLElement): void;
+  show(target: HTMLElement | string): void;
   update(el: HTMLElement, values: Partial<LumeElementConfig>): void;
   hide(): void;
   destroy(): void;
