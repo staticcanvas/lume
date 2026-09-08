@@ -122,6 +122,12 @@
       "description": "Repository cleanup, refactors, dependency housekeeping, and maintenance.",
       "color": "#adb5bd",
       "textColor": "#1c1c1c"
+    },
+    {
+      "name": "bug",
+      "description": "Bug reports, issue tracking, and bug resolution.",
+      "color": "#dc3545",
+      "textColor": "#FFFFFF"
     }
   ]
 }

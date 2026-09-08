@@ -888,7 +888,7 @@ export class Lume {
       this._resizeObserver.observe(el);
     }
 
-    window.addEventListener('scroll', this._scrollRef, { passive: true });
+    window.addEventListener('scroll', this._scrollRef, { passive: true, capture: true });
     window.addEventListener('resize', this._scrollRef, { passive: true });
   }
 
@@ -959,7 +959,7 @@ export class Lume {
     }
     this.activeEl?.removeAttribute('aria-describedby');
     if (typeof window !== 'undefined') {
-      window.removeEventListener('scroll', this._scrollRef);
+      window.removeEventListener('scroll', this._scrollRef, { capture: true });
       window.removeEventListener('resize', this._scrollRef);
     }
     if (this._repositionFrame !== null && typeof window !== 'undefined') {
