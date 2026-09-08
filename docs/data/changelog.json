@@ -8,10 +8,10 @@
   "project": "staticcanvas/lume",
   "versions": [
     {
-      "version": "0.37.1",
-      "date": "2026-09-09",
-      "from": "v0.36.16-release",
-      "to": "556758e3b0fa6524a00f7f9c6cff7b9cd879ab50",
+      "version": "unreleased",
+      "date": null,
+      "from": "60ce62f",
+      "to": "b6ba816389702690ad1d04dc52a276bb5504690e",
       "entries": [
         {
           "category": "Added",
@@ -26,6 +26,54 @@
           },
           "author": {
             "name": "sgkens",
+            "reference": "@sgkens"
+          }
+        },
+        {
+          "category": "Changed",
+          "type": null,
+          "scope": null,
+          "breaking": false,
+          "text": "Update readme shields.io badge semver pointer.",
+          "commit": {
+            "short": "b6ba816",
+            "hash": "b6ba816389702690ad1d04dc52a276bb5504690e",
+            "url": "https://gitlab.com/staticcanvas/lume/-/commit/b6ba816389702690ad1d04dc52a276bb5504690e"
+          },
+          "author": {
+            "name": null,
+            "reference": "@sgkens"
+          }
+        },
+        {
+          "category": "Changed",
+          "type": null,
+          "scope": null,
+          "breaking": false,
+          "text": "Correct changelog.",
+          "commit": {
+            "short": "8476d37",
+            "hash": "8476d37ff5806360b9c4fd92104748decf503f08",
+            "url": "https://gitlab.com/staticcanvas/lume/-/commit/8476d37ff5806360b9c4fd92104748decf503f08"
+          },
+          "author": {
+            "name": null,
+            "reference": "@sgkens"
+          }
+        },
+        {
+          "category": "Changed",
+          "type": null,
+          "scope": null,
+          "breaking": false,
+          "text": "Update release metadata and documenation for v0.37.1.",
+          "commit": {
+            "short": "28a2079",
+            "hash": "28a2079e65bd0f6d086b30ffb05e00e2a9a2b962",
+            "url": "https://gitlab.com/staticcanvas/lume/-/commit/28a2079e65bd0f6d086b30ffb05e00e2a9a2b962"
+          },
+          "author": {
+            "name": null,
             "reference": "@sgkens"
           }
         },
@@ -76,55 +124,10 @@
             "name": "sgkens",
             "reference": "@sgkens"
           }
-        },
-        {
-          "category": "Added",
-          "type": null,
-          "scope": null,
-          "breaking": false,
-          "text": "Add opt-in interactive tooltip mode (`interactive: true` / `data-lume-interactive=\"true\"`) with hover grace buffer allowing interaction with tooltip contents ([`src/lume.js`](file:///home/sgkens/devspace/projects/web/_repo/staticcanvas/lume/src/lume.js)).",
-          "commit": null,
-          "author": null
-        },
-        {
-          "category": "Added",
-          "type": null,
-          "scope": null,
-          "breaking": false,
-          "text": "Add lifecycle callback options (`onShow`, `onHide`, `onReposition`) and dispatch semantic DOM custom events (`lume:show`, `lume:hide`) on target triggers.",
-          "commit": null,
-          "author": null
-        },
-        {
-          "category": "Added",
-          "type": null,
-          "scope": null,
-          "breaking": false,
-          "text": "Support CSS selector strings in `lume.show(target)`.",
-          "commit": null,
-          "author": null
-        },
-        {
-          "category": "Fixed",
-          "type": null,
-          "scope": null,
-          "breaking": false,
-          "text": "Add document-level outside touch/click tap-to-dismiss for active hover-mode tooltips on mobile and touch devices.",
-          "commit": null,
-          "author": null
-        },
-        {
-          "category": "Fixed",
-          "type": null,
-          "scope": null,
-          "breaking": false,
-          "text": "Scope `npm run test:bun` and `test:coverage:bun` directly to unit tests (`tests/lume.test.js`) to prevent Bun from loading Playwright specs.",
-          "commit": null,
-          "author": null
         }
       ],
-      "included": 9,
-      "excluded_non_version_bump": 2
+      "included": 7,
+      "excluded_non_version_bump": 5
     },
     {
       "version": "0.36.11",
@@ -3459,80 +3462,6 @@
         }
       ],
       "included": 29,
-      "excluded_non_version_bump": 0
-    },
-    {
-      "version": "unreleased",
-      "date": null,
-      "from": "v0.36.1-release",
-      "to": "b684c825646c07b8b7abb71558fff39d65d93487",
-      "entries": [
-        {
-          "category": "Changed",
-          "type": null,
-          "scope": null,
-          "breaking": false,
-          "text": "Migrate glmeta tooling to rivet and update changelog.",
-          "commit": {
-            "short": "bb35896",
-            "hash": "bb35896205b39edc33cc15bce1b0af3de6c61621",
-            "url": "https://gitlab.com/staticcanvas/lume/-/commit/bb35896205b39edc33cc15bce1b0af3de6c61621"
-          },
-          "author": {
-            "name": null,
-            "reference": "@sgkens"
-          }
-        },
-        {
-          "category": "Changed",
-          "type": null,
-          "scope": null,
-          "breaking": false,
-          "text": "Resolve bundle paths dynamically in release validation scripts.",
-          "commit": {
-            "short": "66b278e",
-            "hash": "66b278ef7c109cca9ad65625812bdad13938a95e",
-            "url": "https://gitlab.com/staticcanvas/lume/-/commit/66b278ef7c109cca9ad65625812bdad13938a95e"
-          },
-          "author": {
-            "name": null,
-            "reference": "@sgkens"
-          }
-        },
-        {
-          "category": "Changed",
-          "type": null,
-          "scope": null,
-          "breaking": false,
-          "text": "Provide user card template and separate text and html mode buffers.",
-          "commit": {
-            "short": "c897e74",
-            "hash": "c897e7431f262fe117215335ae6cd63f13937cb7",
-            "url": "https://gitlab.com/staticcanvas/lume/-/commit/c897e7431f262fe117215335ae6cd63f13937cb7"
-          },
-          "author": {
-            "name": null,
-            "reference": "@sgkens"
-          }
-        },
-        {
-          "category": "Fixed",
-          "type": null,
-          "scope": null,
-          "breaking": false,
-          "text": "Defensively handle nil commit and author metadata in changelog shortcode.",
-          "commit": {
-            "short": "b684c82",
-            "hash": "b684c825646c07b8b7abb71558fff39d65d93487",
-            "url": "https://gitlab.com/staticcanvas/lume/-/commit/b684c825646c07b8b7abb71558fff39d65d93487"
-          },
-          "author": {
-            "name": null,
-            "reference": "@sgkens"
-          }
-        }
-      ],
-      "included": 4,
       "excluded_non_version_bump": 0
     }
   ]

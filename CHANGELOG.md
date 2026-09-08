@@ -5,7 +5,7 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [0.37.1]
+## [v0.37.1]
 
 > 2026-09-09
 
@@ -14,30 +14,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - Add interactive mode, touch dismissal, lifecycle hooks, and selector targets. ([556758e](https://gitlab.com/staticcanvas/lume/-/commit/556758e3b0fa6524a00f7f9c6cff7b9cd879ab50) — @sgkens)
-- Add opt-in interactive tooltip mode (`interactive: true` / `data-lume-interactive="true"`) with hover grace buffer allowing interaction with tooltip contents ([`src/lume.js`](file:///home/sgkens/devspace/projects/web/_repo/staticcanvas/lume/src/lume.js)).
-- Add lifecycle callback options (`onShow`, `onHide`, `onReposition`) and dispatch semantic DOM custom events (`lume:show`, `lume:hide`) on target triggers.
-- Support CSS selector strings in `lume.show(target)`.
 
 ### Changed
 
+- Update readme shields.io badge semver pointer. ([b6ba816](https://gitlab.com/staticcanvas/lume/-/commit/b6ba816389702690ad1d04dc52a276bb5504690e) — @sgkens)
+- Correct changelog. ([8476d37](https://gitlab.com/staticcanvas/lume/-/commit/8476d37ff5806360b9c4fd92104748decf503f08) — @sgkens)
+- Update release metadata and documenation for v0.37.1. ([28a2079](https://gitlab.com/staticcanvas/lume/-/commit/28a2079e65bd0f6d086b30ffb05e00e2a9a2b962) — @sgkens)
 - Remove mermaid chart from readme, kept docs site version. ([facc2bc](https://gitlab.com/staticcanvas/lume/-/commit/facc2bcc8effdb74fc209bdaa60b0daad7d8fa5a) — @sgkens)
 - Update release metadata and documenation for v0.36.11. ([7109ed5](https://gitlab.com/staticcanvas/lume/-/commit/7109ed5fa5654b590ad7c373091ec846ff18c69a) — @sgkens)
 
 ### Fixed
 
 - Fix popover positioning and nested scroll event capture. ([616f91e](https://gitlab.com/staticcanvas/lume/-/commit/616f91ed25c8bd2f78c216cf5af21556f6901b6b) — @sgkens)
-- Add document-level outside touch/click tap-to-dismiss for active hover-mode tooltips on mobile and touch devices.
-- Scope `npm run test:bun` and `test:coverage:bun` directly to unit tests (`tests/lume.test.js`) to prevent Bun from loading Playwright specs.
 
 <!-- rivet:changelog:end -->
-
-## [0.36.11]
-
-> 2026-09-08
-
-### Fixed
-
-- Fix popover positioning and nested scroll event capture. ([616f91e](https://gitlab.com/staticcanvas/lume/-/commit/616f91ed25c8bd2f78c216cf5af21556f6901b6b) — @sgkens)
 
 ## [0.36.16]
 
@@ -69,6 +59,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Scope vitest to tests/ so it stops collecting Playwright specs. ([4e8086a](https://gitlab.com/staticcanvas/lume/-/commit/4e8086ada3d708afeae863d0504dc4550962cf2b) — @sgkens)
 - Point JSR at the hand-written lume.d.ts to eliminate slow types. ([acc7c9e](https://gitlab.com/staticcanvas/lume/-/commit/acc7c9e9bcfb38a778c91a01364dd82167e18f33) — @sgkens)
 - Guard release notes generation against empty output. ([356b022](https://gitlab.com/staticcanvas/lume/-/commit/356b02253facceb628a94cc4ecbc44784c1d4ca3) — @sgkens)
+
+## [0.36.11]
+
+> 2026-09-08
+
+### Fixed
+
+- Fix popover positioning and nested scroll event capture. ([616f91e](https://gitlab.com/staticcanvas/lume/-/commit/616f91ed25c8bd2f78c216cf5af21556f6901b6b) — @sgkens)
 
 ## [0.36.10]
 
