@@ -7,24 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+<!-- rivet:changelog:start -->
+
 ### Added
 
-- Add 20 tooltip themes across light, dark, vivid, and tonal palettes. All 40 presets ship with the package stylesheet and appear in the Theme reference and Playground.
-- Center the documentation search trigger and use Hawk 0.44.0 with a Pagefind index and Lume’s light and dark themes.
-
-### Fixed
-
-- Keep Themes page tooltips attached to their triggers after scrolling on desktop and mobile.
-- Start the Overview description with “A zero-dependency JavaScript tooltip engine.”
-- Keep the on-page table of contents out of Hawk search previews.
-- Shorten four Overview example labels and add space between the Examples heading and the automatic placement note.
-
-<!-- rivet:changelog:start -->
+- Expand Lume themes and modernize documentation. ([6a24ed5](https://github.com/staticcanvas/lume/commit/6a24ed5a4c7d13fd0fd8939449179407b09f7282) — @sgkens)
 
 ### Changed
 
-- Corrected changelog. ([2b9627d](https://github.com/staticcanvas/lume/commit/2b9627d7d5ce85fcd380e7a68c34f521547ffd41) — @sgkens)
-- Correct changelog. ([8476d37](https://github.com/staticcanvas/lume/commit/8476d37ff5806360b9c4fd92104748decf503f08) — @sgkens)
+- Update JavaScript file permissions. ([92e590d](https://github.com/staticcanvas/lume/commit/92e590d2ebe79e9a6fa27f08f0783a2d8ebdaeb9) — @sgkens)
+- Update gitignore add gx. ([b1f6473](https://github.com/staticcanvas/lume/commit/b1f647333347b0cebad625a569ab6c460b3c0979) — @sgkens)
 
 <!-- rivet:changelog:end -->
 
@@ -58,12 +50,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
-- Update v0.36.16 release metadata, documenation, and changelog. ([60ce62f](https://github.com/staticcanvas/lume/commit/60ce62f9242aaf547484a123f06a043ea8e6940c) — @sgkens)
 - Update description and some metadata in git/npm/js readmes. ([1d0c4b4](https://github.com/staticcanvas/lume/commit/1d0c4b4edc94cb8a2eae029152f4fa1ce8199aa2) — @sgkens)
 - Update release metadata and documenation for v0.36.10. ([8eb4b75](https://github.com/staticcanvas/lume/commit/8eb4b75637f953a46bdacf39fa1c7b640f49f051) — @sgkens)
 - Update release metadata and documenation for v0.36.9. ([f44e0a1](https://github.com/staticcanvas/lume/commit/f44e0a1d6e7b213b04669347bbc11dddc5bd88c1) — @sgkens)
 - Update release badge references. ([54e24c5](https://github.com/staticcanvas/lume/commit/54e24c5dfe996ef04c3626fd09bedd9217cf3c10) — @sgkens)
-- Update changelog, release-notes, and docs data changelog json file. ([8523dff](https://github.com/staticcanvas/lume/commit/8523dffd7bb6c6a2a11476a171d96efa0dfcbbd1) — @sgkens)
 - Update release documentation for 0.36.7 release. ([97c95a4](https://github.com/staticcanvas/lume/commit/97c95a46ee4e8ab62550333815b4f6c0c1861cff) — @sgkens)
 - Resync lume sourcemaps after ts-self-types directive. ([b8f75b6](https://github.com/staticcanvas/lume/commit/b8f75b62a907066191b773d7041fce5a35fdc468) — @sgkens)
 - Sync doc-site library bundles to v0.36.3. ([e9cfe3a](https://github.com/staticcanvas/lume/commit/e9cfe3af8e8ceb8dc2c9700e935bb58d99b1bc79) — @sgkens)
@@ -100,7 +90,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 - Update release badge references. ([3389a33](https://github.com/staticcanvas/lume/commit/3389a33b702d1625b1da917dcd863543d2eaa98a) — @sgkens)
-- Update changelog, release-notes, and docs data changelog json file. ([1168bae](https://github.com/staticcanvas/lume/commit/1168bae25851d827c65e0a48482014be4c3dc842) — @sgkens)
 - Update release documentation for 0.36.7 release. ([2078ac5](https://github.com/staticcanvas/lume/commit/2078ac562d31b4fe7db8ee8a4169f9ddc54dfc32) — @sgkens)
 - Resync lume sourcemaps after ts-self-types directive. ([b260b19](https://github.com/staticcanvas/lume/commit/b260b1970387c351a4107ffec552b65822fc038d) — @sgkens)
 - Sync doc-site library bundles to v0.36.3. ([edb8dd1](https://github.com/staticcanvas/lume/commit/edb8dd19f308d45564d151c75dd24614f566c991) — @sgkens)
@@ -132,7 +121,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 
 - Elevate tooltip to top layer via Popover API to prevent occlusion inside popovers and dialogs. ([e82f2fb](https://github.com/staticcanvas/lume/commit/e82f2fbeb5d660eacf8fc589798f8ff185d06491) — @sgkens)
-- Defensively handle nil commit and author metadata in changelog shortcode. ([b684c82](https://github.com/staticcanvas/lume/commit/b684c825646c07b8b7abb71558fff39d65d93487) — @sgkens)
 
 ## [0.36.1-release]
 
@@ -141,11 +129,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - Configure bun test runner and bun lockfile support. ([e798597](https://github.com/staticcanvas/lume/commit/e7985972ab6e980655ad3ad0cddcb4a250d12ffe) — @sgkens)
-
-### Changed
-
-- Update glmeta target, changelog, readme, changelog-meta, jsr, package*.json, release-notes. ([6f8f01a](https://github.com/staticcanvas/lume/commit/6f8f01a01ab515a0b7434f867058c603782a636a) — @sgkens)
-- Update glmeta target, changelog, readme, changelog-meta, jsr, package*.json, release-notes. ([c881ce9](https://github.com/staticcanvas/lume/commit/c881ce9fc37f0560923046032763d58e4f6d4bb6) — @sgkens)
 
 ### Fixed
 
@@ -183,8 +166,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Synchronize debug bundles and sourcemaps. ([654477c](https://github.com/staticcanvas/lume/commit/654477cdf16f163a16d66750b7119fdfe22f275f) — @sgkens)
 - Update code format to uniformity - missing js lib. ([2607e64](https://github.com/staticcanvas/lume/commit/2607e6408fa4a48b6880a588ab80ee0b4d58ae43) — @sgkens)
 - Update code format to uniformity. ([442e440](https://github.com/staticcanvas/lume/commit/442e440bffbc641952da91fff902e300e9546885) — @sgkens)
-- Synchronize 0.35.0 changelog and release notes. ([9f935f5](https://github.com/staticcanvas/lume/commit/9f935f53c0bcf94662c094b4b6036556ecbdd747) — @sgkens)
-- Prepare 0.35.0 artifacts and documentation changelog. ([b33462c](https://github.com/staticcanvas/lume/commit/b33462c4b9a6d18933ad33899ce23257d5362966) — @sgkens)
 - Removing glmeta into its own repository staticcanvas/glmeta. ([bab158d](https://github.com/staticcanvas/lume/commit/bab158dd365303a9157f46ee8c2a0a8321053b0d) — @sgkens)
 - Prepare 0.34.0 artifacts. ([191f645](https://github.com/staticcanvas/lume/commit/191f6450ea36df03a922fa31a2848d9ca1c55092) — @sgkens)
 - Add guarded GitHub repository cleanup. ([7e24bad](https://github.com/staticcanvas/lume/commit/7e24bad2d0743bfbe83e2fa07842d390bb86d6e5) — @sgkens)
@@ -194,7 +175,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
-- Include changelog json and readmes in release scope paths. ([535eb3d](https://github.com/staticcanvas/lume/commit/535eb3dae69e79e0dcb9d0152ae7736383e919ca) — @sgkens)
 - Align prepared release identity. ([0a50eb8](https://github.com/staticcanvas/lume/commit/0a50eb840c6e8737b30542c5c77e4a4b91c84075) — @sgkens)
 - Support compact package manifests. ([2765895](https://github.com/staticcanvas/lume/commit/276589590bee300acd2d0904f38d9a5d20b1b7ff) — @sgkens)
 - Keep package lock version synchronized. ([0777930](https://github.com/staticcanvas/lume/commit/07779301b6c3946525bba907e10f278f1ad6c4d4) — @sgkens)
@@ -261,7 +241,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 - Update release notes format, removed duplicate heading. ([ffb28bf](https://github.com/staticcanvas/lume/commit/ffb28bf26f3194e4aa2cf25893f964f78d6f3c13) — @sgkens)
-- Note registry README packaging fix. ([157d15e](https://github.com/staticcanvas/lume/commit/157d15e43ab430797271d3900f44adf0643ffe66) — @sgkens)
 - Add fall back created_at for fetech. ([fa7b144](https://github.com/staticcanvas/lume/commit/fa7b144216924e9f3d069a48c8b4d90a3b26b7a8) — @sgkens)
 - Update gitlab workflow. ([bce88cd](https://github.com/staticcanvas/lume/commit/bce88cd812423110bacc6ac1df628c9a1b2b808f) — @sgkens)
 

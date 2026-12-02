@@ -3,7 +3,9 @@ $excludes = (
     "docs:*",
     "*rivet*",
     "*meta data*",
-    '*semver*'
+    "*meta-data*",
+    '*semver*',
+    '*changelog*'
 )
 
 rivet -RebuildChangelog `

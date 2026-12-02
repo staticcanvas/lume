@@ -11,9 +11,26 @@
       "version": "unreleased",
       "date": null,
       "from": "v0.37.1-release",
-      "to": "2b9627d7d5ce85fcd380e7a68c34f521547ffd41",
-      "entries": [],
-      "included": 2,
+      "to": "92e590d2ebe79e9a6fa27f08f0783a2d8ebdaeb9",
+      "entries": [
+        {
+          "category": "Added",
+          "type": "feat",
+          "scope": null,
+          "breaking": false,
+          "text": "Expand Lume themes and modernize documentation.",
+          "commit": {
+            "short": "6a24ed5",
+            "hash": "6a24ed5a4c7d13fd0fd8939449179407b09f7282",
+            "url": "https://github.com/staticcanvas/lume/commit/6a24ed5a4c7d13fd0fd8939449179407b09f7282"
+          },
+          "author": {
+            "name": "sgkens",
+            "reference": "@sgkens"
+          }
+        }
+      ],
+      "included": 3,
       "excluded_non_version_bump": 2
     },
     {
@@ -186,8 +203,8 @@
           }
         }
       ],
-      "included": 18,
-      "excluded_non_version_bump": 11
+      "included": 16,
+      "excluded_non_version_bump": 9
     },
     {
       "version": "0.36.9-release",
@@ -302,8 +319,8 @@
           }
         }
       ],
-      "included": 11,
-      "excluded_non_version_bump": 7
+      "included": 10,
+      "excluded_non_version_bump": 6
     },
     {
       "version": "0.36.3-release",
@@ -326,25 +343,9 @@
             "name": "sgkens",
             "reference": "@sgkens"
           }
-        },
-        {
-          "category": "Fixed",
-          "type": "fix",
-          "scope": "docs",
-          "breaking": false,
-          "text": "Defensively handle nil commit and author metadata in changelog shortcode.",
-          "commit": {
-            "short": "b684c82",
-            "hash": "b684c825646c07b8b7abb71558fff39d65d93487",
-            "url": "https://github.com/staticcanvas/lume/commit/b684c825646c07b8b7abb71558fff39d65d93487"
-          },
-          "author": {
-            "name": "sgkens",
-            "reference": "@sgkens"
-          }
         }
       ],
-      "included": 7,
+      "included": 6,
       "excluded_non_version_bump": 5
     },
     {
@@ -386,8 +387,8 @@
           }
         }
       ],
-      "included": 4,
-      "excluded_non_version_bump": 2
+      "included": 2,
+      "excluded_non_version_bump": 0
     },
     {
       "version": "0.35.2-release",
@@ -437,22 +438,6 @@
       "from": "v0.30.1",
       "to": "333761a998c2d162f566c92e0637af61928516f3",
       "entries": [
-        {
-          "category": "Fixed",
-          "type": "fix",
-          "scope": "config",
-          "breaking": false,
-          "text": "Include changelog json and readmes in release scope paths.",
-          "commit": {
-            "short": "535eb3d",
-            "hash": "535eb3dae69e79e0dcb9d0152ae7736383e919ca",
-            "url": "https://github.com/staticcanvas/lume/commit/535eb3dae69e79e0dcb9d0152ae7736383e919ca"
-          },
-          "author": {
-            "name": "sgkens",
-            "reference": "@sgkens"
-          }
-        },
         {
           "category": "Added",
           "type": "feat",
@@ -598,8 +583,8 @@
           }
         }
       ],
-      "included": 22,
-      "excluded_non_version_bump": 12
+      "included": 19,
+      "excluded_non_version_bump": 10
     },
     {
       "version": "0.30.1",
@@ -776,8 +761,8 @@
           }
         }
       ],
-      "included": 6,
-      "excluded_non_version_bump": 4
+      "included": 5,
+      "excluded_non_version_bump": 3
     },
     {
       "version": "0.27.0",
