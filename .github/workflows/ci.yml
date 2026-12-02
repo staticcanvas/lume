@@ -1,0 +1,247 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main, develop]
+    # GitHub tag filters are globs; the build job enforces the release-tag regex.
+    tags: ['*-release', '*-release+*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  # Never interrupt a release halfway through publishing.
+  cancel-in-progress: ${{ github.ref_type != 'tag' }}
+
+jobs:
+  checks:
+    name: ${{ matrix.check }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        check: [lint, unit]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - if: matrix.check == 'lint'
+        run: npm run lint
+      - if: matrix.check == 'unit'
+        run: npm test
+
+  browser:
+    name: browser
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    container:
+      # Keep this version aligned with the lockfile and regenerate snapshots in this image.
+      image: mcr.microsoft.com/playwright:v1.62.1-noble@sha256:dcc5531e97840b9b5e794f2814476b21571c5124a3fca2267d73041f56e7580e
+      options: --ipc=host
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: ./.github/actions/setup
+        with:
+          hugo: 'true'
+      - run: npm run build
+      - run: npm run test:browser
+      - name: Test search and tooltips on the built documentation
+        run: |
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          npm run test:docs-browser
+      - name: Browser failure artifacts
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: browser-failure
+          path: |
+            test-results/
+            playwright-report/
+          retention-days: 3
+          if-no-files-found: ignore
+
+  build:
+    name: Build and validate release
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    outputs:
+      version: ${{ steps.package.outputs.version }}
+      release: ${{ steps.package.outputs.release }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+        with:
+          hugo: 'true'
+      - name: Validate package and release tag
+        id: package
+        run: |
+          node --input-type=module <<'JS'
+          import { appendFileSync, readFileSync } from 'node:fs';
+          const { version } = JSON.parse(readFileSync('package.json', 'utf8'));
+          if (!/^\d+\.\d+\.\d+(?:-[\w.-]+)?(?:\+[\w.-]+)?$/.test(version)) {
+            throw new Error(`Invalid package version: ${version}`);
+          }
+          const release = process.env.GITHUB_REF_TYPE === 'tag';
+          if (release) {
+            const match = /^v?(\d+\.\d+\.\d+)-release(\+[a-zA-Z0-9.-]+)?$/.exec(process.env.GITHUB_REF_NAME);
+            if (!match || `${match[1]}${match[2] || ''}` !== version) {
+              throw new Error(`Release tag ${process.env.GITHUB_REF_NAME} must match package version ${version}`);
+            }
+          }
+          appendFileSync(process.env.GITHUB_OUTPUT, `version=${version}\nrelease=${release}\n`);
+          JS
+      - run: npm run build
+      - run: npm run check:size
+      - name: Package browser bundles
+        env:
+          VERSION: ${{ steps.package.outputs.version }}
+        run: |
+          tar -czf "$RUNNER_TEMP/lume-${VERSION}.tar.gz" -C dist/lume dist
+          (cd dist/lume && zip -qr "$RUNNER_TEMP/lume-${VERSION}.zip" dist)
+          mv "$RUNNER_TEMP/lume-${VERSION}.tar.gz" "$RUNNER_TEMP/lume-${VERSION}.zip" dist/lume/dist/
+      - run: npm run docs:data
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - run: npm run validate:release -- dist/lume
+      - run: npm run check:package -- dist/lume
+      - run: npm run check:jsr -- dist/lume
+      - run: npm run docs:render
+      - uses: actions/upload-artifact@v7
+        with:
+          name: release-package
+          path: dist/lume/
+          retention-days: 7
+          if-no-files-found: error
+
+  coverage:
+    if: github.event_name == 'push' && github.ref_type == 'tag'
+    needs: [checks, browser, build]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - run: npm run test:coverage
+      - uses: codecov/codecov-action@v7
+        with:
+          use_oidc: true
+          files: coverage/lcov.info
+          flags: unit
+          fail_ci_if_error: true
+
+  release:
+    if: github.event_name == 'push' && needs.build.outputs.release == 'true'
+    needs: [checks, browser, build, coverage]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    environment: release
+    concurrency:
+      group: package-release
+      cancel-in-progress: false
+    permissions:
+      contents: write
+      id-token: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: ./.github/actions/setup
+        with:
+          cache: ''
+      - uses: actions/download-artifact@v8
+        with:
+          name: release-package
+          path: dist/lume
+      - name: Verify package README and packed entrypoints
+        run: npm run check:package -- dist/lume
+      - name: Publish npm with trusted publishing
+        working-directory: dist/lume
+        run: |
+          npm install -g npm@11.16.0
+          name="$(node -p 'JSON.parse(require("fs").readFileSync("package.json")).name')"
+          version="$(node -p 'JSON.parse(require("fs").readFileSync("package.json")).version')"
+          if npm view "$name@$version" version --json > "$RUNNER_TEMP/npm-version.json" 2> "$RUNNER_TEMP/npm-error.txt"; then
+            echo "$name@$version is already published; skipping."
+          elif grep -q E404 "$RUNNER_TEMP/npm-error.txt"; then
+            npm publish --access public --provenance
+          else
+            cat "$RUNNER_TEMP/npm-error.txt" >&2
+            exit 1
+          fi
+      - name: Publish JSR with GitHub OIDC
+        working-directory: dist/lume
+        run: |
+          version="$(node -p 'encodeURIComponent(require("./package.json").version)')"
+          status="$(curl --silent --show-error --output /dev/null --write-out '%{http_code}' \
+            "https://api.jsr.io/scopes/staticcanvas/packages/lume/versions/$version")"
+          case "$status" in
+            200) echo "JSR already has this version; skipping." ;;
+            404) node "$GITHUB_WORKSPACE/node_modules/jsr/dist/bin.js" publish --allow-dirty ;;
+            *) echo "JSR version lookup failed: HTTP $status" >&2; exit 1 ;;
+          esac
+      - name: Create or update GitHub release and upload assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: node scripts/publish-github-release.mjs
+
+  pages-build:
+    if: >-
+      github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: [checks, browser, build]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+        with:
+          hugo: 'true'
+      - uses: actions/configure-pages@v6
+        id: pages
+      - name: Fetch GitHub release downloads
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/generate-release-downloads.mjs
+      - name: Build Hugo and Pagefind
+        env:
+          HUGO_BASEURL: ${{ steps.pages.outputs.base_url }}/
+        run: npm run docs:build
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: public
+
+  pages-deploy:
+    needs: pages-build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    concurrency:
+      group: github-pages
+      cancel-in-progress: false
+    steps:
+      - uses: actions/deploy-pages@v5
+        id: deployment

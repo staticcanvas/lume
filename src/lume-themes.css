@@ -1,0 +1,358 @@
+/* Lume theme presets. Use these classes with data-lume-class. */
+
+.lume-tooltip.lume-slate {
+  --lume-bg: #0f172a;
+  --lume-text: #f8fafc;
+  --lume-accent: rgba(255, 255, 255, 0.12);
+  --lume-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.5);
+  --lume-radius: 12px;
+  --lume-font-size: 12px;
+  --lume-max-width: 240px;
+}
+
+.lume-tooltip.lume-danger {
+  --lume-bg: #dc2626;
+  --lume-text: #fff;
+  --lume-accent: rgba(255, 255, 255, 0.25);
+  --lume-shadow: 0 14px 28px -8px rgba(220, 38, 38, 0.5);
+  --lume-radius: 8px;
+}
+
+.lume-tooltip.lume-success {
+  --lume-bg: #059669;
+  --lume-text: #fff;
+  --lume-accent: rgba(255, 255, 255, 0.25);
+  --lume-shadow: 0 14px 28px -8px rgba(5, 150, 105, 0.5);
+  --lume-radius: 8px;
+}
+
+.lume-tooltip.lume-warning {
+  --lume-bg: #b45309;
+  --lume-text: #fff7ed;
+  --lume-accent: rgba(255, 255, 255, 0.2);
+  --lume-shadow: 0 14px 28px -8px rgba(180, 83, 9, 0.5);
+  --lume-radius: 8px;
+}
+
+.lume-tooltip.lume-signal {
+  --lume-bg: #0a1626;
+  --lume-text: #cfe6ff;
+  --lume-accent: rgba(79, 168, 255, 0.4);
+  --lume-shadow: 0 0 0 1px rgba(79, 168, 255, 0.15), 0 14px 26px -10px rgba(79, 168, 255, 0.4);
+  --lume-radius: 6px;
+}
+
+.lume-tooltip.lume-glass {
+  --lume-bg: rgba(20, 26, 34, 0.55);
+  --lume-text: #f4f6f8;
+  --lume-accent: rgba(255, 255, 255, 0.18);
+  --lume-shadow: 0 16px 32px rgba(0, 0, 0, 0.35);
+  --lume-radius: 14px;
+  backdrop-filter: blur(14px) saturate(140%);
+}
+
+.lume-tooltip.lume-terminal {
+  --lume-bg: #020604;
+  --lume-text: #39ff88;
+  --lume-accent: rgba(57, 255, 136, 0.35);
+  --lume-shadow: 0 0 14px rgba(57, 255, 136, 0.3), 0 0 2px rgba(57, 255, 136, 0.55);
+  --lume-radius: 2px;
+  --lume-transition: 110ms linear;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-weight: 600;
+}
+
+.lume-tooltip.lume-outline {
+  --lume-bg: rgba(8, 11, 15, 0.94);
+  --lume-text: #e7edf3;
+  --lume-accent: rgba(231, 237, 243, 0.35);
+  --lume-shadow: none;
+  --lume-radius: 0;
+}
+
+.lume-tooltip.lume-heat {
+  --lume-bg: linear-gradient(135deg, #1e50ff 0%, #ff6a1f 70%, #ff2d1a 100%);
+  --lume-arrow: #ff6a1f;
+  --lume-text: #fff;
+  --lume-accent: rgba(255, 255, 255, 0.3);
+  --lume-shadow: 0 16px 32px -8px rgba(255, 106, 31, 0.45);
+  --lume-radius: 10px;
+  --lume-transition: 280ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.lume-tooltip.lume-neon {
+  --lume-bg: #150a29;
+  --lume-text: #ecdcff;
+  --lume-accent: rgba(168, 85, 247, 0.55);
+  --lume-shadow: 0 0 22px rgba(168, 85, 247, 0.4), 0 10px 24px -8px rgba(0, 0, 0, 0.5);
+  --lume-radius: 10px;
+}
+
+.lume-tooltip.lume-info {
+  --lume-bg: #075985;
+  --lume-text: #f0f9ff;
+  --lume-accent: rgba(186, 230, 253, 0.35);
+  --lume-shadow: 0 14px 28px -8px rgba(7, 89, 133, 0.45);
+  --lume-radius: 8px;
+}
+
+.lume-tooltip.lume-primary {
+  --lume-bg: #4338ca;
+  --lume-text: #eef2ff;
+  --lume-accent: rgba(199, 210, 254, 0.35);
+  --lume-shadow: 0 14px 28px -8px rgba(67, 56, 202, 0.45);
+  --lume-radius: 8px;
+}
+
+.lume-tooltip.lume-muted {
+  --lume-bg: #475569;
+  --lume-text: #f8fafc;
+  --lume-accent: rgba(226, 232, 240, 0.3);
+  --lume-shadow: 0 12px 24px -8px rgba(15, 23, 42, 0.4);
+  --lume-radius: 7px;
+}
+
+.lume-tooltip.lume-light {
+  --lume-bg: #f8fafc;
+  --lume-text: #1e293b;
+  --lume-accent: rgba(71, 85, 105, 0.2);
+  --lume-shadow: 0 12px 26px -8px rgba(15, 23, 42, 0.25);
+  --lume-radius: 8px;
+}
+
+.lume-tooltip.lume-inverse {
+  --lume-bg: #fff;
+  --lume-text: #111827;
+  --lume-accent: rgba(17, 24, 39, 0.18);
+  --lume-shadow: 0 12px 26px -8px rgba(0, 0, 0, 0.38);
+  --lume-radius: 6px;
+}
+
+.lume-tooltip.lume-indigo {
+  --lume-bg: #312e81;
+  --lume-text: #eef2ff;
+  --lume-accent: rgba(165, 180, 252, 0.35);
+  --lume-shadow: 0 14px 30px -8px rgba(49, 46, 129, 0.5);
+  --lume-radius: 8px;
+}
+
+.lume-tooltip.lume-cyan {
+  --lume-bg: #164e63;
+  --lume-text: #ecfeff;
+  --lume-accent: rgba(165, 243, 252, 0.35);
+  --lume-shadow: 0 14px 28px -8px rgba(8, 145, 178, 0.4);
+  --lume-radius: 7px;
+}
+
+.lume-tooltip.lume-teal {
+  --lume-bg: #115e59;
+  --lume-text: #f0fdfa;
+  --lume-accent: rgba(153, 246, 228, 0.35);
+  --lume-shadow: 0 14px 28px -8px rgba(13, 148, 136, 0.4);
+  --lume-radius: 8px;
+}
+
+.lume-tooltip.lume-high-contrast {
+  --lume-bg: #000;
+  --lume-text: #ffeb3b;
+  --lume-accent: #ffeb3b;
+  --lume-shadow: 0 0 0 2px #ffeb3b;
+  --lume-radius: 2px;
+  font-weight: 700;
+}
+
+.lume-tooltip.lume-brand {
+  --lume-bg: #123b4a;
+  --lume-text: #ecfeff;
+  --lume-accent: rgba(94, 234, 212, 0.45);
+  --lume-shadow: 0 14px 30px -8px rgba(18, 59, 74, 0.5);
+  --lume-radius: 10px;
+}
+
+.lume-tooltip.lume-paper {
+  --lume-bg: #fdfbf5;
+  --lume-text: #29241c;
+  --lume-accent: #5d4528;
+  --lume-radius: 2px;
+  --lume-shadow: 0 10px 24px -8px color-mix(in srgb, var(--lume-accent) 45%, transparent);
+}
+
+.lume-tooltip.lume-linen {
+  --lume-bg: #f7ead8;
+  --lume-text: #322419;
+  --lume-accent: #6d4325;
+  --lume-radius: 8px;
+  --lume-shadow: 0 10px 24px -8px color-mix(in srgb, var(--lume-accent) 45%, transparent);
+}
+
+.lume-tooltip.lume-blush {
+  --lume-bg: #ffe6ec;
+  --lume-text: #371622;
+  --lume-accent: #762139;
+  --lume-radius: 12px;
+  --lume-shadow: 0 10px 24px -8px color-mix(in srgb, var(--lume-accent) 45%, transparent);
+}
+
+.lume-tooltip.lume-mint {
+  --lume-bg: #ddf8ed;
+  --lume-text: #123728;
+  --lume-accent: #176142;
+  --lume-radius: 10px;
+  --lume-shadow: 0 10px 24px -8px color-mix(in srgb, var(--lume-accent) 45%, transparent);
+}
+
+.lume-tooltip.lume-periwinkle {
+  --lume-bg: #e8ebff;
+  --lume-text: #1c2451;
+  --lume-accent: #3f4ba1;
+  --lume-radius: 8px;
+  --lume-shadow: 0 10px 24px -8px color-mix(in srgb, var(--lume-accent) 45%, transparent);
+}
+
+.lume-tooltip.lume-graphite {
+  --lume-bg: #21262d;
+  --lume-text: #f4f7fa;
+  --lume-accent: #9fb3ca;
+  --lume-radius: 3px;
+  --lume-shadow: 0 14px 28px -8px rgba(0, 0, 0, 0.55);
+}
+
+.lume-tooltip.lume-midnight {
+  --lume-bg: #12192d;
+  --lume-text: #e7efff;
+  --lume-accent: #9eb5ff;
+  --lume-radius: 10px;
+  --lume-shadow: 0 14px 28px -8px rgba(0, 0, 0, 0.55);
+}
+
+.lume-tooltip.lume-espresso {
+  --lume-bg: #2b1815;
+  --lume-text: #fff1e6;
+  --lume-accent: #f0b393;
+  --lume-radius: 6px;
+  --lume-shadow: 0 14px 28px -8px rgba(0, 0, 0, 0.55);
+}
+
+.lume-tooltip.lume-pine {
+  --lume-bg: #102c25;
+  --lume-text: #e6fff1;
+  --lume-accent: #75deb2;
+  --lume-radius: 8px;
+  --lume-shadow: 0 14px 28px -8px rgba(0, 0, 0, 0.55);
+}
+
+.lume-tooltip.lume-aubergine {
+  --lume-bg: #2c1737;
+  --lume-text: #f9ebff;
+  --lume-accent: #e3a9f5;
+  --lume-radius: 12px;
+  --lume-shadow: 0 14px 28px -8px rgba(0, 0, 0, 0.55);
+}
+
+.lume-tooltip.lume-cobalt {
+  --lume-bg: #112b82;
+  --lume-text: #f1f5ff;
+  --lume-accent: #a9ceff;
+  --lume-radius: 6px;
+  --lume-shadow: 0 12px 26px -8px color-mix(in srgb, var(--lume-bg) 55%, transparent);
+}
+
+.lume-tooltip.lume-magenta {
+  --lume-bg: #5c1045;
+  --lume-text: #ffedf9;
+  --lume-accent: #ffa4d8;
+  --lume-radius: 10px;
+  --lume-shadow: 0 12px 26px -8px color-mix(in srgb, var(--lume-bg) 55%, transparent);
+}
+
+.lume-tooltip.lume-vermilion {
+  --lume-bg: #601a16;
+  --lume-text: #fff1ec;
+  --lume-accent: #ffb8a5;
+  --lume-radius: 4px;
+  --lume-shadow: 0 12px 26px -8px color-mix(in srgb, var(--lume-bg) 55%, transparent);
+}
+
+.lume-tooltip.lume-emerald {
+  --lume-bg: #074735;
+  --lume-text: #effff8;
+  --lume-accent: #9bf0c7;
+  --lume-radius: 8px;
+  --lume-shadow: 0 12px 26px -8px color-mix(in srgb, var(--lume-bg) 55%, transparent);
+}
+
+.lume-tooltip.lume-marigold {
+  --lume-bg: #ffc85f;
+  --lume-text: #2d1a04;
+  --lume-accent: #624015;
+  --lume-radius: 7px;
+  --lume-shadow: 0 12px 26px -8px color-mix(in srgb, var(--lume-bg) 55%, transparent);
+}
+
+.lume-tooltip.lume-copper {
+  --lume-bg: #4a291d;
+  --lume-text: #fff0e6;
+  --lume-accent: #f1b089;
+  --lume-radius: 4px;
+  --lume-shadow: 0 6px 18px -6px color-mix(in srgb, var(--lume-accent) 48%, transparent);
+}
+
+.lume-tooltip.lume-sand {
+  --lume-bg: #f2e3be;
+  --lume-text: #302612;
+  --lume-accent: #6e5123;
+  --lume-radius: 5px;
+  --lume-shadow: 0 6px 18px -6px color-mix(in srgb, var(--lume-accent) 48%, transparent);
+}
+
+.lume-tooltip.lume-rosewood {
+  --lume-bg: #411c2a;
+  --lume-text: #ffeeef;
+  --lume-accent: #f3aab9;
+  --lume-radius: 8px;
+  --lume-shadow: 0 6px 18px -6px color-mix(in srgb, var(--lume-accent) 48%, transparent);
+}
+
+.lume-tooltip.lume-glacier {
+  --lume-bg: #ddf6ff;
+  --lume-text: #142f43;
+  --lume-accent: #24617a;
+  --lume-radius: 6px;
+  --lume-shadow: 0 6px 18px -6px color-mix(in srgb, var(--lume-accent) 48%, transparent);
+}
+
+.lume-tooltip.lume-lilac {
+  --lume-bg: #f4e5ff;
+  --lume-text: #341b46;
+  --lume-accent: #754990;
+  --lume-radius: 12px;
+  --lume-shadow: 0 6px 18px -6px color-mix(in srgb, var(--lume-accent) 48%, transparent);
+}
+
+/* Raise secondary text contrast on the expanded palettes. */
+.lume-tooltip:is(
+  .lume-paper,
+  .lume-linen,
+  .lume-blush,
+  .lume-mint,
+  .lume-periwinkle,
+  .lume-graphite,
+  .lume-midnight,
+  .lume-espresso,
+  .lume-pine,
+  .lume-aubergine,
+  .lume-cobalt,
+  .lume-magenta,
+  .lume-vermilion,
+  .lume-emerald,
+  .lume-marigold,
+  .lume-copper,
+  .lume-sand,
+  .lume-rosewood,
+  .lume-glacier,
+  .lume-lilac
+) {
+  --lume-muted-mix: 88%;
+  --lume-faint-mix: 76%;
+}

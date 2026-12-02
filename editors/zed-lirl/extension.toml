@@ -4,10 +4,10 @@ version = "0.1.0"
 schema_version = 1
 authors = ["StaticCanvas"]
 description = "Tree-sitter syntax highlighting for Lume Intermediate Representation Language."
-repository = "https://gitlab.com/staticcanvas/lume"
+repository = "https://github.com/staticcanvas/lume"
 
 # Replace the repository with a published tree-sitter-lirl repository before
 # submitting this extension to the Zed extension registry.
 [grammars.lirl]
-repository = "https://gitlab.com/staticcanvas/lume"
+repository = "https://github.com/staticcanvas/lume"
 rev = "develop"

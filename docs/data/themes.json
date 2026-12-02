@@ -1,0 +1,364 @@
+[
+  {
+    "id": "slate",
+    "group": "core",
+    "name": "Default",
+    "description": "Neutral slate background with a shadow and rounded corners for the default theme.",
+    "title": "Default",
+    "preview": "Default global theme, set on :root",
+    "direction": "top",
+    "optionLabel": "Default · slate"
+  },
+  {
+    "id": "danger",
+    "group": "core",
+    "name": "Danger",
+    "description": "Red surface for destructive actions such as delete, revoke, and terminate.",
+    "title": "Delete project",
+    "preview": "This action cannot be undone",
+    "direction": "bottom"
+  },
+  {
+    "id": "success",
+    "group": "core",
+    "name": "Success",
+    "description": "Green confirmation state for saved, synced, or verified results.",
+    "title": "Save changes",
+    "preview": "Changes saved to remote",
+    "direction": "top"
+  },
+  {
+    "id": "warning",
+    "group": "core",
+    "name": "Warning",
+    "description": "Amber background for a limit or condition that is approaching but not failing.",
+    "title": "Requests: 92%",
+    "preview": "Approaching rate limit",
+    "direction": "bottom"
+  },
+  {
+    "id": "signal",
+    "group": "core",
+    "name": "Signal",
+    "description": "Dark navy background with a blue border for informational status.",
+    "title": "Edge region",
+    "preview": "Served from syd1 · 12ms",
+    "direction": "top"
+  },
+  {
+    "id": "glass",
+    "group": "core",
+    "name": "Glass",
+    "description": "Translucent and blurred for media surfaces and busy backgrounds.",
+    "title": "Preview overlay",
+    "preview": "Overlay-safe on any surface",
+    "direction": "bottom"
+  },
+  {
+    "id": "terminal",
+    "group": "core",
+    "name": "Terminal",
+    "description": "Phosphor green, near-black, compact radius, and a short transition.",
+    "title": "ps --status",
+    "preview": "status: process_running",
+    "direction": "top"
+  },
+  {
+    "id": "outline",
+    "group": "core",
+    "name": "Outline",
+    "description": "Sharp corners, no shadow, and a hairline border for dense interfaces.",
+    "title": "Minimal mode",
+    "preview": "Works on light surfaces too",
+    "direction": "bottom"
+  },
+  {
+    "id": "heat",
+    "group": "core",
+    "name": "Heat",
+    "description": "Cold-to-hot gradient for escalating priority or urgency states.",
+    "title": "Queue: critical",
+    "preview": "Priority escalating — SLA in 4m",
+    "direction": "top"
+  },
+  {
+    "id": "neon",
+    "group": "core",
+    "name": "Neon",
+    "description": "Violet surface for emphasis in dark interfaces.",
+    "title": "Neon theme",
+    "preview": "Upgrade to unlock this view",
+    "direction": "bottom"
+  },
+  {
+    "id": "info",
+    "group": "core",
+    "name": "Info",
+    "description": "Blue surface for neutral notices, help text, and status details.",
+    "title": "Information",
+    "preview": "Additional information is available.",
+    "direction": "top"
+  },
+  {
+    "id": "primary",
+    "group": "core",
+    "name": "Primary",
+    "description": "Indigo surface for primary actions and application accents.",
+    "title": "Primary action",
+    "preview": "This is the primary action.",
+    "direction": "bottom"
+  },
+  {
+    "id": "muted",
+    "group": "core",
+    "name": "Muted",
+    "description": "Low-emphasis gray surface for secondary and supporting text.",
+    "title": "Secondary detail",
+    "preview": "Optional supporting information.",
+    "direction": "top"
+  },
+  {
+    "id": "light",
+    "group": "core",
+    "name": "Light",
+    "description": "Light neutral surface for interfaces with dark text and borders.",
+    "title": "Light surface",
+    "preview": "Light theme for bright interfaces.",
+    "direction": "bottom"
+  },
+  {
+    "id": "inverse",
+    "group": "core",
+    "name": "Inverse",
+    "description": "White surface with dark text for use on dark application backgrounds.",
+    "title": "Inverse surface",
+    "preview": "Dark text on a white surface.",
+    "direction": "top"
+  },
+  {
+    "id": "indigo",
+    "group": "core",
+    "name": "Indigo",
+    "description": "Deep indigo surface for product navigation and selected states.",
+    "title": "Selected",
+    "preview": "Selected navigation item.",
+    "direction": "bottom"
+  },
+  {
+    "id": "cyan",
+    "group": "core",
+    "name": "Cyan",
+    "description": "Cyan surface for technical status, links, and data visualizations.",
+    "title": "System status",
+    "preview": "Technical status information.",
+    "direction": "top"
+  },
+  {
+    "id": "teal",
+    "group": "core",
+    "name": "Teal",
+    "description": "Teal surface for active, connected, and in-progress states.",
+    "title": "Connected",
+    "preview": "The connection is active.",
+    "direction": "bottom"
+  },
+  {
+    "id": "high-contrast",
+    "group": "core",
+    "name": "High contrast",
+    "description": "Black and yellow palette for maximum visual contrast.",
+    "title": "Accessibility",
+    "preview": "High-contrast tooltip presentation.",
+    "direction": "top",
+    "badge": "contrast"
+  },
+  {
+    "id": "brand",
+    "group": "core",
+    "name": "Brand",
+    "description": "Blue-green surface for product-specific interface accents.",
+    "title": "Brand theme",
+    "preview": "Product-specific theme example.",
+    "direction": "bottom"
+  },
+  {
+    "id": "paper",
+    "group": "light",
+    "name": "Paper",
+    "description": "Ivory with dark ink and crisp corners.",
+    "title": "Paper",
+    "preview": "Warm ivory surface.",
+    "direction": "top"
+  },
+  {
+    "id": "linen",
+    "group": "light",
+    "name": "Linen",
+    "description": "Warm cream for annotations and quiet guidance.",
+    "title": "Linen",
+    "preview": "A note on a linen surface.",
+    "direction": "bottom"
+  },
+  {
+    "id": "blush",
+    "group": "light",
+    "name": "Blush",
+    "description": "Soft pink with a dark rose accent.",
+    "title": "Blush",
+    "preview": "A soft accent for personal settings.",
+    "direction": "top"
+  },
+  {
+    "id": "mint",
+    "group": "light",
+    "name": "Mint",
+    "description": "Pale green for confirmations on bright interfaces.",
+    "title": "Mint",
+    "preview": "Your preferences were saved.",
+    "direction": "bottom"
+  },
+  {
+    "id": "periwinkle",
+    "group": "light",
+    "name": "Periwinkle",
+    "description": "Pale blue-violet with ink-blue text.",
+    "title": "Periwinkle",
+    "preview": "A hint beside the selected option.",
+    "direction": "top"
+  },
+  {
+    "id": "graphite",
+    "group": "dark",
+    "name": "Graphite",
+    "description": "Charcoal with cool gray text for dense controls.",
+    "title": "Graphite",
+    "preview": "Compact controls and keyboard hints.",
+    "direction": "bottom"
+  },
+  {
+    "id": "midnight",
+    "group": "dark",
+    "name": "Midnight",
+    "description": "Dark navy with a cool blue accent.",
+    "title": "Midnight",
+    "preview": "A detail on a low-light dashboard.",
+    "direction": "top"
+  },
+  {
+    "id": "espresso",
+    "group": "dark",
+    "name": "Espresso",
+    "description": "Dark brown with warm ivory text.",
+    "title": "Espresso",
+    "preview": "A warm surface for editorial notes.",
+    "direction": "bottom"
+  },
+  {
+    "id": "pine",
+    "group": "dark",
+    "name": "Pine",
+    "description": "Deep forest green with pale mint text.",
+    "title": "Pine",
+    "preview": "A detail about the active workspace.",
+    "direction": "top"
+  },
+  {
+    "id": "aubergine",
+    "group": "dark",
+    "name": "Aubergine",
+    "description": "Deep plum with a pale orchid accent.",
+    "title": "Aubergine",
+    "preview": "A detail beside a creative tool.",
+    "direction": "bottom"
+  },
+  {
+    "id": "cobalt",
+    "group": "vivid",
+    "name": "Cobalt",
+    "description": "Saturated blue for selected controls and shortcuts.",
+    "title": "Cobalt",
+    "preview": "This shortcut opens the command menu.",
+    "direction": "top"
+  },
+  {
+    "id": "magenta",
+    "group": "vivid",
+    "name": "Magenta",
+    "description": "Berry pink for featured controls and badges.",
+    "title": "Magenta",
+    "preview": "A featured option in the toolbar.",
+    "direction": "bottom"
+  },
+  {
+    "id": "vermilion",
+    "group": "vivid",
+    "name": "Vermilion",
+    "description": "Warm red with a coral accent for urgent status.",
+    "title": "Vermilion",
+    "preview": "Review this item before continuing.",
+    "direction": "top"
+  },
+  {
+    "id": "emerald",
+    "group": "vivid",
+    "name": "Emerald",
+    "description": "Rich green with bright mint highlights.",
+    "title": "Emerald",
+    "preview": "The verification check passed.",
+    "direction": "bottom"
+  },
+  {
+    "id": "marigold",
+    "group": "vivid",
+    "name": "Marigold",
+    "description": "Amber with dark ink for visible cautions.",
+    "title": "Marigold",
+    "preview": "Review the change before applying it.",
+    "direction": "top"
+  },
+  {
+    "id": "copper",
+    "group": "tonal",
+    "name": "Copper",
+    "description": "Burnished brown with a warm metallic accent.",
+    "title": "Copper",
+    "preview": "Material and finish details.",
+    "direction": "bottom"
+  },
+  {
+    "id": "sand",
+    "group": "tonal",
+    "name": "Sand",
+    "description": "Muted tan with readably dark brown text.",
+    "title": "Sand",
+    "preview": "A quiet note beside the reference.",
+    "direction": "top"
+  },
+  {
+    "id": "rosewood",
+    "group": "tonal",
+    "name": "Rosewood",
+    "description": "Muted burgundy for warm, subdued interfaces.",
+    "title": "Rosewood",
+    "preview": "An editorial annotation.",
+    "direction": "bottom"
+  },
+  {
+    "id": "glacier",
+    "group": "tonal",
+    "name": "Glacier",
+    "description": "Pale ice blue with a cool steel accent.",
+    "title": "Glacier",
+    "preview": "A status detail beside a chart.",
+    "direction": "top"
+  },
+  {
+    "id": "lilac",
+    "group": "tonal",
+    "name": "Lilac",
+    "description": "Pale lavender with a muted violet accent.",
+    "title": "Lilac",
+    "preview": "A note about your display settings.",
+    "direction": "bottom"
+  }
+]

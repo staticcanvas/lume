@@ -25,16 +25,7 @@ pre,pre code,.highlight code{font-family:"JetBrains Mono",ui-monospace,SFMono-Re
 .theme-stage{min-height:84px}
 .theme-code{margin-top:9px;padding-top:8px;font-size:9px}
 .theme-code button{font-size:9px}
-.lume-tooltip.lume-info{--lume-bg:#075985;--lume-text:#f0f9ff;--lume-accent:rgba(186,230,253,.35);--lume-shadow:0 14px 28px -8px rgba(7,89,133,.45);--lume-radius:8px}
-.lume-tooltip.lume-primary{--lume-bg:#4338ca;--lume-text:#eef2ff;--lume-accent:rgba(199,210,254,.35);--lume-shadow:0 14px 28px -8px rgba(67,56,202,.45);--lume-radius:8px}
-.lume-tooltip.lume-muted{--lume-bg:#475569;--lume-text:#f8fafc;--lume-accent:rgba(226,232,240,.3);--lume-shadow:0 12px 24px -8px rgba(15,23,42,.4);--lume-radius:7px}
-.lume-tooltip.lume-light{--lume-bg:#f8fafc;--lume-text:#1e293b;--lume-accent:rgba(71,85,105,.2);--lume-shadow:0 12px 26px -8px rgba(15,23,42,.25);--lume-radius:8px}
-.lume-tooltip.lume-inverse{--lume-bg:#fff;--lume-text:#111827;--lume-accent:rgba(17,24,39,.18);--lume-shadow:0 12px 26px -8px rgba(0,0,0,.38);--lume-radius:6px}
-.lume-tooltip.lume-indigo{--lume-bg:#312e81;--lume-text:#eef2ff;--lume-accent:rgba(165,180,252,.35);--lume-shadow:0 14px 30px -8px rgba(49,46,129,.5);--lume-radius:8px}
-.lume-tooltip.lume-cyan{--lume-bg:#164e63;--lume-text:#ecfeff;--lume-accent:rgba(165,243,252,.35);--lume-shadow:0 14px 28px -8px rgba(8,145,178,.4);--lume-radius:7px}
-.lume-tooltip.lume-teal{--lume-bg:#115e59;--lume-text:#f0fdfa;--lume-accent:rgba(153,246,228,.35);--lume-shadow:0 14px 28px -8px rgba(13,148,136,.4);--lume-radius:8px}
-.lume-tooltip.lume-high-contrast{--lume-bg:#000;--lume-text:#ffeb3b;--lume-accent:#ffeb3b;--lume-shadow:0 0 0 2px #ffeb3b;--lume-radius:2px;font-weight:700}
-.lume-tooltip.lume-brand{--lume-bg:#123b4a;--lume-text:#ecfeff;--lume-accent:rgba(94,234,212,.45);--lume-shadow:0 14px 30px -8px rgba(18,59,74,.5);--lume-radius:10px}
+
 @media(max-width:600px){.header-actions{gap:8px}.header-link{display:none}.footer-grid{grid-template-columns:1fr;gap:26px;padding:32px 0}}
 @media(max-width:1100px){.theme-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:900px){.theme-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}

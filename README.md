@@ -1,23 +1,21 @@
 <div align="left">
 
-![Lume Banner](https://r2os.staticcanvas.me/logos/lume/lume-banner.svg)
+![Lume Banner](https://bucket.s3.silvercottage.dev/logos/lume/lume-banner.svg)
 
-[![license](https://img.shields.io/gitlab/license/staticcanvas/lume?style=flat-square&logo=gitlab&labelColor=%231c1c1c&color=%230087af&logoColor=%23eb9234)](https://gitlab.com/staticcanvas/lume)
-[![gitlab-pipeline](https://img.shields.io/gitlab/pipeline-status/staticcanvas/lume?style=flat-square&logo=gitlab&labelColor=%231c1c1c&color=%230087af&logoColor=%23eb9234)](https://gitlab.com/staticcanvas/lume/-/pipelines)
-[![codecov](https://codecov.io/gl/staticcanvas/lume/branch/v0.37.1-release/graph/badge.svg?token=RSEZ733CSB)](https://codecov.io/gl/staticcanvas/lume)
-[![documentation](https://img.shields.io/badge/docs-online-0087af?style=flat-square&logo=gitbook&logoColor=eb9234)](https://staticcanvas.gitlab.io/lume)
-[![gitlab-issues](https://img.shields.io/gitlab/issues/open/staticcanvas/lume?style=flat-square&logo=gitlab&labelColor=%231c1c1c&color=%230087af&logoColor=%23eb9234)](https://gitlab.com/staticcanvas/lume/-/work_items?sort=created_date&state=opened&first_page_size=20)
+[![license](https://img.shields.io/github/license/staticcanvas/lume?style=flat-square&logo=github&labelColor=%231c1c1c&color=%230087af&logoColor=%23eb9234)](https://github.com/staticcanvas/lume/blob/main/LICENSE)
+[![github-pipeline](https://img.shields.io/github/actions/workflow/status/staticcanvas/lume/ci.yml?branch=main&style=flat-square&logo=github&labelColor=%231c1c1c&color=%230087af&logoColor=%23eb9234)](https://github.com/staticcanvas/lume/actions/workflows/ci.yml)
+[![codecov](https://codecov.io/gh/staticcanvas/lume/graph/badge.svg)](https://codecov.io/gh/staticcanvas/lume)
+[![documentation](https://img.shields.io/badge/docs-online-0087af?style=flat-square&logo=gitbook&logoColor=eb9234)](https://staticcanvas.github.io/lume)
+[![github-issues](https://img.shields.io/github/issues/staticcanvas/lume?style=flat-square&logo=github&labelColor=%231c1c1c&color=%230087af&logoColor=%23eb9234)](https://github.com/staticcanvas/lume/issues)
 
-[![gitlab-release](https://img.shields.io/gitlab/v/release/staticcanvas/lume?style=flat-square&logo=gitlab&labelColor=%231c1c1c&color=%230087af&logoColor=%23eb9234)](https://gitlab.com/staticcanvas/lume/-/releases/permalink/latest)
-[![gitlab-tag](https://img.shields.io/gitlab/v/tag/staticcanvas/lume?style=flat-square&logo=gitlab&labelColor=%231c1c1c&color=%230087af&logoColor=%23eb9234)](https://gitlab.com/staticcanvas/lume/-/tags)
+[![github-release](https://img.shields.io/github/v/release/staticcanvas/lume?style=flat-square&logo=github&labelColor=%231c1c1c&color=%230087af&logoColor=%23eb9234)](https://github.com/staticcanvas/lume/releases/latest)
+[![github-tag](https://img.shields.io/github/v/tag/staticcanvas/lume?style=flat-square&logo=github&labelColor=%231c1c1c&color=%230087af&logoColor=%23eb9234)](https://github.com/staticcanvas/lume/tags)
 
 [![npm-version](https://img.shields.io/npm/v/@staticcanvas/lume?style=flat-square&logo=npm&labelColor=%231c1c1c&color=%230087af&logoColor=%23eb9234)](https://www.npmjs.com/package/@staticcanvas/lume)
 [![npm-downloads](https://img.shields.io/npm/dw/@staticcanvas/lume?style=flat-square&logo=npm&labelColor=%231c1c1c&color=%230087af&logoColor=%23eb9234)](https://www.npmjs.com/package/@staticcanvas/lume)
 
 [![jsr-version](https://img.shields.io/jsr/v/%40staticcanvas/lume?style=flat-square&logo=jsr&labelColor=%231c1c1c&color=%230087af&logoColor=%23eb9234)](https://jsr.io/%40staticcanvas/lume)
 [![jsdelivr-hitsperweek](https://img.shields.io/jsdelivr/npm/hw/@staticcanvas/lume?style=flat-square&logo=jsdelivr&labelColor=%231c1c1c&color=%230087af&logoColor=%23eb9234)](https://cdn.jsdelivr.net/package/npm/@staticcanvas/lume)
-
-[![runtime-badge](https://gitlab.com/api/v4/projects/staticcanvas%2FLume/jobs/artifacts/v0.37.1-release/raw/runtime-badge-flat.svg?job=generate-runtime-badge)](https://gitlab.com/api/v4/projects/staticcanvas%2FLume/jobs/artifacts/v0.37.1-release/raw/runtime-badge-flat.svg?job=generate-runtime-badge)
 
 > **Lume** is a lightweight, zero-dependency JavaScript tooltip engine providing mutation-aware DOM lifecycle management, collision detection, and hardware-accelerated positioning.
 
@@ -28,9 +26,9 @@
 
 ---
 
-> 🔹 Read the full documentation [here](https://staticcanvas.gitlab.io/lume/)
+> 🔹 Read the full documentation [here](https://staticcanvas.github.io/lume/)
 
-> 🔹 Use the playground [here](https://staticcanvas.gitlab.io/lume/playground/)
+> 🔹 Use the playground [here](https://staticcanvas.github.io/lume/playground/)
 
 <details>
 <summary><strong>📚 Table of Contents</strong></summary>
@@ -122,7 +120,7 @@ Sizes verified against bundlephobia and Lume's own production build. Use Lume fo
 sites needing smart positioning at a small footprint, especially where triggers are injected
 dynamically. Use Floating UI when building a custom positioning primitive from scratch, Radix/React
 Tooltip in an existing React app, or Hint.css for plain static text with no positioning needs. Full
-decision matrix and feature comparison: [Comparison guide](https://staticcanvas.gitlab.io/lume/guides/comparison/).
+decision matrix and feature comparison: [Comparison guide](https://staticcanvas.github.io/lume/guides/comparison/).
 
 ---
 
@@ -210,7 +208,7 @@ Clone the repository and install developer dependencies:
 
 ```bash
 # Clone the repository
-git clone https://gitlab.com/staticcanvas/lume.git
+git clone https://github.com/staticcanvas/lume.git
 cd lume
 
 # Install dependencies with npm
@@ -304,13 +302,13 @@ npm run check:quality
 
 ### Documentation and Demo Server
 
-The documentation portal is built with Hugo and styled with static utility harnesses:
+The documentation portal uses Hugo. Hawk searches a local Pagefind index built from the rendered pages.
 
 ```bash
 # Start documentation server with live reload, draft pages, and release data
 npm run docs:serve
 
-# Compile static documentation portal into docs/public/
+# Build the site and search index in public/
 npm run docs:build
 ```
 
@@ -549,6 +547,8 @@ onUnmounted(() => {
 
 ### **4. Theming Recipes**
 
+The package stylesheet includes 40 themes. Import `@staticcanvas/lume/css` and set `data-lume-class` to a preset such as `lume-paper`, `lume-midnight`, or `lume-cobalt`. [Preview all themes](https://staticcanvas.github.io/lume/themes/).
+
 #### Global Custom Theme
 
 Override CSS custom properties on `:root` or `.lume-tooltip`:
@@ -619,7 +619,7 @@ Repository automation is stored under [`tools/`](tools/). The scripts support CI
 
 ### **Repository metadata automation**
 
-[`rivet`](https://gitlab.com/staticcanvas/rivet) is installed as an ignored repository-local checkout by the tracked `rivet.ps1` launcher. The launcher clones rivet when absent and forwards commands with Lume selected as the consuming repository. Rivet calculates versions from Conventional Commits, synchronizes manifests and README metadata, generates release documents, offers reviewed commits, and can synchronize GitLab metadata.
+[`rivet`](https://gitlab.com/staticcanvas/rivet) is installed as an ignored repository-local checkout by the tracked `rivet.ps1` launcher. The launcher clones rivet when absent and forwards commands with Lume selected as the consuming repository. Rivet calculates versions from Conventional Commits, synchronizes manifests and README metadata, generates release documents, offers reviewed commits, and supports provider-specific remote metadata operations.
 
 Preview local metadata changes without writing files:
 
@@ -639,12 +639,12 @@ The usual repository workflow is:
 2. Choose **Prep Release** to preview or synchronize manifests, README metadata, changelog, release notes, and `mr.md` in one reviewed workflow.
 3. Choose **Conventional Commit** to select a type, scope, and exact files. rivet suggests paths from the scope configuration, then shows the subject, extracted release note, diff totals, and patch before staging anything.
 4. Use `./rivet.ps1 version` to explain the next version or `-glo` for enriched history. Add `-CommitScope core` for an exact scope filter.
-5. Preview the complete release set with `./rivet.ps1 prep-release -DryRun`. Entries include a linked short commit hash and GitLab `@username` mention by default.
+5. Preview the release with `./rivet.ps1 prep-release -SkipReadmeMetadata -DryRun`. Keep `-SkipReadmeMetadata` on the write run until the installed Rivet version generates GitHub badges.
 6. Create a CI-ignored checkpoint with `./rivet.ps1 -Tag -Snapshot`, then use `./rivet.ps1 -Tag` for atomic branch-and-tag production publication.
 
-Use `./rivet.ps1 help` for the grouped manual or `./rivet.ps1 help CommitScope` for parameter-specific guidance. Every writing or remote workflow offers a preview path; GitLab synchronization is never enabled by the default local run.
+Use `./rivet.ps1 help` for the grouped manual or `./rivet.ps1 help CommitScope` for parameter-specific guidance. Every writing or remote workflow offers a preview path; remote synchronization is opt-in.
 
-Remote GitLab changes are opt-in and use `GITLAB_API_KEY`. Configuration, command switches, script responsibilities, and dry-run examples are documented in the [rivet reference](https://gitlab.com/staticcanvas/rivet).
+Verify the installed Rivet version supports the configured GitHub provider before running remote operations. Configuration, command switches, script responsibilities, and dry-run examples are documented in the [rivet reference](https://gitlab.com/staticcanvas/rivet).
 
 Run `./rivet.ps1 -Commit` to select a Conventional Commit type and scope, accept or replace the configured description, review the subject and changed files, and explicitly confirm submission.
 
@@ -652,20 +652,18 @@ Run `./rivet.ps1 -glo` for the read-only detailed Git history view with enriched
 
 Run `./rivet.ps1 help` for the colored terminal manual or `./rivet.ps1 help <parameter>` for full behavior, constraints, interactions, and examples for an individual runner parameter. Direct `help.ps1` invocation remains available for reuse.
 
-Run `./rivet.ps1 menu` to open the reusable interactive command center. It covers release preparation, local metadata, GitLab merge-request creation and updating, repository initialization, GitLab metadata synchronization, Conventional Commits, snapshot and production tags, Git history, and help, with workflow-specific safe defaults and command review before execution.
+Run `./rivet.ps1 menu` to open the reusable interactive command center. It covers release preparation, local metadata, provider-specific pull request and metadata operations, repository initialization, Conventional Commits, snapshot and production tags, Git history, and help, with workflow-specific safe defaults and command review before execution.
 
 Use `./rivet.ps1 -Tag -Snapshot` for a pushed checkpoint tag ignored by CI, or `./rivet.ps1 -Tag` for a strict SemVer production tag that starts publishing and release pipelines. Add `-DryRun` to either command for a non-writing review.
 
 ### CI and release scripts
 
-Run `npm run docs:serve` for local documentation development. It refreshes `docs/data/releases.json` from public GitLab Releases, rebuilds Lume, and starts Hugo with cache disabling. Set `GITLAB_API_KEY` when accessing release metadata that is not public.
+Run `npm run docs:serve` for local documentation development. It refreshes `docs/data/releases.json` from public GitHub Releases, builds the search index, and starts Hugo. After editing content, run `npm run docs:index` to refresh search against the rendered pages. Set `GH_TOKEN` to authenticate release metadata requests.
 
 | Script                                                           | Purpose                                                                                                                                    |
 | ---------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
-| [`Calculate-Runtime.ps1`](tools/Calculate-Runtime.ps1)           | Calculates elapsed pipeline runtime from `CI_PIPELINE_CREATED_AT` for generated release metadata.                                          |
-| [`Generate-Badge.ps1`](tools/Generate-Badge.ps1)                 | Generates flat or `for-the-badge` SVG status badges with configurable labels, colors, messages, and an optional icon.                      |
-| [`Get-ReleaseDownloads.ps1`](tools/Get-ReleaseDownloads.ps1)     | Collects GitLab Releases and their generic-package files and writes the release-only download data consumed by the documentation site.     |
-| [`Request-GenericPackage.ps1`](tools/Request-GenericPackage.ps1) | Resolves a GitLab generic package and returns its files with metadata and browser download URLs. It is used by `Get-ReleaseDownloads.ps1`. |
+| [`generate-release-downloads.mjs`](scripts/generate-release-downloads.mjs) | Reads GitHub Releases and their assets for the Downloads page. |
+| [GitHub Actions and release setup](.github/CI.md) | Documents validation, publishing, and GitHub Pages. |
 
 ## **API Reference**
 
@@ -747,25 +745,24 @@ Run `npm run docs:serve` for local documentation development. It refreshes `docs
 
 ## **Contributing**
 
-Feel free to contribute! Fork the repo and submit a **merge request** with your improvements. Or, open an **issue** with the `enhancement` tag to discuss ideas.
+Feel free to contribute! Fork the repo and submit a **pull request** with your improvements. Or, open an **issue** with the `enhancement` tag to discuss ideas.
 
-1. Fork the Project and clone it: `git clone https://gitlab.com/staticcanvas/lume.git`
+1. Fork the Project and clone it: `git clone https://github.com/staticcanvas/lume.git`
 2. Switch to dev and create your branch: `git checkout develop; git checkout -b feature/AmazingFeature`
 3. Commit your changes: `git commit -m 'feat: New Feature'`
 4. Push to the branch: `git push origin feature/AmazingFeature`
-5. Open a Merge Request:
-   [<img src="https://img.shields.io/badge/Open_Merge_Request-gitlab-orange?style=for-the-badge&logo=gitlab">](https://gitlab.com/staticcanvas/lume/-/merge_requests/new)
+5. Open a Pull Request:
+   [<img src="https://img.shields.io/badge/Open_Pull_Request-github-orange?style=for-the-badge&logo=github">](https://github.com/staticcanvas/lume/compare)
 
 ### **Support**
 
-- 📝 [Documentation](https://staticcanvas.gitlab.io/lume)
-- 🐛 [Issue Tracker](https://gitlab.com/staticcanvas/lume/-/issues)
-- 💬 [Discussions](https://gitlab.com/staticcanvas/lume/-/issues)
+- 📝 [Documentation](https://staticcanvas.github.io/lume)
+- 🐛 [Issue Tracker](https://github.com/staticcanvas/lume/issues)
 
 ### **Links**
 
-- [GitLab Repository](https://gitlab.com/staticcanvas/lume)
-- [Issue Tracker](https://gitlab.com/staticcanvas/lume/-/issues)
+- [GitHub Repository](https://github.com/staticcanvas/lume)
+- [Issue Tracker](https://github.com/staticcanvas/lume/issues)
 - [npm Package](https://www.npmjs.com/package/@staticcanvas/lume)
 
 ### **License**

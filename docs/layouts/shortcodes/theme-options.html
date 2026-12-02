@@ -1,0 +1,3 @@
+{{- range site.Data.themes -}}
+<option value="lume-{{ .id }}">{{ .optionLabel | default .name }}</option>
+{{- end -}}

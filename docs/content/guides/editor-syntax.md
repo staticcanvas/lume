@@ -4,7 +4,7 @@ description: Highlight LIRL inside Lume data attributes in VS Code, Neovim, and 
 eyebrow: Guide · Developer experience
 ---
 
-LIRL is designed to stay readable in source files as well as in the Playground. The repository includes editor definitions under [`editors/`](https://gitlab.com/staticcanvas/lume/-/tree/develop/editors) for the three editor workflows below.
+LIRL is designed to stay readable in source files as well as in the Playground. The repository includes editor definitions under [`editors/`](https://github.com/staticcanvas/lume/tree/develop/editors) for the three editor workflows below.
 
 ## VS Code
 

@@ -2,8 +2,10 @@
 /dist
 .npmrc
 public/
+public-e2e/
 docs/data/package.json
 docs/data/releases.json
+docs/static/data/releases.json
 
 # Build locks & cache
 .hugo_build.lock

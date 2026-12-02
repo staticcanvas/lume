@@ -6,7 +6,7 @@
     {{ . }}
   </aside>
   {{ end }}
-  <article class="doc-page">
+  <article class="doc-page" data-pagefind-body>
     <header class="page-header">
       {{ with .Params.eyebrow }}
       <p class="eyebrow">{{ . }}</p>
@@ -16,10 +16,10 @@
       <p class="lede">{{ . }}</p>
       {{ end }}{{ with .File }}<a
         class="edit-link"
-        href="{{ site.Params.repository }}/-/edit/develop/docs/content/{{ .Path }}"
+        href="{{ site.Params.repository }}/edit/develop/docs/content/{{ .Path }}"
         target="_blank"
         rel="noreferrer"
-        >Edit on GitLab ↗</a
+        >Edit on GitHub ↗</a
       >{{ end }}
     </header>
     <div class="doc-body">{{ .Content }}</div>

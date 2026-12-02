@@ -1,4 +1,4 @@
-baseURL = 'https://staticcanvas.gitlab.io/lume/'
+baseURL = 'https://staticcanvas.github.io/lume/'
 languageCode = 'en-au'
 title = 'Lume documentation'
 publishDir = '../public'
@@ -9,8 +9,9 @@ disableKinds = ['taxonomy', 'term']
 [params]
   version = '0.25.0'
   description = 'Tooltip engine documentation, configuration reference, and theme reference.'
-  repository = 'https://gitlab.com/staticcanvas/lume'
-  github = 'https://github.com/staticcanvas/lume'
+  repository = 'https://github.com/staticcanvas/lume'
+  logoUrl = 'https://bucket.s3.silvercottage.dev/logos/lume/lume-logo.svg'
+bannerUrl = 'https://bucket.s3.silvercottage.dev/logos/lume/lume-banner.svg'
 
 [markup]
   [markup.goldmark.renderer]
@@ -20,14 +21,23 @@ disableKinds = ['taxonomy', 'term']
     style = 'github-dark'
 
 [outputs]
-  home = ['HTML', 'JSON']
+  home = ['HTML']
 
 [[module.mounts]]
   source = 'static'
   target = 'static'
+
 [[module.mounts]]
-  source = '../branding'
-  target = 'static/assets/branding'
+  source = '../src/lume-themes.css'
+  target = 'static/assets/lume-themes.css'
+
+[[module.mounts]]
+  source = '../node_modules/@staticcanvas/hawk/dist/hawk.mjs'
+  target = 'static/assets/vendor/hawk.mjs'
+
+[[module.mounts]]
+  source = '../node_modules/@staticcanvas/hawk/src/hawk.css'
+  target = 'static/assets/vendor/hawk.css'
 
 [menu]
   [[menu.main]]

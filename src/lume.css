@@ -3,6 +3,8 @@
  * High-performance, GPU-accelerated tooltip mechanics.
  */
 
+@import './lume-themes.css';
+
 :root {
   --lume-bg: #15181d;
   --lume-panel: #111318;
@@ -95,8 +97,8 @@
   overflow-wrap: anywhere;
   /* Derive secondary text from the active foreground/background pair so themes
      do not inherit the default slate gray on light or saturated surfaces. */
-  --lume-muted-safe: color-mix(in srgb, var(--lume-text) 68%, var(--lume-bg) 32%);
-  --lume-faint-safe: color-mix(in srgb, var(--lume-text) 58%, var(--lume-bg) 42%);
+  --lume-muted-safe: color-mix(in srgb, var(--lume-text) var(--lume-muted-mix, 68%), var(--lume-bg));
+  --lume-faint-safe: color-mix(in srgb, var(--lume-text) var(--lume-faint-mix, 58%), var(--lume-bg));
   --lume-accent-safe: color-mix(in srgb, var(--lume-text) 76%, var(--lume-accent) 24%);
 }
 
@@ -124,8 +126,8 @@
   --lume-panel: color-mix(in srgb, var(--lume-text) 7%, var(--lume-bg) 93%);
   --lume-border: color-mix(in srgb, var(--lume-text) 18%, transparent);
   --lume-border-hi: color-mix(in srgb, var(--lume-text) 32%, transparent);
-  --lume-muted-safe: color-mix(in srgb, var(--lume-text) 72%, var(--lume-bg) 28%);
-  --lume-faint-safe: color-mix(in srgb, var(--lume-text) 58%, var(--lume-bg) 42%);
+  --lume-muted-safe: color-mix(in srgb, var(--lume-text) var(--lume-muted-mix, 72%), var(--lume-bg));
+  --lume-faint-safe: color-mix(in srgb, var(--lume-text) var(--lume-faint-mix, 58%), var(--lume-bg));
   --lume-accent-safe: color-mix(in srgb, var(--lume-text) 76%, var(--lume-accent) 24%);
 }
 
@@ -573,28 +575,28 @@
 
 /* Directional Arrow Placement */
 .lume-dir-top .lume-arrow {
-  border-top-color: var(--lume-bg);
+  border-top-color: var(--lume-arrow, var(--lume-bg));
   bottom: calc(var(--lume-arrow-size) * -2);
   left: var(--lume-arrow-x, 50%);
   transform: translateX(-50%);
 }
 
 .lume-dir-bottom .lume-arrow {
-  border-bottom-color: var(--lume-bg);
+  border-bottom-color: var(--lume-arrow, var(--lume-bg));
   top: calc(var(--lume-arrow-size) * -2);
   left: var(--lume-arrow-x, 50%);
   transform: translateX(-50%);
 }
 
 .lume-dir-left .lume-arrow {
-  border-left-color: var(--lume-bg);
+  border-left-color: var(--lume-arrow, var(--lume-bg));
   right: calc(var(--lume-arrow-size) * -2);
   top: var(--lume-arrow-y, 50%);
   transform: translateY(-50%);
 }
 
 .lume-dir-right .lume-arrow {
-  border-right-color: var(--lume-bg);
+  border-right-color: var(--lume-arrow, var(--lume-bg));
   left: calc(var(--lume-arrow-size) * -2);
   top: var(--lume-arrow-y, 50%);
   transform: translateY(-50%);

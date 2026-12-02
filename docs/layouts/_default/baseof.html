@@ -30,7 +30,7 @@
     <meta property="og:title" content="{{ $pageTitle }}">
     <meta property="og:description" content="{{ $pageDescription }}">
     <meta property="og:url" content="{{ .Permalink }}">
-    <meta property="og:image" content="{{ "assets/branding/lume-banner.svg" | absURL }}">
+    <meta property="og:image" content="{{ site.Params.bannerUrl }}">
     <meta property="og:image:alt" content="Lume JavaScript tooltip engine">
     <meta name="twitter:card" content="summary">
     <meta name="twitter:title" content="{{ $pageTitle }}">
@@ -47,6 +47,7 @@
     <link rel="stylesheet" href="{{ "assets/docs.css" | relURL }}?v={{ $cacheBust }}">
     <link rel="stylesheet" href="{{ "assets/chrome.css" | relURL }}?v={{ $cacheBust }}">
     <link rel="stylesheet" href="{{ "assets/lume-theme-reference.css" | relURL }}?v={{ $cacheBust }}">
+    <link rel="stylesheet" href="{{ "assets/lume-themes.css" | relURL }}?v={{ $cacheBust }}">
     <link rel="stylesheet" href="{{ "assets/motion.css" | relURL }}?v={{ $cacheBust }}">
     <link rel="stylesheet" href="{{ "assets/splash.css" | relURL }}?v={{ $cacheBust }}">
     <link rel="stylesheet" href="{{ "assets/splash-columns.css" | relURL }}?v={{ $cacheBust }}">
@@ -56,21 +57,28 @@
     <link rel="stylesheet" href="{{ "assets/downloads.css" | relURL }}?v={{ $cacheBust }}">
     <link rel="stylesheet" href="{{ "assets/full-page.css" | relURL }}?v={{ $cacheBust }}">
     <link rel="stylesheet" href="{{ "assets/format.css" | relURL }}?v={{ $cacheBust }}">
+    <link rel="stylesheet" href="{{ "assets/vendor/hawk.css" | relURL }}?v={{ $cacheBust }}">
+    <link rel="stylesheet" href="{{ "assets/search.css" | relURL }}?v={{ $cacheBust }}">
     {{ block "head" . }}{{ end }}
   </head>
-    <body data-package-version="latest" data-search-index="{{ "index.json" | relURL }}?v={{ $cacheBust }}" data-runtime-src="https://cdn.jsdelivr.net/npm/@staticcanvas/lume@latest/dist/lume.mjs" data-metrics-src="https://cdn.jsdelivr.net/npm/@staticcanvas/lume@latest/dist/lume-metrics.mjs" data-debug-src="https://cdn.jsdelivr.net/npm/@staticcanvas/lume@latest/dist/lume-debug.mjs">
+    <body data-package-version="latest" data-runtime-src="https://cdn.jsdelivr.net/npm/@staticcanvas/lume@latest/dist/lume.mjs" data-metrics-src="https://cdn.jsdelivr.net/npm/@staticcanvas/lume@latest/dist/lume-metrics.mjs" data-debug-src="https://cdn.jsdelivr.net/npm/@staticcanvas/lume@latest/dist/lume-debug.mjs">
     <a class="skip-link" href="#main-content">Skip to content</a>
     <header class="site-header"><div class="shell header-inner">
-      <a class="brand" href="{{ "" | relURL }}" aria-label="Lume home"><img src="{{ "assets/branding/lume-logo.svg" | relURL }}" alt="" width="30" height="30"><span>Lume</span><small>v{{ $version }}</small></a>
-      <label class="search-box" for="site-search"><span aria-hidden="true">⌕</span><input id="site-search" type="search" placeholder="Search APIs, guides, and examples" autocomplete="off" role="combobox" aria-controls="search-results" aria-expanded="false" aria-autocomplete="list"><kbd>Ctrl+K</kbd><div id="search-results" class="search-results" role="listbox" aria-label="Documentation search results" hidden></div></label>
-      <nav class="header-actions" aria-label="Utility navigation"><a class="header-link" href="{{ site.Params.repository }}" target="_blank" rel="noreferrer">GitLab <span aria-hidden="true">↗</span></a><a class="header-link" href="{{ site.Params.github }}" target="_blank" rel="noreferrer">GitHub <span aria-hidden="true">↗</span></a><button class="icon-button" type="button" data-theme-toggle aria-label="Toggle color theme">◐</button>{{ if not .Params.fullWidth }}<button class="icon-button mobile-menu-button" type="button" data-menu-toggle aria-expanded="false" aria-controls="site-sidebar" aria-label="Open navigation">☰</button>{{ end }}</nav>
+      <a class="brand" href="{{ "" | relURL }}" aria-label="Lume home"><img src="{{ site.Params.logoUrl }}" alt="" width="30" height="30"><span>Lume</span><small>v{{ $version }}</small></a>
+      <button class="search-box" type="button" data-search-trigger data-search-base="{{ "" | relURL }}" aria-label="Search documentation" aria-haspopup="dialog" aria-controls="lume-search" aria-keyshortcuts="Control+k Meta+k">
+        <span aria-hidden="true">⌕</span>
+        <span class="search-box-label" aria-hidden="true">Search<span class="search-box-detail"> documentation</span></span>
+        <kbd aria-hidden="true">Ctrl+K</kbd>
+      </button>
+      <nav class="header-actions" aria-label="Utility navigation"><a class="header-link" href="{{ site.Params.repository }}" target="_blank" rel="noreferrer">GitHub <span aria-hidden="true">↗</span></a><button class="icon-button" type="button" data-theme-toggle aria-label="Toggle color theme">◐</button>{{ if not .Params.fullWidth }}<button class="icon-button mobile-menu-button" type="button" data-menu-toggle aria-expanded="false" aria-controls="site-sidebar" aria-label="Open navigation">☰</button>{{ end }}</nav>
     </div></header>
     <div class="shell{{ if .Params.fullWidth }} full-page-shell{{ else }} site-layout{{ end }}">
-      {{ if not .Params.fullWidth }}<aside class="sidebar" id="site-sidebar" data-sidebar><nav aria-label="Documentation navigation">{{ range site.Menus.main }}<a class="sidebar-link" href="{{ .URL | relURL }}"{{ if eq $.RelPermalink .URL }} aria-current="page"{{ end }}>{{ .Name }}</a>{{ if .HasChildren }}<div class="sidebar-children">{{ range .Children }}<a class="sidebar-link" href="{{ .URL | relURL }}"{{ if eq $.RelPermalink .URL }} aria-current="page"{{ end }}>{{ .Name }}</a>{{ end }}</div>{{ end }}{{ end }}</nav><div class="sidebar-rule"></div><p class="sidebar-label">Resources</p><a class="sidebar-link" href="{{ "changelog/" | relURL }}">Changelog</a><a class="sidebar-link" href="{{ "sitemap.xml" | relURL }}">Sitemap</a></aside>{{ end }}
-      <main id="main-content" class="main-content">{{ block "main" . }}{{ end }}</main>
+      {{ if not .Params.fullWidth }}<aside class="sidebar" id="site-sidebar" data-sidebar><nav aria-label="Documentation navigation">{{ range site.Menus.main }}<a class="sidebar-link" href="{{ with .Page }}{{ .RelPermalink }}{{ else }}{{ .URL | relURL }}{{ end }}"{{ if eq $.RelPermalink .URL }} aria-current="page"{{ end }}>{{ .Name }}</a>{{ if .HasChildren }}<div class="sidebar-children">{{ range .Children }}<a class="sidebar-link" href="{{ with .Page }}{{ .RelPermalink }}{{ else }}{{ .URL | relURL }}{{ end }}"{{ if eq $.RelPermalink .URL }} aria-current="page"{{ end }}>{{ .Name }}</a>{{ end }}</div>{{ end }}{{ end }}</nav><div class="sidebar-rule"></div><p class="sidebar-label">Resources</p><a class="sidebar-link" href="{{ "changelog/" | relURL }}">Changelog</a><a class="sidebar-link" href="{{ "sitemap.xml" | relURL }}">Sitemap</a></aside>{{ end }}
+      <main id="main-content" class="main-content"{{ if and (not $is404) (not .IsPage) }} data-pagefind-body{{ end }}>{{ block "main" . }}{{ end }}</main>
     </div>
-    <footer class="site-footer"><div class="shell footer-grid"><div class="footer-brand"><a class="brand" href="{{ "" | relURL }}"><img src="{{ "assets/branding/lume-logo.svg" | relURL }}" alt="" width="34" height="34"><span>Lume</span></a><p>JavaScript tooltip engine with declarative attributes, viewport positioning, and CSS custom properties.</p></div><div><p class="footer-label">Project</p><a href="{{ site.Params.repository }}" target="_blank" rel="noreferrer">GitLab ↗</a><a href="{{ site.Params.github }}" target="_blank" rel="noreferrer">GitHub ↗</a><a href="{{ "changelog/" | relURL }}">Changelog</a></div><div><p class="footer-label">Legal</p><a href="{{ site.Params.repository }}/-/blob/develop/LICENSE" target="_blank" rel="noreferrer">MIT License ↗</a><span>© StaticCanvas</span><span>Version {{ $version }}</span></div></div></footer>
+    <footer class="site-footer"><div class="shell footer-grid"><div class="footer-brand"><a class="brand" href="{{ "" | relURL }}"><img src="{{ site.Params.logoUrl }}" alt="" width="34" height="34"><span>Lume</span></a><p>JavaScript tooltip engine with declarative attributes, viewport positioning, and CSS custom properties.</p></div><div><p class="footer-label">Project</p><a href="{{ site.Params.repository }}" target="_blank" rel="noreferrer">GitHub ↗</a><a href="{{ "changelog/" | relURL }}">Changelog</a></div><div><p class="footer-label">Legal</p><a href="{{ site.Params.repository }}/blob/main/LICENSE" target="_blank" rel="noreferrer">MIT License ↗</a><span>© StaticCanvas</span><span>Version {{ $version }}</span></div></div></footer>
     <script type="module" src="{{ "assets/docs.js" | relURL }}?v={{ $cacheBust }}"></script>
+    <script type="module" src="{{ "assets/search.js" | relURL }}?v={{ $cacheBust }}"></script>
     {{ block "scripts" . }}{{ end }}
   </body>
 </html>

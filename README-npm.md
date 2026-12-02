@@ -1,11 +1,11 @@
-<img src="https://gitlab.com/staticcanvas/lume/-/raw/develop/branding/lume-logo.svg" width="64" height="64" alt="Lume logo" />
+<img src="https://bucket.s3.silvercottage.dev/logos/lume/lume-logo.svg" width="64" height="64" alt="Lume logo" />
 
 # **@staticcanvas/lume**
 
 [![npm-version](https://img.shields.io/npm/v/@staticcanvas/lume?style=flat-square&color=%230087af)](https://www.npmjs.com/package/@staticcanvas/lume)
 [![jsr-version](https://img.shields.io/jsr/v/%40staticcanvas/lume?style=flat-square&logo=jsr&color=%230087af)](https://jsr.io/%40staticcanvas/lume)
-[![codecov](https://codecov.io/gl/staticcanvas/lume/branch/v0.37.1-release/graph/badge.svg?token=RSEZ733CSB)](https://codecov.io/gl/staticcanvas/lume)
-[![license](https://img.shields.io/npm/l/@staticcanvas/lume?style=flat-square&color=%230087af)](https://gitlab.com/staticcanvas/lume)
+[![codecov](https://codecov.io/gh/staticcanvas/lume/graph/badge.svg)](https://codecov.io/gh/staticcanvas/lume)
+[![license](https://img.shields.io/npm/l/@staticcanvas/lume?style=flat-square&color=%230087af)](https://github.com/staticcanvas/lume/blob/main/LICENSE)
 
 > **Lume** is a lightweight, zero-dependency JavaScript tooltip engine providing mutation-aware DOM lifecycle management, collision detection, and hardware-accelerated positioning.
 
@@ -13,7 +13,8 @@
 
 ## **Highlights**
 
-- **Zero Dependencies** — Pure vanilla ESM/CJS build with a small production bundle checked against a 5 KB gzip budget.
+- **Zero Dependencies** — Pure vanilla ESM/CJS build checked against a 6 KiB gzip budget.
+- **40 CSS Themes** — Load `@staticcanvas/lume/css` and choose a preset with `data-lume-class`.
 - **Single-Node DOM Recycling** — Reuses a single `.lume-tooltip` element to eliminate DOM bloat and thrashing.
 - **Hardware-Accelerated Positioning** — 60fps positioning powered by `translate3d(x, y, 0)`.
 - **Priority-Aware Collision Detection** — Evaluates the complete tooltip rectangle, follows ordered fallback sides, and clamps only as a final safeguard near viewport edges.
@@ -230,8 +231,8 @@ console.table(metrics.snapshot());
 
 ## Links
 
-- 📖 **Full Documentation & Source**: [GitLab Repository](https://gitlab.com/staticcanvas/lume)
-- 🐛 **Issue Tracker**: [Submit an Issue](https://gitlab.com/staticcanvas/lume/-/issues)
+- 📖 **Full Documentation & Source**: [GitHub Repository](https://github.com/staticcanvas/lume)
+- 🐛 **Issue Tracker**: [Submit an Issue](https://github.com/staticcanvas/lume/issues)
 - 📦 **NPM Package**: [@staticcanvas/lume](https://www.npmjs.com/package/@staticcanvas/lume)
 
 ---

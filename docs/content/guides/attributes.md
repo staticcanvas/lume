@@ -47,7 +47,7 @@ Add `data-lume-class` to append a class to the generated tooltip. The class can 
 </button>
 ```
 
-See the [theme reference]({{< relref "/themes" >}}) for all twenty included variants.
+See the [theme reference]({{< relref "/themes" >}}) for all 40 included variants.
 
 ## Attribute reference
 

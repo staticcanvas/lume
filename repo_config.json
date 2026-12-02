@@ -4,20 +4,19 @@
     "displayName": "Lume",
     "namespace": "staticcanvas",
     "path": "staticcanvas/lume",
-    "artifactPath": "staticcanvas/Lume",
     "defaultBranch": "develop",
     "npmPackage": "@staticcanvas/lume",
     "jsrPackage": "@staticcanvas/lume",
-    "bannerUrl": "https://r2os.staticcanvas.me/logos/lume/lume-banner.svg",
-    "documentationUrl": "https://staticcanvas.gitlab.io/lume"
+    "logoUrl": "https://bucket.s3.silvercottage.dev/logos/lume/lume-logo.svg",
+    "bannerUrl": "https://bucket.s3.silvercottage.dev/logos/lume/lume-banner.svg",
+    "documentationUrl": "https://staticcanvas.github.io/lume"
   },
   "readmeHeader": {
     "alignment": "left",
     "badgeStyle": "flat-square",
     "badgeColor": "#0087af",
     "labelColor": "#1c1c1c",
-    "logoColor": "#eb9234",
-    "codecovToken": "RSEZ733CSB"
+    "logoColor": "#eb9234"
   },
   "readme": {
     "requiredHeadings": [
@@ -79,7 +78,7 @@
       {
         "name": "ci",
         "description": "pipeline configuration",
-        "paths": [".gitlab-ci.yml", "ci-failures.md"]
+        "paths": [".github/workflows/*.yml", ".github/actions/**", "ci-failures.md"]
       },
       { "name": "none", "description": "omit the commit scope", "paths": ["**"] }
     ],

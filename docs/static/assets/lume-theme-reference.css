@@ -7,8 +7,8 @@
   --lume-panel: color-mix(in srgb, var(--lume-text) 7%, var(--lume-bg) 93%);
   --lume-border: color-mix(in srgb, var(--lume-text) 18%, transparent);
   --lume-border-hi: color-mix(in srgb, var(--lume-text) 32%, transparent);
-  --lume-muted-safe: color-mix(in srgb, var(--lume-text) 72%, var(--lume-bg) 28%);
-  --lume-faint-safe: color-mix(in srgb, var(--lume-text) 58%, var(--lume-bg) 42%);
+  --lume-muted-safe: color-mix(in srgb, var(--lume-text) var(--lume-muted-mix, 72%), var(--lume-bg));
+  --lume-faint-safe: color-mix(in srgb, var(--lume-text) var(--lume-faint-mix, 58%), var(--lume-bg));
   --lume-accent-safe: color-mix(in srgb, var(--lume-text) 76%, var(--lume-accent) 24%);
   max-width:min(var(--lume-max-width),calc(100vw - 20px));
   min-width:0;
