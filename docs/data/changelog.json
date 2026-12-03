@@ -11,7 +11,7 @@
       "version": "unreleased",
       "date": null,
       "from": "v0.37.1-release",
-      "to": "92e590d2ebe79e9a6fa27f08f0783a2d8ebdaeb9",
+      "to": "bf9073efdde8e4da5441e1af7a43f9cccc55172b",
       "entries": [
         {
           "category": "Added",
@@ -30,8 +30,8 @@
           }
         }
       ],
-      "included": 3,
-      "excluded_non_version_bump": 2
+      "included": 10,
+      "excluded_non_version_bump": 9
     },
     {
       "version": "0.37.1-release",
@@ -203,8 +203,8 @@
           }
         }
       ],
-      "included": 16,
-      "excluded_non_version_bump": 9
+      "included": 22,
+      "excluded_non_version_bump": 15
     },
     {
       "version": "0.36.9-release",
@@ -245,8 +245,8 @@
           }
         }
       ],
-      "included": 3,
-      "excluded_non_version_bump": 1
+      "included": 4,
+      "excluded_non_version_bump": 2
     },
     {
       "version": "0.36.7-release",
@@ -319,8 +319,8 @@
           }
         }
       ],
-      "included": 10,
-      "excluded_non_version_bump": 6
+      "included": 13,
+      "excluded_non_version_bump": 9
     },
     {
       "version": "0.36.3-release",
@@ -343,10 +343,26 @@
             "name": "sgkens",
             "reference": "@sgkens"
           }
+        },
+        {
+          "category": "Fixed",
+          "type": "fix",
+          "scope": "docs",
+          "breaking": false,
+          "text": "Defensively handle nil commit and author metadata in changelog shortcode.",
+          "commit": {
+            "short": "b684c82",
+            "hash": "b684c825646c07b8b7abb71558fff39d65d93487",
+            "url": "https://github.com/staticcanvas/lume/commit/b684c825646c07b8b7abb71558fff39d65d93487"
+          },
+          "author": {
+            "name": "sgkens",
+            "reference": "@sgkens"
+          }
         }
       ],
-      "included": 6,
-      "excluded_non_version_bump": 5
+      "included": 12,
+      "excluded_non_version_bump": 10
     },
     {
       "version": "0.36.1-release",
@@ -387,8 +403,8 @@
           }
         }
       ],
-      "included": 2,
-      "excluded_non_version_bump": 0
+      "included": 4,
+      "excluded_non_version_bump": 2
     },
     {
       "version": "0.35.2-release",
@@ -429,8 +445,8 @@
           }
         }
       ],
-      "included": 4,
-      "excluded_non_version_bump": 2
+      "included": 5,
+      "excluded_non_version_bump": 3
     },
     {
       "version": "0.35.0-release",
@@ -438,6 +454,22 @@
       "from": "v0.30.1",
       "to": "333761a998c2d162f566c92e0637af61928516f3",
       "entries": [
+        {
+          "category": "Fixed",
+          "type": "fix",
+          "scope": "config",
+          "breaking": false,
+          "text": "Include changelog json and readmes in release scope paths.",
+          "commit": {
+            "short": "535eb3d",
+            "hash": "535eb3dae69e79e0dcb9d0152ae7736383e919ca",
+            "url": "https://github.com/staticcanvas/lume/commit/535eb3dae69e79e0dcb9d0152ae7736383e919ca"
+          },
+          "author": {
+            "name": "sgkens",
+            "reference": "@sgkens"
+          }
+        },
         {
           "category": "Added",
           "type": "feat",
@@ -583,8 +615,8 @@
           }
         }
       ],
-      "included": 19,
-      "excluded_non_version_bump": 10
+      "included": 24,
+      "excluded_non_version_bump": 14
     },
     {
       "version": "0.30.1",
@@ -693,8 +725,8 @@
           }
         }
       ],
-      "included": 4,
-      "excluded_non_version_bump": 2
+      "included": 6,
+      "excluded_non_version_bump": 4
     },
     {
       "version": "0.27.3",
@@ -719,8 +751,8 @@
           }
         }
       ],
-      "included": 2,
-      "excluded_non_version_bump": 1
+      "included": 3,
+      "excluded_non_version_bump": 2
     },
     {
       "version": "0.27.2",
@@ -761,8 +793,8 @@
           }
         }
       ],
-      "included": 5,
-      "excluded_non_version_bump": 3
+      "included": 10,
+      "excluded_non_version_bump": 8
     },
     {
       "version": "0.27.0",
@@ -1068,8 +1100,8 @@
           }
         }
       ],
-      "included": 24,
-      "excluded_non_version_bump": 6
+      "included": 29,
+      "excluded_non_version_bump": 11
     },
     {
       "version": "0.20.3",
@@ -1151,8 +1183,8 @@
           }
         }
       ],
-      "included": 4,
-      "excluded_non_version_bump": 0
+      "included": 7,
+      "excluded_non_version_bump": 3
     },
     {
       "version": "0.19.0-snapshot",
@@ -1667,8 +1699,8 @@
           }
         }
       ],
-      "included": 25,
-      "excluded_non_version_bump": 11
+      "included": 29,
+      "excluded_non_version_bump": 15
     }
   ]
 }
