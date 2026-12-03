@@ -1,0 +1,86 @@
+.search-box {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  min-width: 0;
+  height: 36px;
+  padding: 0 10px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: var(--surface);
+  color: var(--muted);
+  font: 0.9rem var(--sans);
+  text-align: left;
+  cursor: pointer;
+}
+
+.search-box:hover {
+  border-color: var(--line-strong);
+  color: var(--text);
+}
+
+.search-box:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.search-box-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.search-box kbd {
+  flex: none;
+  margin-inline-start: auto;
+  padding: 1px 5px;
+  border: 1px solid var(--line-strong);
+  border-radius: 4px;
+  color: var(--muted);
+  font-size: 0.68rem;
+  white-space: nowrap;
+}
+
+[data-hawk-theme='lume'] {
+  --hawk-bg-canvas: var(--bg);
+  --hawk-bg-surface: var(--surface);
+  --hawk-bg-surface-elevated: var(--surface-raised);
+  --hawk-border-subtle: var(--line);
+  --hawk-border-default: var(--line-strong);
+  --hawk-border-strong: var(--accent);
+  --hawk-text-primary: var(--text);
+  --hawk-text-secondary: var(--muted);
+  --hawk-text-muted: var(--muted);
+  --hawk-accent: var(--accent);
+  --hawk-accent-dim: var(--accent-soft);
+  --hawk-accent-glow: var(--accent-soft);
+  --hawk-accent-alt: var(--accent);
+  --hawk-accent-alt-dim: var(--accent-soft);
+  --hawk-accent-alt-glow: var(--accent-soft);
+  --hawk-backdrop: color-mix(in srgb, var(--bg) 78%, transparent);
+  --hawk-backdrop-blur: 5px;
+  --hawk-preview-bg: var(--surface-raised);
+  --hawk-radius: var(--radius);
+  --hawk-font-family: var(--sans);
+  --hawk-mark-color: var(--text);
+}
+
+@media (max-width: 600px) {
+  .search-box-detail {
+    display: none;
+  }
+}
+
+@media (max-width: 380px) {
+  .search-box {
+    height: 34px;
+    padding: 0 7px;
+  }
+
+  .search-box kbd {
+    display: none;
+  }
+}

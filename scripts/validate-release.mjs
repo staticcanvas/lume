@@ -13,21 +13,17 @@ const packageVersion = packageDocument.version;
 const packageRoot = resolve(projectRoot, process.argv[2] || `dist/${packageName}`);
 const bundleRoot = join(packageRoot, 'dist');
 
-const requiredBundles = [
-  `${packageName}.js`,
-  `${packageName}.min.js`,
-  `${packageName}.cjs`,
-  `${packageName}.mjs`,
-  `${packageName}.esm.js`,
-];
+const formats = ['js', 'min.js', 'cjs', 'mjs', 'esm.js', 'esm.min.js'];
+const requiredBundles = [packageName, `${packageName}-metrics`, `${packageName}-debug`].flatMap(
+  (name) => formats.flatMap((format) => [`${name}.${format}`, `${name}.${format}.map`])
+);
 const files = existsSync(bundleRoot) ? readdirSync(bundleRoot) : [];
 const missingBundles = requiredBundles.filter((file) => !files.includes(file));
-const archives = files.filter((file) => file.endsWith('.zip') || file.endsWith('.tar.gz'));
+const archives = ['zip', 'tar.gz'].map((format) => `${packageName}-${packageVersion}.${format}`);
+const missingArchives = archives.filter((file) => !files.includes(file));
 
-if (missingBundles.length || archives.length < 2) {
-  throw new Error(
-    `Release artifact validation failed: missing bundles [${missingBundles.join(', ')}], archives found ${archives.length}.`
-  );
+if (missingBundles.length || missingArchives.length) {
+  throw new Error(`Missing release files: ${[...missingBundles, ...missingArchives].join(', ')}.`);
 }
 
 const downloadsPage = readFileSync(join(projectRoot, 'docs/content/downloads.md'), 'utf8');
@@ -77,13 +73,19 @@ if (!jsrVersion || jsrVersion !== packageVersion) {
   );
 }
 
-const releaseTag = process.env.CI_COMMIT_TAG;
-if (releaseTag?.endsWith('-release')) {
-  const tagVersion = releaseTag.replace(/^v/, '').replace(/-release$/, '');
-  if (tagVersion !== packageVersion) {
-    throw new Error(
-      `Production tag ${releaseTag} does not match package.json version ${packageVersion}.`
-    );
+const lock = JSON.parse(readFileSync(join(projectRoot, 'package-lock.json'), 'utf8'));
+if (lock.version !== packageVersion || lock.packages[''].version !== packageVersion) {
+  throw new Error(`Both npm lockfile versions must match package.json (${packageVersion}).`);
+}
+
+for (const file of ['README.md', 'README-npm.md']) {
+  const readme = readFileSync(join(projectRoot, file), 'utf8');
+  if (
+    /gitlab\.com\/staticcanvas\/lume|staticcanvas\.gitlab\.io\/lume|shields\.io\/gitlab\/|codecov\.io\/gl\/staticcanvas\/lume/i.test(
+      readme
+    )
+  ) {
+    throw new Error(`Update the stale GitLab links in ${file} before packaging.`);
   }
 }
 
@@ -104,7 +106,12 @@ if (existsSync(releaseDataPath)) {
       );
     }
     for (const asset of version.assets) {
-      if (!asset.name || !/^https:\/\//.test(asset.url))
+      if (
+        !asset.name ||
+        !/^https:\/\//.test(asset.url) ||
+        !/^https:\/\//.test(asset.source_url) ||
+        typeof asset.archive !== 'boolean'
+      )
         throw new Error(`Invalid release asset URL for ${version.version}.`);
     }
   }

@@ -82,6 +82,7 @@ export default [
       'node_modules/**',
       'dist/**',
       'public/**',
+      'public-e2e/**',
       'docs/**',
       'coverage/**',
       'editors/zed-lirl/grammar.js',

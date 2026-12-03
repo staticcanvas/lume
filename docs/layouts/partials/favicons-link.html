@@ -1,5 +1,5 @@
 {{- $cacheBust := now.Unix -}}
-{{- $icon := "assets/branding/lume-logo.svg" | relURL -}}
+{{- $icon := site.Params.logoUrl -}}
 <link rel="icon" href="{{ $icon }}?v={{ $cacheBust }}" type="image/svg+xml">
 <link rel="apple-touch-icon" href="{{ $icon }}?v={{ $cacheBust }}">
 <link rel="mask-icon" href="{{ $icon }}?v={{ $cacheBust }}" color="#0087af">

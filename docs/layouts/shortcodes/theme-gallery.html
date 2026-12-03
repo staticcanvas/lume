@@ -1,0 +1,16 @@
+{{ $group := .Get 0 }}
+<div class="theme-grid" data-theme-group="{{ $group }}">
+  {{ range where site.Data.themes "group" $group }}
+  {{ $class := printf "lume-%s" .id }}
+  <article class="theme-card">
+    <header><h4>{{ .name }}</h4><span>{{ .badge | default .id }}</span></header>
+    <p>{{ .description }}</p>
+    <div class="theme-stage">
+      <button type="button" class="theme-trigger" aria-label="Preview {{ .name }} theme" data-lume="{{ .preview }}" data-lume-title="{{ .title }}" data-lume-class="{{ $class }}" data-lume-direction="{{ .direction }}">Preview</button>
+    </div>
+    <div class="theme-code">
+      <span>.{{ $class }}</span><button type="button" data-copy=".lume-tooltip.{{ $class }}" aria-label="Copy {{ .name }} theme selector">Copy</button>
+    </div>
+  </article>
+  {{ end }}
+</div>

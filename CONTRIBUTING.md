@@ -1,6 +1,6 @@
 # Contributing to Lume
 
-Thank you for contributing to Lume! We welcome merge requests, bug fixes, architecture documentation, and feature proposals.
+Thank you for contributing to Lume! We welcome pull requests, bug fixes, architecture documentation, and feature proposals.
 
 ---
 
@@ -35,9 +35,9 @@ To ensure Lume remains lightweight, robust, and maintainable across long-term ev
 
 AI-assisted and LLM-generated code is **explicitly welcome** in the Lume codebase under the following strict conditions:
 
-1. **Meticulous Human Planning & Review**: All AI-assisted changes must be thoroughly reviewed line-by-line by the developer before creating a merge request or committing. Do not submit unreviewed raw model outputs.
+1. **Meticulous Human Planning & Review**: All AI-assisted changes must be thoroughly reviewed line-by-line by the developer before creating a pull request or committing. Do not submit unreviewed raw model outputs.
 2. **Comprehensive Test Coverage**: Any new behavior or bug fix must include corresponding unit tests in `tests/` that pass with 100% reliability.
-3. **Detailed Merge Request (MR) Descriptions**: MR descriptions must be exhaustive and detail:
+3. **Pull request descriptions** should cover:
    - Exactly what problem is being resolved or what feature is introduced.
    - Architectural design rationale and trade-offs considered.
    - Proof of test and build verification (`npm run build && npm run docs:build && npm test`).
@@ -49,13 +49,13 @@ AI-assisted and LLM-generated code is **explicitly welcome** in the Lume codebas
 ## 3. Development Workflow
 
 ### Prerequisites
-- Node.js 18+
-- npm 9+
+- Node.js 24 LTS
+- npm 11
 - Hugo v0.125+ (extended edition for documentation builds)
 
 ### Initial Setup
 ```bash
-git clone https://gitlab.com/staticcanvas/lume.git
+git clone https://github.com/staticcanvas/lume.git
 cd lume
 npm install
 ```
@@ -124,9 +124,9 @@ Lume strictly enforces **Conventional Commits** on all branches. Ongoing develop
 
 ---
 
-## 5. Merge Request Checklist
+## 5. Pull Request Checklist
 
-Before submitting a merge request, ensure that:
+Before submitting a pull request, ensure that:
 - [ ] All unit tests pass via `npm test`.
 - [ ] Production bundles compile cleanly via `npm run build`.
 - [ ] Hugo documentation site builds with zero errors via `npm run docs:build`.

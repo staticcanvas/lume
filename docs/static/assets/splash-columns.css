@@ -2,7 +2,7 @@
 .hero-art{width:100%;overflow:visible}
 .demo-matrix{width:100%;gap:8px}
 .matrix-row{grid-template-columns:repeat(6,minmax(0,1fr));grid-auto-rows:52px;gap:6px}
-.splash-reference-matrix{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+.splash-reference-matrix{display:grid;grid-template-columns:repeat(auto-fit,minmax(max(44px,calc((100% - 30px) / 6)),1fr));gap:6px}
 .splash-reference-matrix .matrix-row{display:contents}
 .matrix-trigger{width:100%;height:52px;display:grid;place-items:center;padding:6px 8px;overflow:hidden;white-space:normal;overflow-wrap:break-word;word-break:normal;hyphens:none;line-height:1.15;text-align:center}
 .matrix-header span{min-width:0;overflow-wrap:anywhere}

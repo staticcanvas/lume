@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "provider": "gitlab",
+  "provider": "github",
   "scope": "project",
   "project": {
     "description": "Lume is a lightweight, zero-dependency JavaScript tooltip engine providing mutation-aware DOM lifecycle management, collision detection, and hardware-accelerated positioning.",

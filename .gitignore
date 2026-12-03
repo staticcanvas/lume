@@ -2,8 +2,10 @@
 /dist
 .npmrc
 public/
+public-e2e/
 docs/data/package.json
 docs/data/releases.json
+docs/static/data/releases.json
 
 # Build locks & cache
 .hugo_build.lock
@@ -57,5 +59,6 @@ branding/dist
 mr.md
 # Repository-local rivet checkout managed by rivet.ps1
 /rivet/
-# Temporary config folder for rivet
-.rivet
+
+# gx
+/gx
