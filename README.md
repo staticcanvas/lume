@@ -1,11 +1,12 @@
-<div align="left">
+<div align="center">
 
-![Lume Banner](https://bucket.s3.silvercottage.dev/logos/lume/lume-banner.svg)
+<img height="248px" src="https://bucket.s3.silvercottage.dev/logos/lume/lume-banner.svg" alt="Logo" />
+
+_A lightweight, zero-dependency JavaScript tooltip engine providing mutation-aware DOM lifecycle management, collision detection, and hardware-accelerated positioning._
 
 [![license](https://img.shields.io/github/license/staticcanvas/lume?style=flat-square&logo=github&labelColor=%231c1c1c&color=%230087af&logoColor=%23eb9234)](https://github.com/staticcanvas/lume/blob/main/LICENSE)
 [![github-pipeline](https://img.shields.io/github/actions/workflow/status/staticcanvas/lume/ci.yml?branch=main&style=flat-square&logo=github&labelColor=%231c1c1c&color=%230087af&logoColor=%23eb9234)](https://github.com/staticcanvas/lume/actions/workflows/ci.yml)
 [![codecov](https://codecov.io/gh/staticcanvas/lume/graph/badge.svg)](https://codecov.io/gh/staticcanvas/lume)
-[![documentation](https://img.shields.io/badge/docs-online-0087af?style=flat-square&logo=gitbook&logoColor=eb9234)](https://staticcanvas.github.io/lume)
 [![github-issues](https://img.shields.io/github/issues/staticcanvas/lume?style=flat-square&logo=github&labelColor=%231c1c1c&color=%230087af&logoColor=%23eb9234)](https://github.com/staticcanvas/lume/issues)
 
 [![github-release](https://img.shields.io/github/v/release/staticcanvas/lume?style=flat-square&logo=github&labelColor=%231c1c1c&color=%230087af&logoColor=%23eb9234)](https://github.com/staticcanvas/lume/releases/latest)
@@ -17,7 +18,9 @@
 [![jsr-version](https://img.shields.io/jsr/v/%40staticcanvas/lume?style=flat-square&logo=jsr&labelColor=%231c1c1c&color=%230087af&logoColor=%23eb9234)](https://jsr.io/%40staticcanvas/lume)
 [![jsdelivr-hitsperweek](https://img.shields.io/jsdelivr/npm/hw/@staticcanvas/lume?style=flat-square&logo=jsdelivr&labelColor=%231c1c1c&color=%230087af&logoColor=%23eb9234)](https://cdn.jsdelivr.net/package/npm/@staticcanvas/lume)
 
-> **Lume** is a lightweight, zero-dependency JavaScript tooltip engine providing mutation-aware DOM lifecycle management, collision detection, and hardware-accelerated positioning.
+[![docs-badge](https://bucket.s3.silvercottage.dev/misc/badges/docs.svg)](https://staticcanvas.github.io/lume/)
+[![playground-badge](https://bucket.s3.silvercottage.dev/misc/badges/playground.svg)](https://staticcanvas.github.io/lume/playground)
+[![gallery-badge](https://bucket.s3.silvercottage.dev/misc/badges/gallery.svg)](https://staticcanvas.github.io/lume/themes)
 
 </div>
 
@@ -25,10 +28,6 @@
 > Lume.js core is stable and ready for production use for bugs or feature requests please [open an issue](https://github.com/staticcanvas/lume/issues/new).
 
 ---
-
-> 🔹 Read the full documentation [here](https://staticcanvas.github.io/lume/)
-
-> 🔹 Use the playground [here](https://staticcanvas.github.io/lume/playground/)
 
 <details>
 <summary><strong>📚 Table of Contents</strong></summary>
@@ -660,10 +659,10 @@ Use `./rivet.ps1 -Tag -Snapshot` for a pushed checkpoint tag ignored by CI, or `
 
 Run `npm run docs:serve` for local documentation development. It refreshes `docs/data/releases.json` from public GitHub Releases, builds the search index, and starts Hugo. After editing content, run `npm run docs:index` to refresh search against the rendered pages. Set `GH_TOKEN` to authenticate release metadata requests.
 
-| Script                                                           | Purpose                                                                                                                                    |
-| ---------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| Script                                                                     | Purpose                                                        |
+| -------------------------------------------------------------------------- | -------------------------------------------------------------- |
 | [`generate-release-downloads.mjs`](scripts/generate-release-downloads.mjs) | Reads GitHub Releases and their assets for the Downloads page. |
-| [GitHub Actions and release setup](.github/CI.md) | Documents validation, publishing, and GitHub Pages. |
+| [GitHub Actions and release setup](.github/CI.md)                          | Documents validation, publishing, and GitHub Pages.            |
 
 ## **API Reference**
 
